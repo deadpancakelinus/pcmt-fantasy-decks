@@ -14,28 +14,28 @@
 <link rel="icon" href="assets/3bf9d529cabff94109b561693539029f.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=National+Park:wght@200..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&family=National+Park:wght@200..800&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --bg: #0d1416; --panel: #172124; --panel2: #1d2a2d; --inset: #111a1c; --line: #2a3a3e; --line2: #1d2a2c; --ink: #eaf4f4; --dim: #8a9a9b; --accent: #a5dcdd; --win: #55ff8f; --lose: #ff5a5a; --q: #ff4655; }
+  :root { color-scheme: dark; --bg: #0f1923; --panel: #15212c; --panel2: #1a2835; --inset: #101b25; --line: #2b3a48; --line2: #1f2d3a; --ink: #ece8e1; --dim: #8d98a2; --accent: #ff4655; --win: #3ee0b0; --lose: #ff4655; --q: #ff4655; --font: 'Chakra Petch', system-ui, sans-serif; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 400 15px/1.5 'National Park', system-ui, sans-serif; min-height: 100vh; }
+  body { font: 400 15px/1.5 'Chakra Petch', system-ui, sans-serif; min-height: 100vh; }
   button, input, select { font: inherit; color: inherit; }
-  .mono, .lq-kicker, .tt-btn { font-family: 'National Park', system-ui, sans-serif; }
+  .mono, .lq-kicker, .tt-btn { font-family: 'Chakra Petch', system-ui, sans-serif; }
   .tt-top-in { box-sizing: content-box; padding-block: 14px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .tt-foot-note { padding: 0 max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); }
   .tt-foot-in { padding-block: 22px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   main { max-width: 1280px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  h1 { font: 700 clamp(40px, 7vw, 64px)/1 'Cabin Sketch', cursive; margin: 0; display: flex; align-items: center; gap: 14px; }
+  h1 { font: 700 clamp(40px, 7vw, 64px)/1 'Chakra Petch', sans-serif; margin: 0; display: flex; align-items: center; gap: 14px; }
   h1 .lq-q { width: .8em; height: .8em; }
   .lq-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
   .lq-sub { color: var(--dim); margin: 10px 0 0; max-width: 620px; }
-  .lq-staff { font: 600 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; color: var(--q); border: 1px solid var(--q); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+  .lq-staff { font: 600 11px/1 'Chakra Petch', system-ui, sans-serif; letter-spacing: .12em; color: var(--q); border: 1px solid var(--q); border-radius: 2px; padding: 7px 12px; white-space: nowrap; }
   .lq-kicker { display: block; font-size: 11px; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
   .lq-dim { color: var(--dim); }
   .lq-small { font-size: 13px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .tt-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #000; font-size: 13px; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
+  .tt-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 2px; border: 1px solid var(--accent); background: var(--accent); color: #000; font-size: 13px; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
   .tt-btn:hover { filter: brightness(1.08); }
   .tt-btn:disabled { opacity: .45; cursor: not-allowed; }
   .tt-btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
@@ -44,30 +44,30 @@
 
   /* ---- build ---- */
   .lq-build { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start; }
-  .lq-panel { background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 20px; min-width: 0; }
+  .lq-panel { background: var(--panel); border: 1px solid var(--line2); border-radius: 2px; padding: 20px; min-width: 0; }
   .lq-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-  .lq-panel h2 { font: 700 28px/1.1 'Cabin Sketch', cursive; margin: 0; }
+  .lq-panel h2 { font: 700 28px/1.1 'Chakra Petch', sans-serif; margin: 0; }
   .lq-panel-head .mono { font-size: 12px; }
   .lq-mine { position: sticky; top: 16px; }
   .lq-filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
   .lq-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .lq-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--inset); font: 600 12px/1 'National Park', system-ui, sans-serif; cursor: pointer; }
+  .lq-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 2px; border: 1px solid var(--line); background: var(--inset); font: 600 12px/1 'Chakra Petch', system-ui, sans-serif; cursor: pointer; }
   .lq-chips button img { width: 16px; height: 16px; }
-  .lq-chips button[aria-pressed="true"] { border-color: var(--accent); background: rgba(165, 220, 221, .12); box-shadow: inset 0 0 0 1px var(--accent); }
+  .lq-chips button[aria-pressed="true"] { border-color: var(--accent); background: rgba(255, 70, 85, .12); box-shadow: inset 0 0 0 1px var(--accent); }
   .lq-filter-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .lq-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .lq-field > span { font: 600 11px/1.3 'National Park', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
-  .lq-field select, .lq-field input { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); max-width: 100%; }
+  .lq-field > span { font: 600 11px/1.3 'Chakra Petch', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+  .lq-field select, .lq-field input { height: 40px; padding: 0 12px; border-radius: 2px; border: 1px solid var(--line); background: var(--bg); max-width: 100%; }
   .lq-grow { flex: 1 1 160px; }
-  .lq-table-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: 10px; }
+  .lq-table-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: 2px; }
   .lq-pool .lq-table-wrap { max-height: 1020px; overflow-y: auto; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th { position: sticky; top: 0; z-index: 1; background: var(--inset); text-align: left; font: 600 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; padding: 10px; white-space: nowrap; }
+  th { position: sticky; top: 0; z-index: 1; background: var(--inset); text-align: left; font: 600 11px/1 'Chakra Petch', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; padding: 10px; white-space: nowrap; }
   td { padding: 8px 10px; border-top: 1px solid var(--line2); white-space: nowrap; }
   .num { text-align: right; }
   .lq-ptable tr { box-shadow: inset 3px 0 0 transparent; }
-  .lq-ptable tbody tr:hover { background: rgba(165, 220, 221, .04); }
-  .lq-ptable tr.is-in { background: rgba(165, 220, 221, .08); box-shadow: inset 3px 0 0 var(--accent); }
+  .lq-ptable tbody tr:hover { background: rgba(255, 70, 85, .04); }
+  .lq-ptable tr.is-in { background: rgba(255, 70, 85, .08); box-shadow: inset 3px 0 0 var(--accent); }
   .lq-pl { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .lq-pl-n { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
   .lq-pl-n b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
@@ -77,95 +77,95 @@
   .lq-logo-q svg { width: 100%; height: 100%; }
   .lq-role { width: 18px; height: 18px; flex: none; opacity: .9; }
   .lq-role-none { display: inline-block; }
-  .lq-rt { font: 700 20px/1 'Cabin Sketch', cursive; color: var(--accent); }
+  .lq-rt { font: 700 20px/1 'Chakra Petch', sans-serif; color: var(--accent); }
   .act { width: 1%; text-align: right; }
-  .lq-mini { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--inset); font: 700 18px/1 'National Park', system-ui, sans-serif; cursor: pointer; }
+  .lq-mini { width: 34px; height: 34px; border-radius: 2px; border: 1px solid var(--line); background: var(--inset); font: 700 18px/1 'Chakra Petch', system-ui, sans-serif; cursor: pointer; }
   .lq-mini:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   .lq-mini.on { background: var(--accent); border-color: var(--accent); color: #000; font-size: 14px; }
   .lq-mini:disabled { opacity: .3; cursor: not-allowed; }
   .lq-empty { text-align: center; padding: 24px; }
 
   .lq-name { margin-bottom: 14px; }
-  .lq-name input { font: 700 22px/1 'Cabin Sketch', cursive; height: 46px; }
+  .lq-name input { font: 700 22px/1 'Chakra Petch', sans-serif; height: 46px; }
   .lq-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .lq-slot { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 52px; padding: 8px 8px 8px 10px; border-radius: 10px; background: var(--inset); border: 1px solid var(--line2); box-shadow: inset 3px 0 0 var(--team, transparent); }
+  .lq-slot { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 52px; padding: 8px 8px 8px 10px; border-radius: 2px; background: var(--inset); border: 1px solid var(--line2); box-shadow: inset 3px 0 0 var(--team, transparent); }
   .lq-slot.empty { border-style: dashed; border-color: var(--line); }
   .lq-slot.empty { flex-direction: row; align-items: center; gap: 10px; }
   .lq-slot-top { display: flex; align-items: center; gap: 10px; }
   .lq-slot-roles { display: flex; align-items: center; gap: 10px; padding-left: 22px; flex-wrap: wrap; }
   .lq-rolepick { display: inline-flex; gap: 4px; }
-  .lq-rolepick button { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; padding: 0; }
+  .lq-rolepick button { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 2px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; padding: 0; }
   .lq-rolepick button img { width: 16px; height: 16px; }
   .lq-rolepick button:hover:not(:disabled) { border-color: var(--accent); }
-  .lq-rolepick button[aria-checked="true"] { border-color: var(--accent); background: rgba(165, 220, 221, .16); box-shadow: inset 0 0 0 1px var(--accent); }
+  .lq-rolepick button[aria-checked="true"] { border-color: var(--accent); background: rgba(255, 70, 85, .16); box-shadow: inset 0 0 0 1px var(--accent); }
   .lq-rolepick button:disabled { opacity: .18; cursor: not-allowed; border-style: dashed; }
-  .lq-role-note { font: 600 11px/1.3 'National Park', system-ui, sans-serif; color: var(--dim); }
+  .lq-role-note { font: 600 11px/1.3 'Chakra Petch', system-ui, sans-serif; color: var(--dim); }
   .lq-role-note.off { color: var(--q); }
   .lq-alts { display: inline-flex; gap: 2px; margin-left: 4px; opacity: .45; flex: none; }
   .lq-alts img { width: 12px; height: 12px; }
   .lq-slot .lq-pl-n { flex: 1; }
-  .lq-slot-n { font: 600 11px/1 'National Park', system-ui, sans-serif; color: var(--dim); width: 12px; }
-  .lq-x { width: 32px; height: 32px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--dim); font-size: 20px; cursor: pointer; }
+  .lq-slot-n { font: 600 11px/1 'Chakra Petch', system-ui, sans-serif; color: var(--dim); width: 12px; }
+  .lq-x { width: 32px; height: 32px; border-radius: 2px; border: 1px solid transparent; background: none; color: var(--dim); font-size: 20px; cursor: pointer; }
   .lq-x:hover { color: var(--lose); border-color: var(--line); }
   .lq-quick { display: flex; gap: 8px; margin-top: 10px; }
   .lq-quick .tt-btn { min-height: 36px; padding: 0 14px; font-size: 12px; }
-  .lq-h3 { font: 700 22px/1.1 'Cabin Sketch', cursive; margin: 22px 0 10px; }
-  .lq-h3 .lq-dim { font: 400 13px/1 'National Park', sans-serif; }
+  .lq-h3 { font: 700 22px/1.1 'Chakra Petch', sans-serif; margin: 22px 0 10px; }
+  .lq-h3 .lq-dim { font: 400 13px/1 'Chakra Petch', sans-serif; }
   .lq-coaches { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .lq-coaches button { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--inset); cursor: pointer; }
+  .lq-coaches button { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; padding: 10px 12px; border-radius: 2px; border: 1px solid var(--line2); background: var(--inset); cursor: pointer; }
   .lq-coaches button b { font-weight: 600; }
   .lq-coaches button .lq-kicker { align-self: center; color: var(--dim); font-size: 10px; }
   .lq-coaches button small { grid-column: 1 / -1; color: var(--dim); font-size: 12.5px; line-height: 1.4; }
-  .lq-coaches button[aria-checked="true"] { border-color: var(--accent); background: rgba(165, 220, 221, .1); box-shadow: inset 0 0 0 1px var(--accent); }
+  .lq-coaches button[aria-checked="true"] { border-color: var(--accent); background: rgba(255, 70, 85, .1); box-shadow: inset 0 0 0 1px var(--accent); }
   .lq-coaches button[aria-checked="true"] .lq-kicker { color: var(--accent); }
   .lq-spot { margin-top: 18px; }
   .lq-spot > span { text-transform: none; letter-spacing: .02em; }
-  .lq-meter { margin-top: 18px; padding: 14px; border-radius: 10px; background: var(--inset); border: 1px solid var(--line2); }
+  .lq-meter { margin-top: 18px; padding: 14px; border-radius: 2px; background: var(--inset); border: 1px solid var(--line2); }
   .lq-meter p { margin: 0; }
   .lq-meter-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-  .lq-big { font: 700 44px/1 'Cabin Sketch', cursive; color: var(--accent); }
+  .lq-big { font: 700 44px/1 'Chakra Petch', sans-serif; color: var(--accent); }
   .lq-break { display: flex; gap: 14px; margin: 0; }
   .lq-break div { text-align: right; }
-  .lq-break dt { font: 600 10px/1 'National Park', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
-  .lq-break dd { margin: 4px 0 0; font: 600 15px/1 'National Park', system-ui, sans-serif; }
+  .lq-break dt { font: 600 10px/1 'Chakra Petch', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+  .lq-break dd { margin: 4px 0 0; font: 600 15px/1 'Chakra Petch', system-ui, sans-serif; }
   .lq-roles { display: flex; gap: 6px; margin: 12px 0 8px; flex-wrap: wrap; }
-  .lq-rolechip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); font: 600 12px/1 'National Park', system-ui, sans-serif; }
+  .lq-rolechip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 2px; border: 1px solid var(--line); font: 600 12px/1 'Chakra Petch', system-ui, sans-serif; }
   .lq-rolechip img { width: 14px; height: 14px; }
   .lq-rolechip.miss { border-color: var(--q); color: var(--q); }
   .lq-warn { color: var(--q) !important; font-size: 13px; margin-bottom: 6px !important; }
   .lq-proj { margin-top: 12px; }
   .lq-proj p { margin: 0; }
-  .lq-proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line2); border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; }
+  .lq-proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line2); border: 1px solid var(--line2); border-radius: 2px; overflow: hidden; }
   .lq-proj-grid div { background: var(--panel); padding: 10px 12px; }
   .lq-proj-grid .lq-kicker { font-size: 9.5px; color: var(--dim); }
-  .lq-proj-grid b { font: 700 24px/1.1 'Cabin Sketch', cursive; }
-  .lq-bot { margin-top: 10px !important; padding-left: 10px; border-left: 2px solid var(--q); color: #c4d4d4; font-size: 14px; }
+  .lq-proj-grid b { font: 700 24px/1.1 'Chakra Petch', sans-serif; }
+  .lq-bot { margin-top: 10px !important; padding-left: 10px; border-left: 2px solid var(--q); color: #c9c5be; font-size: 14px; }
   .lq-go { width: 100%; margin-top: 16px; min-height: 50px; font-size: 14px; }
 
   /* ---- season ---- */
-  .lq-teambar { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 16px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); box-shadow: inset 4px 0 0 var(--q); margin-bottom: 20px; }
+  .lq-teambar { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 16px 20px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line2); box-shadow: inset 4px 0 0 var(--q); margin-bottom: 20px; }
   .lq-tb-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .lq-tb-id > div { display: flex; flex-direction: column; min-width: 0; }
-  .lq-tb-name { font: 700 30px/1.1 'Cabin Sketch', cursive; }
+  .lq-tb-name { font: 700 30px/1.1 'Chakra Petch', sans-serif; }
   .lq-tb-id .mono { font-size: 12px; }
   .lq-tb-rec { display: flex; gap: 24px; }
-  .lq-tb-rec b { font: 700 28px/1.1 'Cabin Sketch', cursive; }
+  .lq-tb-rec b { font: 700 28px/1.1 'Chakra Petch', sans-serif; }
   .lq-tb-rec .lq-kicker { color: var(--dim); font-size: 10px; }
-  .lq-now { padding: 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); }
+  .lq-now { padding: 20px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line2); }
   .lq-now-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
-  .lq-now-head h2 { font: 700 30px/1 'Cabin Sketch', cursive; margin: 0; }
+  .lq-now-head h2 { font: 700 30px/1 'Chakra Petch', sans-serif; margin: 0; }
   .lq-now-head .mono { font-size: 12px; }
   .lq-now > p { margin: 0 0 6px; }
-  .lq-out { color: var(--dim); padding: 18px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; }
+  .lq-out { color: var(--dim); padding: 18px; border: 1px dashed var(--line); border-radius: 2px; text-align: center; }
   .lq-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .lq-controls [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-  .lq-series { padding: 12px 14px; border-radius: 10px; background: var(--inset); border: 1px solid var(--line2); min-width: 0; }
+  .lq-series { padding: 12px 14px; border-radius: 2px; background: var(--inset); border: 1px solid var(--line2); min-width: 0; }
   .lq-series.mine.won { border-color: rgba(85, 255, 143, .5); }
   .lq-series.mine.lost { border-color: rgba(255, 90, 90, .5); }
   .lq-series.big { padding: 18px 20px; }
   .lq-series-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .lq-series-head .lq-kicker { color: var(--dim); font-size: 10px; }
-  .lq-res { font: 700 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; padding: 4px 8px; border-radius: 4px; }
+  .lq-res { font: 700 11px/1 'Chakra Petch', system-ui, sans-serif; letter-spacing: .12em; padding: 4px 8px; border-radius: 4px; }
   .lq-res.w { color: #000; background: var(--win); }
   .lq-res.l { color: #000; background: var(--lose); }
   .lq-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
@@ -173,64 +173,58 @@
   .lq-side.win { opacity: 1; }
   .lq-side b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lq-side.r { justify-content: flex-end; text-align: right; }
-  .lq-score { font: 700 26px/1 'Cabin Sketch', cursive; white-space: nowrap; }
+  .lq-score { font: 700 26px/1 'Chakra Petch', sans-serif; white-space: nowrap; }
   .lq-score i { font-style: normal; color: var(--dim); margin: 0 4px; }
   .lq-series.big .lq-score { font-size: 48px; }
-  .lq-series.big .lq-side b { font: 700 24px/1.1 'Cabin Sketch', cursive; }
+  .lq-series.big .lq-side b { font: 700 24px/1.1 'Chakra Petch', sans-serif; }
   .lq-series.big .lq-logo { width: 40px; height: 40px; }
   .lq-maps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .lq-maps li { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line2); font-size: 12px; }
+  .lq-maps li { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 8px; border-radius: 2px; border: 1px solid var(--line2); font-size: 12px; }
   .lq-maps li span { color: var(--dim); }
-  .lq-maps li b { font: 600 12px/1 'National Park', system-ui, sans-serif; }
+  .lq-maps li b { font: 600 12px/1 'Chakra Petch', system-ui, sans-serif; }
   .lq-series.mine .lq-maps li.w b { color: var(--win); }
   .lq-series.mine .lq-maps li.l b { color: var(--lose); }
-  .lq-call { margin: 14px 0 0; padding-left: 10px; border-left: 2px solid var(--q); color: #c4d4d4; }
+  .lq-call { margin: 14px 0 0; padding-left: 10px; border-left: 2px solid var(--q); color: #c9c5be; }
   .lq-league { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .lq-league .lq-series { opacity: .9; }
   .lq-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-  .lq-gtable { background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; overflow: hidden; }
-  .lq-gtable h3 { font: 700 22px/1 'Cabin Sketch', cursive; margin: 0; padding: 14px 14px 10px; }
+  .lq-gtable { background: var(--panel); border: 1px solid var(--line2); border-radius: 2px; overflow: hidden; }
+  .lq-gtable h3 { font: 700 22px/1 'Chakra Petch', sans-serif; margin: 0; padding: 14px 14px 10px; }
   .lq-gtable td { padding: 7px 10px; }
   .lq-gtable tr.me td { background: rgba(255, 70, 85, .1); font-weight: 600; }
   .lq-gtable tr.cut td { border-bottom: 2px solid var(--accent); }
   .lq-tn { display: inline-flex; align-items: center; gap: 8px; }
   .lq-bracket { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .lq-bcol { background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 14px; min-width: 0; overflow-x: auto; }
-  .lq-bcol h3 { font: 700 20px/1 'Cabin Sketch', cursive; margin: 0 0 12px; }
+  .lq-bcol { background: var(--panel); border: 1px solid var(--line2); border-radius: 2px; padding: 14px; min-width: 0; overflow-x: auto; }
+  .lq-bcol h3 { font: 700 20px/1 'Chakra Petch', sans-serif; margin: 0 0 12px; }
   .lq-brounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 260px); gap: 10px; align-items: center; }
   .lq-bround { display: flex; flex-direction: column; gap: 10px; justify-content: space-around; height: 100%; }
   .lq-bbox { display: flex; flex-direction: column; gap: 3px; }
   .lq-bbox .lq-kicker { font-size: 9px; color: var(--dim); margin-bottom: 2px; }
-  .lq-bslot { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; background: var(--inset); border: 1px solid var(--line2); font-size: 13px; min-height: 34px; }
+  .lq-bslot { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 2px; background: var(--inset); border: 1px solid var(--line2); font-size: 13px; min-height: 34px; }
   .lq-bslot span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lq-bslot b { font: 600 13px/1 'National Park', system-ui, sans-serif; color: var(--dim); }
+  .lq-bslot b { font: 600 13px/1 'Chakra Petch', system-ui, sans-serif; color: var(--dim); }
   .lq-bslot.win b { color: var(--accent); }
   .lq-bslot.win span { font-weight: 600; }
   .lq-bslot.me { border-color: var(--q); }
-  .lq-final { text-align: center; padding: 32px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); }
+  .lq-final { text-align: center; padding: 32px 20px; border-radius: 2px; background: var(--panel); border: 1px solid var(--line2); }
   .lq-final.champ { border-color: #f5d76e; box-shadow: 0 0 0 1px #f5d76e, 0 0 40px rgba(245, 215, 110, .15); }
   .lq-final .lq-kicker { color: var(--dim); }
-  .lq-place { display: block; font: 700 96px/1 'Cabin Sketch', cursive; color: var(--accent); margin: 10px 0 4px; }
+  .lq-place { display: block; font: 700 96px/1 'Chakra Petch', sans-serif; color: var(--accent); margin: 10px 0 4px; }
   .lq-final.champ .lq-place { color: #f5d76e; }
   .lq-final > p { margin: 4px 0; }
-  .lq-final > p:first-of-type { font: 700 22px/1.2 'Cabin Sketch', cursive; }
+  .lq-final > p:first-of-type { font: 700 22px/1.2 'Chakra Petch', sans-serif; }
   .lq-final .lq-logo { vertical-align: middle; }
   .lq-final .lq-bot { display: inline-block; text-align: left; max-width: 620px; margin-top: 14px !important; }
-  .lq-mvp { font: 700 9px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; color: #000; background: #f5d76e; border-radius: 3px; padding: 3px 5px; }
+  .lq-mvp { font: 700 9px/1 'Chakra Petch', system-ui, sans-serif; letter-spacing: .12em; color: #000; background: #f5d76e; border-radius: 3px; padding: 3px 5px; }
   .lq-foot-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line2); }
   .lq-rules { margin-top: 48px; border-top: 1px solid var(--line2); padding-top: 24px; color: var(--dim); }
-  .lq-rules h2 { font: 700 24px/1 'Cabin Sketch', cursive; color: var(--ink); margin: 0 0 12px; }
+  .lq-rules h2 { font: 700 24px/1 'Chakra Petch', sans-serif; color: var(--ink); margin: 0 0 12px; }
   .lq-rules ul { margin: 0; padding-left: 18px; max-width: 820px; }
   .lq-rules li { margin: 4px 0; }
   .lq-rules b { color: var(--ink); font-weight: 600; }
 
   /* ---- intro ---- */
-  .lq-intro { position: fixed; inset: 0; z-index: 100; background: #0f1923; display: grid; place-items: center; transition: opacity .45s ease; }
-  .lq-intro.is-done { opacity: 0; pointer-events: none; }
-  .lq-intro[hidden] { display: none; }
-  .lq-intro video { width: 100%; height: 100%; object-fit: contain; }
-  .lq-intro button { position: absolute; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid rgba(236, 232, 225, .3); background: rgba(15, 25, 35, .6); color: #ece8e1; font: 600 12px/1 'National Park', system-ui, sans-serif; letter-spacing: .1em; cursor: pointer; }
-  .lq-intro button:hover { border-color: #ece8e1; }
 
   @media (max-width: 1040px) {
     .lq-build { grid-template-columns: 1fr; }
@@ -253,7 +247,64 @@
     .lq-place { font-size: 72px; }
   }
   @media (max-width: 420px) { .hide-xs { display: none; } .lq-meter-top { flex-wrap: wrap; } .lq-break { gap: 10px; } }
-  @media (prefers-reduced-motion: reduce) { .lq-intro { transition: none; } }
+
+  /* ---- LosersQ look: navy, off-white and red, angular, after the LosersQ wordmark ---- */
+  body { font-family: var(--font); background: var(--bg) repeating-linear-gradient(112deg, transparent 0 140px, rgba(255, 255, 255, .016) 140px 210px) fixed; }
+  .tt-btn { color: #fff; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+  .tt-btn:hover:not(:disabled) { filter: none; background: #ff5f6c; }
+  .tt-btn.ghost { color: var(--ink); background: rgba(236, 232, 225, .04); border-color: var(--line); clip-path: none; }
+  .tt-btn.ghost:hover:not(:disabled) { background: rgba(236, 232, 225, .08); border-color: var(--ink); }
+  .lq-panel, .lq-now, .lq-teambar, .lq-gtable, .lq-bcol, .lq-final { position: relative; background: linear-gradient(180deg, rgba(255, 255, 255, .02), transparent 120px), var(--panel); border-color: var(--line2); }
+  .lq-panel::before, .lq-now::before, .lq-final::before, .lq-panel::after, .lq-now::after, .lq-final::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
+  .lq-panel::before, .lq-now::before, .lq-final::before { top: -1px; left: -1px; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); opacity: .55; }
+  .lq-panel::after, .lq-now::after, .lq-final::after { right: -1px; bottom: -1px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); opacity: .55; }
+  .lq-panel h2, .lq-now-head h2, .lq-h3, .lq-gtable h3, .lq-bcol h3 { font-family: var(--font); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .lq-panel h2, .lq-now-head h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .lq-panel h2::before, .lq-now-head h2::before, .lq-h3::before { content: ''; width: 18px; height: 3px; background: var(--q); flex: none; }
+  .lq-h3 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  .lq-gtable h3, .lq-bcol h3 { font-size: 14px; color: var(--ink); }
+  .lq-kicker { color: var(--q); letter-spacing: .16em; }
+  .lq-rt, .lq-big, .lq-score, .lq-tb-rec b, .lq-tb-name, .lq-proj-grid b, .lq-place { font-family: var(--font); font-weight: 700; }
+  .lq-rt { color: var(--ink); font-size: 18px; }
+  .lq-big { color: var(--ink); }
+  .lq-tb-name { text-transform: uppercase; letter-spacing: .04em; font-size: 26px; }
+  .lq-name input { font: 700 20px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+  .lq-field select, .lq-field input { border-radius: 2px; background: var(--inset); }
+  .lq-ptable tr.is-in { background: rgba(255, 70, 85, .08); box-shadow: inset 3px 0 0 var(--q); }
+  .lq-mini.on { color: #fff; }
+  .lq-slot { box-shadow: inset 3px 0 0 var(--team, var(--line)); }
+  .lq-coaches button[aria-checked="true"] { background: rgba(255, 70, 85, .08); }
+  .lq-res.w { color: #04140f; }
+  .lq-res.l { color: #fff; }
+  .lq-series.mine.won { border-color: rgba(62, 224, 176, .55); }
+  .lq-series.mine.lost { border-color: rgba(255, 70, 85, .55); }
+  .lq-gtable tr.cut td { border-bottom: 2px solid var(--q); }
+  .lq-gtable tr.me td { background: rgba(255, 70, 85, .12); }
+  .lq-bslot.win b { color: var(--win); }
+  .lq-tables.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 760px) { .lq-tables.four { grid-template-columns: minmax(0, 1fr); } }
+  .lq-final.champ { border-color: #f5d76e; }
+
+  /* head: wordmark, season line, region toggle */
+  .lq-head { align-items: center; padding-bottom: 22px; border-bottom: 1px solid var(--line2); position: relative; }
+  .lq-head::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 72px; height: 3px; background: var(--q); }
+  .lq-mark { display: block; width: min(420px, 78vw); height: auto; margin: 0; }
+  .lq-mark-wrap { position: relative; display: inline-block; padding: 14px 18px; }
+  .lq-mark-wrap::before, .lq-mark-wrap::after { content: ''; position: absolute; width: 12px; height: 12px; }
+  .lq-mark-wrap::before { left: 0; top: 0; border-left: 1.5px solid rgba(236, 232, 225, .6); border-top: 1.5px solid rgba(236, 232, 225, .6); }
+  .lq-mark-wrap::after { right: 0; bottom: 0; border-right: 1.5px solid rgba(236, 232, 225, .6); border-bottom: 1.5px solid rgba(236, 232, 225, .6); }
+  .lq-sub { color: var(--dim); }
+  .lq-season-line { margin: 6px 0 0; font: 600 12px/1.4 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+  .lq-season-line span { color: var(--dim); }
+  .lq-side-head { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .lq-region { display: inline-flex; border: 1px solid var(--line); background: var(--inset); padding: 3px; gap: 3px; }
+  .lq-region button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; background: transparent; color: var(--dim); font: 700 14px/1 var(--font); letter-spacing: .14em; cursor: pointer; }
+  .lq-region button img { width: 20px; height: 20px; object-fit: contain; opacity: .6; }
+  .lq-region button:hover { color: var(--ink); }
+  .lq-region button[aria-pressed="true"] { background: var(--q); color: #fff; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+  .lq-region button[aria-pressed="true"] img { opacity: 1; }
+  .lq-staff { border-radius: 0; font-family: var(--font); }
+  @media (max-width: 640px) { .lq-side-head { align-items: flex-start; } }
 </style>
 <script>
 // Pages waiting for launch: same rules as league.js and mvp-vs.html. LosersQ is backend-only for now: until it's launched
@@ -291,15 +342,10 @@
 </script>
 </head>
 <body>
-<div class="lq-intro" id="lq-intro" hidden>
-  <video id="lq-intro-video" src="media/losersq-intro.mp4" muted playsinline preload="auto" aria-label="LosersQ intro"></video>
-  <button type="button" id="lq-intro-skip">SKIP</button>
-</div>
-<body>
-<header style="border-bottom: 1px solid #2a3a3e; background: #111a1c">
+<header style="border-bottom: 1px solid #22303d; background: #0b141d">
 <div class="tt-top-in" style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
 <a href="index.html" style="display: flex; align-items: baseline; gap: 10px; text-decoration: none">
-<span style="font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 32px; color: #a5dcdd; line-height: 1">fantasy.pcmt.gg</span>
+<span style="font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 32px; color: #ece8e1; line-height: 1">fantasy.pcmt.gg</span>
 </a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 0 100%; order: 3">
 <a href="home.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Home</a>
@@ -316,27 +362,32 @@
 <main>
   <div class="lq-head">
     <div>
-      <h1><svg class="lq-q" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4h14l9 9v14l-9 9H13l-9-9V13z" fill="none" stroke="#ece8e1" stroke-width="3.4"/><path d="M22 24l12 12" stroke="#ff4655" stroke-width="4"/></svg>LosersQ</h1>
-      <p class="lq-sub">Build a team of 5 from the NA Season 3 player pool, pick a coach, and the bot plays your run through a simulated Season 3: groups, playoffs, every map.</p>
+      <h1 class="lq-mark-wrap"><svg class="lq-mark" viewBox="-6 -2 378 100" role="img" aria-labelledby="lq-mark-t"><title id="lq-mark-t">LosersQ</title>
+        <g fill="none" stroke="#ece8e1" stroke-width="8" stroke-linejoin="miter" stroke-linecap="square">
+          <path d="M8 10V80H44"/>
+          <path d="M64 34H86L96 44V70L86 80H64L54 70V44Z"/>
+          <path d="M142 34H116L106 44V48L114 56H134L142 64V70L132 80H106"/>
+          <path d="M152 56H192V44L182 34H162L152 44V70L162 80H192"/>
+          <path d="M206 80V34M206 46L218 34H232"/>
+          <path d="M278 34H252L242 44V48L250 56H270L278 64V70L268 80H242"/>
+          <path d="M306 10H338L354 26V64L338 80H306L290 64V26Z"/>
+        </g>
+        <path d="M330 60L360 90" stroke="#ff4655" stroke-width="9" stroke-linecap="square"/>
+      </svg></h1>
+      <p class="lq-season-line" id="lq-season-line"></p>
+      <p class="lq-sub">Build a team of 5 from this season's PCMT players, pick a coach, and the bot plays your run through the season: groups, playoffs, every map.</p>
     </div>
-    <span class="lq-staff">STAFF PREVIEW</span>
+    <div class="lq-side-head">
+      <span class="lq-staff">STAFF PREVIEW</span>
+      <div class="lq-region" role="group" aria-label="Region">
+        <button type="button" data-region="NA" aria-pressed="true"><img src="assets/c265e976f8968e60e4a2bdd32542b499.png" alt="">NA</button>
+        <button type="button" data-region="EMEA" aria-pressed="false"><img src="assets/3c7e7374dceead68d5c58818d0bcfe8a.png" alt="">EMEA</button>
+      </div>
+    </div>
   </div>
   <div id="lq-app" aria-live="polite"></div>
-  <section class="lq-rules">
-    <h2>How it works</h2>
-    <ul>
-      <li><b>Players</b>: every NA S3 player and sub, with their stats from pcmt.gg. Each has an <b>LQ rating</b> (mostly their Toxic rating, plus some ACS and KAST). Players with only a few maps are pulled toward an average rating, so a hot sub on 2 maps isn't a cheat code. No budget yet.</li>
-      <li><b>Roles</b>: each player starts on their listed role. Tap a role icon under a player on your team to move them; only roles they played in NA S3 can be picked (from the agent they played on every PCMT.gg map). On a new role they play with their numbers on that role: rating, ACS, KAST and deaths. A role they only played a map or two leans toward their overall rating, so one big game doesn't make them a star. Dim icons in the player pool show the other roles each player has played; filtering by a role lists everyone who has played it, with their numbers on it.</li>
-      <li><b>Team rating</b>: your players' average, minus a bit for a missing controller, initiator, sentinel or duelist (or more than 2 duelists), plus chemistry for every pair who played on the same S3 team.</li>
-      <li><b>Your spot</b>: your team takes the place of one real team in its group. Players you draft leave their real team, which fills the gap with a sub or a stand-in.</li>
-      <li><b>The season</b>: NA S3's format. Groups Alpha and Omega, 8 teams each, a Bo3 round robin over 7 weeks. The top 4 of each group go to the same double elimination bracket S3 used (lower final and grand final are Bo5).</li>
-      <li><b>The bot</b>: plays every series round by round. Teams ban and pick maps, have good and bad maps, good and bad days, and win streaks. Kills, deaths and assists come out of each round played, weighted by each player's stats and role.</li>
-      <li><b>Coaches</b>: each one changes something different. The Tactician wins map vetoes, the Hype Man rides momentum, the Analyst finds upsets, the Vet shows up in the playoffs, the Bestie gives five randoms real-team chemistry.</li>
-      <li>Every season has a code, and the same code with the same team plays out the same way.</li>
-    </ul>
-  </section>
 </main>
-<footer style="border-top: 1px solid #2a3a3e">
+<footer style="border-top: 1px solid #22303d">
 <div class="tt-foot-in" style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">
 <span>fantasy.pcmt.gg · Plat Chat Members Tourney</span>
 <span data-pcmt-version>Version 1.3</span>
@@ -344,8 +395,7 @@
 </div>
 <p class="tt-foot-note" style="max-width: 1280px; margin: 0 auto; font-family: 'National Park', system-ui, sans-serif; font-size: 11px; line-height: 1.6; color: #93a9aa"><span style="display: block; margin-bottom: 6px; font-size: 12px; color: #c4d4d4">A <b style="font-weight: 700; color: #eaf4f4">PCMT</b> product</span>fantasy.pcmt.gg was created under Riot Games' <a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener" style="color: #a5dcdd">&quot;Legal Jibber Jabber&quot;</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
 </footer>
-<script src="trumps-cards.js"></script>
-<script src="losersq-roles.js"></script>
+<script src="losersq-data.js"></script>
 <script src="losersq.js"></script>
 <script src="version.js"></script>
 </body>

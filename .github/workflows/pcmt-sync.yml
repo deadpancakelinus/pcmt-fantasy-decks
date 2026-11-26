@@ -65,9 +65,20 @@ jobs:
           node --check season-teams.js
           if ! git diff --quiet -- season-teams.js || [ -n "$(git status --porcelain -- assets/teams)" ]; then echo "Team card backs" > "$RUNNER_TEMP/msg-teams.txt"; fi
 
+      - name: LosersQ seasons
+        id: losersq
+        continue-on-error: true
+        run: |
+          if [ ! -s "$RUNNER_TEMP/stats.html" ]; then
+            curl -sS --fail --max-time 60 --retry 4 --retry-delay 10 --retry-all-errors https://pcmt.gg/stats -o "$RUNNER_TEMP/stats.html"
+          fi
+          node tools/losersq-data.js "$RUNNER_TEMP/stats.html"
+          node --check losersq-data.js
+          if ! git diff --quiet -- losersq-data.js; then echo "LosersQ seasons" > "$RUNNER_TEMP/msg-losersq.txt"; fi
+
       - name: Commit and push
         run: |
-          git add data.js pickems.js rankings.js champions.js trumps/data/pcmt-stats.tsv trumps-cards.js rosters.js series-stats.js season-teams.js
+          git add data.js pickems.js rankings.js champions.js trumps/data/pcmt-stats.tsv trumps-cards.js rosters.js series-stats.js season-teams.js losersq-data.js losersq/maps.json
           git add -A assets/teams 2>/dev/null || true
           if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
           msg=$(cat "$RUNNER_TEMP"/msg-*.txt 2>/dev/null | paste -sd ';' - | sed 's/;/; /g')
@@ -79,7 +90,7 @@ jobs:
           exit 1
 
       - name: Report a failed step
-        if: steps.matches.outcome == 'failure' || steps.stats.outcome == 'failure' || steps.rosters.outcome == 'failure' || steps.teams.outcome == 'failure'
+        if: steps.matches.outcome == 'failure' || steps.stats.outcome == 'failure' || steps.rosters.outcome == 'failure' || steps.teams.outcome == 'failure' || steps.losersq.outcome == 'failure'
         run: |
-          echo "matches: ${{ steps.matches.outcome }}, stats: ${{ steps.stats.outcome }}, rosters: ${{ steps.rosters.outcome }}, teams: ${{ steps.teams.outcome }}"
+          echo "matches: ${{ steps.matches.outcome }}, stats: ${{ steps.stats.outcome }}, rosters: ${{ steps.rosters.outcome }}, teams: ${{ steps.teams.outcome }}, losersq: ${{ steps.losersq.outcome }}"
           exit 1

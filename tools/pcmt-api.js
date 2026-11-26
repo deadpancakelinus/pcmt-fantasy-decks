@@ -53,4 +53,4 @@ function toResult(M, event, players) {
            url: pageUrl(event, M.id), stats, maps };
 }
 
-module.exports = { BASE, getJson, loadPlayers, regionOf, pageUrl, toResult };
+module.exports = { BASE, getJson, loadPlayers, regionOf, pageUrl, toResult, NAME_ALIASES };

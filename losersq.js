@@ -1,43 +1,30 @@
-// LosersQ: build a team of 5 with a coach, then the sim bot plays your run through a simulated NA Season 3.
-// Players and stats come from trumps-cards.js (the S3 NA cards, from pcmt.gg/stats); each player's numbers per role come
-// from losersq-roles.js (every NA S3 map on PCMT.gg, built by tools/losersq-roles.js). Format is NA S3's: two groups
-// of 8 (Alpha, Omega), a Bo3 round robin, then the top 4 of each into the same 8-team double elimination bracket
-// (lower final and grand final Bo5). Your team takes the place of one real team.
+// LosersQ: build a team of 5 with a coach, then the sim bot plays your run through a simulated PCMT season, NA or EMEA.
+// The seasons come from losersq-data.js (PCMT_LQ_DATA, written by tools/losersq-data.js in the PCMT.gg sync): each
+// region's current season on PCMT.gg, with its teams, groups, playoff bracket, map pool, the site's rosters and each
+// player's numbers (overall and per role). Groups are a round robin; the playoffs are the season's bracket. Your team
+// takes the place of one real team.
 // The engine (LQ) is pure and seeded, so a season code always replays the same season; losersq/test.js runs it in Node.
 (function (root) {
   'use strict';
 
-  // ---------- season data (NA S3, finished; from pcmt.gg/api/matches/s3-na.json) ----------
-  var TEAMS = {
-    C9: 'Clown9', T1: 'Team 1', SRB: 'Sunshine and Rainbows', TS: 'Team Slugshow', SPG: 'Spank Ptheory Gaming',
-    BAKA: 'Beautiful and Kinda Adorable', NAVI: 'No Actual Valorant Intelligence', TL: 'Team Dyslexia',
-    SSG: 'Squirtle Squad Gaming', RRQ: 'Rage Re-Queuers', FNC: 'cow paulo FaN Club', '100T': "100 Tony's",
-    IHOP: 'I Hate Odin Party', EPY: 'Team Entropy', FSG: 'Furry Squirrels Gaming', DFM: 'Dementia Found Me'
-  };
-  var GROUPS = {
-    Alpha: ['C9', 'T1', 'FSG', 'TL', 'SSG', 'RRQ', 'IHOP', 'FNC'],
-    Omega: ['SRB', 'SPG', 'TS', 'NAVI', 'BAKA', '100T', 'EPY', 'DFM']
-  };
-  var LOGOS = {
-    '100T': '2afecaefb84157c171a79e0bae8932b5.png', BAKA: '09e5595acee6eb70652c84027ef2e6d6.png', C9: '46ec4a1f510710db9670e64c202b0cee.png',
-    DFM: 'a59455af931db22aaf5f61e2da9f3686.png', EPY: '2b237feaf70d67ef58a84efbab9a3e51.png', FNC: '8a102a19e71060bb2dacb6d6b5263457.png',
-    FSG: 'ad1fa170a11534a10c9a953f0a092175.png', IHOP: '209d81a7df0d79fc71d99063600358ef.png', NAVI: 'f6b846609af48437299bc42d13d5dad0.png',
-    RRQ: '2c8df8598d3c163942e4d347ee4d7e8e.png', SPG: 'fb1551434b59a200d90d2e9ed6a51e8b.png', SRB: '24ce287349ef3d8ae3c603e22142a375.png',
-    SSG: '1e20352a30572a577222d14b6a2389ce.png', T1: 'ce2bf22e2df8751703c00f132b854650.png', TL: '18b0eb4cbe217fc77dda8f01e3ff4c16.png',
-    TS: 'beb0681ed7f4d195bc88376b306a1d3b.png'
-  };
-  var MAPS = ['Lotus', 'Ascent', 'Haven', 'Split', 'Summit', 'Sunset', 'Pearl'];   // the 7 most played S3 maps
-  // NA S3 playoff bracket, as in pickems.js (na-s3). W3 = winner of series 3, L1 = loser of series 1.
-  var BRACKET = [
-    { n: 1, round: 'Upper round 1', a: 'A2', b: 'B3', bo: 3 }, { n: 2, round: 'Upper round 1', a: 'B2', b: 'A3', bo: 3 },
-    { n: 3, round: 'Upper semifinal', a: 'B1', b: 'W1', bo: 3 }, { n: 4, round: 'Upper semifinal', a: 'A1', b: 'W2', bo: 3 },
-    { n: 5, round: 'Lower round 1', a: 'A4', b: 'L1', bo: 3 }, { n: 6, round: 'Lower round 1', a: 'B4', b: 'L2', bo: 3 },
-    { n: 7, round: 'Lower round 2', a: 'L3', b: 'W6', bo: 3 }, { n: 8, round: 'Lower round 2', a: 'L4', b: 'W5', bo: 3 },
-    { n: 9, round: 'Upper final', a: 'W3', b: 'W4', bo: 3 }, { n: 10, round: 'Lower semifinal', a: 'W7', b: 'W8', bo: 3 },
-    { n: 11, round: 'Lower final', a: 'L9', b: 'W10', bo: 5 }, { n: 12, round: 'Grand final', a: 'W9', b: 'W11', bo: 5 }
-  ];
-  // Where a team finishes when it loses series n.
-  var OUT_PLACE = { 5: '7th-8th', 6: '7th-8th', 7: '5th-6th', 8: '5th-6th', 10: '4th', 11: '3rd', 12: '2nd' };
+  // ---------- season data ----------
+  // One region's season from PCMT_LQ_DATA -> what the engine uses: teams by code, groups (key A, B, ...), the playoff
+  // bracket in play order (seeds like A1 = winner of the first group, W3 / L3 = winner / loser of series 3), map pool.
+  var FALLBACK_MAPS = ['Lotus', 'Ascent', 'Haven', 'Split', 'Sunset', 'Pearl', 'Bind'];
+  function seasonOf(d) {
+    d = d || {};
+    var teams = {};
+    (d.teams || []).forEach(function (t) { teams[t.code] = { code: t.code, name: t.name, color: t.color || '#ece8e1', logo: t.logo || '', group: t.group }; });
+    var groups = (d.groups || []).map(function (g) { return { key: g.key, name: g.name, teams: g.teams.slice() }; });
+    var bracket = (d.bracket || []).map(function (b) { return { n: b.n, round: b.round, a: b.a, b: b.b, bo: b.bo || 3 }; });
+    var advance = {};   // how many of each group make the playoffs
+    bracket.forEach(function (b) { [b.a, b.b].forEach(function (x) { if (/^[A-Z]\d+$/.test(x)) advance[x.charAt(0)] = Math.max(advance[x.charAt(0)] || 0, +x.slice(1)); }); });
+    var maps = (d.maps || []).slice(0, 7);
+    FALLBACK_MAPS.forEach(function (m) { if (maps.length < 7 && maps.indexOf(m) < 0) maps.push(m); });
+    return { region: d.region || 'NA', title: d.title || '', short: d.short || '', teams: teams, groups: groups, bracket: bracket, advance: advance,
+      groupBo: d.groupBo || 3, maps: maps, players: d.players || [], roles: d.roles || {} };
+  }
+  function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 
   // ---------- coaches (no budget yet) ----------
   var COACHES = [
@@ -51,7 +38,7 @@
   // ---------- tuning ----------
   var K = 1.8;              // round win chance = logistic(K x strength difference)
   var FORM = 0.045;         // a team's form on one map (normal, sd)
-  var CHEM_PAIR = 0.0045;   // per pair of teammates who played together in S3 (a full real roster: 10 pairs)
+  var CHEM_PAIR = 0.0045;   // per pair of teammates on the same team this season (a full real roster: 10 pairs)
   var SEASON_FORM = 0.012; // how a team's whole season goes (normal, sd), drawn once per season
   var MOMENTUM = 0.007;     // per round of a win streak, up to 3
   var PRIOR = 0.93, PRIOR_MAPS = 6;   // small samples (subs) are pulled toward an average player
@@ -76,14 +63,16 @@
   // LQ rating: mostly the Toxic rating (pcmt.gg's R1.0), some ACS and KAST, pulled toward average on small samples.
   function rate(c) {
     var raw = 0.6 * c.toxic + 0.25 * c.acs / 240 + 0.15 * c.kast / 72;
-    return (raw * c.maps + PRIOR * PRIOR_MAPS) / (c.maps + PRIOR_MAPS);
+    var n = c.sample != null ? c.sample : c.maps;
+    return (raw * n + PRIOR * PRIOR_MAPS) / (n + PRIOR_MAPS);
   }
-  // Each player carries roles: { <role>: { maps, toxic, acs, kast, dpr, agents, r } }, only for roles they played in S3
+  // Each player carries roles: { <role>: { maps, toxic, acs, kast, dpr, agents, r } }, only for roles they played this season or last
   // (PCMT.gg agent per map). A role's rating starts from that role's own numbers and is pulled toward the player's
   // overall rating on a small sample, so one great map on a new role doesn't make a star. Their listed role
   // (from The Deck / MVP VS) is the default and always allowed.
-  function makePool(cards, roleStats) {
+  function makePool(cards, roleStats, D) {
     roleStats = roleStats || {};
+    var T = (D && D.teams) || {};
     return (cards || []).map(function (c) {
       var all = rate(c), roles = {}, rs = roleStats[c.id] || {};
       Object.keys(rs).forEach(function (role) {
@@ -91,8 +80,10 @@
         roles[role] = { maps: x.maps, toxic: x.toxic, acs: x.acs, kast: x.kast, dpr: x.dpr, agents: x.agents || [], r: (raw * x.maps + all * ROLE_PRIOR) / (x.maps + ROLE_PRIOR) };
       });
       if (c.role && !roles[c.role]) roles[c.role] = { maps: 0, toxic: c.toxic, acs: c.acs, kast: c.kast, dpr: c.dpr, agents: [], r: all };
-      var p = { id: c.id, name: c.name, team: c.team || '', teamName: c.teamName || '', color: c.color || '#a5dcdd', role: c.role || '', mainRole: c.role || '',
-        sub: !!c.sub, champ: !!c.champ, maps: c.maps, toxic: c.toxic, acs: c.acs, kast: c.kast, hs: c.hs, dpr: c.dpr, all: all, roles: roles, r: all, roleMaps: c.maps };
+      var tm = T[c.team] || {};
+      var p = { id: c.id, name: c.name, team: c.team || '', teamName: c.teamName || tm.name || '', color: c.color || tm.color || '#ece8e1', role: c.role || '', mainRole: c.role || '',
+        sub: !!c.sub, champ: !!c.champ, maps: c.maps || 0, sample: c.sample != null ? c.sample : (c.maps || 0), toxic: c.toxic, acs: c.acs, kast: c.kast, hs: c.hs, dpr: c.dpr,
+        all: all, roles: roles, r: all, roleMaps: c.maps || 0 };
       return c.role ? onRole(p, c.role) : p;
     });
   }
@@ -126,15 +117,16 @@
     return { base: base, role: role, chem: chem, pairs: pairs, roles: roles, notes: notes, total: base + role + chem };
   }
 
-  // Builds the 16 teams. opts.mine = { name, players: [card ids], coach }, opts.replace = team code your team replaces.
-  function makeLeague(pool, opts) {
+  // Builds the season's teams. opts.mine = { name, players: [card ids], coach }, opts.replace = team code your team replaces.
+  function makeLeague(pool, opts, D) {
     var byId = {}, taken = {}, mine = opts.mine, replace = opts.replace;
     pool.forEach(function (p) { byId[p.id] = p; });
     (mine.players || []).forEach(function (id) { taken[id] = true; });
     var subs = pool.filter(function (p) { return !p.team && !taken[p.id]; }).sort(function (a, b) { return b.r - a.r; });
-    var teams = {}, order = [];
-    Object.keys(GROUPS).forEach(function (g) {
-      GROUPS[g].forEach(function (code) {
+    var teams = {}, order = [], groups = {};
+    D.groups.forEach(function (g) {
+      groups[g.key] = [];
+      g.teams.forEach(function (code) {
         var t;
         if (code === replace) {
           var set = mine.roles || {};
@@ -147,22 +139,22 @@
             var s = subs.shift();
             five.push(s || { id: 'standin-' + code + '-' + k, name: 'Stand-in ' + (k + 1), team: '', role: '', r: STAND_IN, maps: 0, acs: 200, kast: 68, dpr: 0.78, toxic: 0.84, standin: true });
           }
-          t = { code: code, name: TEAMS[code], color: (own[0] || pool.filter(function (p) { return p.team === code; })[0] || {}).color || '#a5dcdd',
-            logo: LOGOS[code] || '', players: five, coach: '', mine: false, lost: missing };
+          var info = D.teams[code] || {};
+          t = { code: code, name: info.name || code, color: info.color || '#ece8e1', logo: info.logo || '', players: five, coach: '', mine: false, lost: missing };
         }
-        t.group = g;
+        t.group = g.key;
         t.str = strengthOf(t.players, t.coach);
-        teams[t.code] = t; order.push(t.code);
+        teams[t.code] = t; order.push(t.code); groups[g.key].push(t.code);
       });
     });
-    return { teams: teams, order: order, groups: { Alpha: GROUPS.Alpha.map(function (c) { return c === replace ? 'YOU' : c; }), Omega: GROUPS.Omega.map(function (c) { return c === replace ? 'YOU' : c; }) } };
+    return { teams: teams, order: order, groups: groups };
   }
 
   // ---------- one map ----------
-  function comfortFor(team, r) { var m = { _season: gauss(r) * SEASON_FORM }; MAPS.forEach(function (map) { m[map] = gauss(r) * 0.02 + (team.coach === 'tactician' ? 0.01 : 0); }); return m; }
+  function comfortFor(team, r, maps) { var m = { _season: gauss(r) * SEASON_FORM }; maps.forEach(function (map) { m[map] = gauss(r) * 0.02 + (team.coach === 'tactician' ? 0.01 : 0); }); return m; }
 
-  function veto(A, B, bo, comfort) {
-    var left = MAPS.slice(), maps = [];
+  function veto(A, B, bo, comfort, pool) {
+    var left = pool.slice(), maps = [];
     function score(t, o, map) { return comfort[t.code][map] - comfort[o.code][map]; }
     function ban(t, o) {
       // A normal team bans its own worst map; the Tactician bans the map that's worst for you against them.
@@ -234,7 +226,7 @@
 
   // ---------- one series ----------
   function playSeries(A, B, bo, ctx, r, withStats) {
-    var comfort = ctx.comfort, maps = veto(A, B, bo, comfort), need = Math.ceil(bo / 2), wa = 0, wb = 0, played = [], lostLast = {};
+    var comfort = ctx.comfort, maps = veto(A, B, bo, comfort, ctx.maps), need = Math.ceil(bo / 2), wa = 0, wb = 0, played = [], lostLast = {};
     for (var i = 0; i < maps.length && wa < need && wb < need; i++) {
       var m = playMap(A, B, { map: maps[i].map, pick: maps[i].pick, comfort: comfort, playoffs: ctx.playoffs, lostLast: lostLast }, r, withStats);
       played.push(m);
@@ -245,11 +237,12 @@
   }
 
   // ---------- season ----------
-  function roundRobin(codes) {   // circle method: 7 rounds of 4 for 8 teams
+  function roundRobin(codes) {   // circle method: 7 rounds of 4 for 8 teams; an odd group gets a bye each round
     var t = codes.slice(), rounds = [];
+    if (t.length % 2) t.push(null);
     for (var k = 0; k < t.length - 1; k++) {
       var games = [];
-      for (var i = 0; i < t.length / 2; i++) { var x = t[i], y = t[t.length - 1 - i]; games.push(k % 2 ? [y, x] : [x, y]); }
+      for (var i = 0; i < t.length / 2; i++) { var x = t[i], y = t[t.length - 1 - i]; if (x && y) games.push(k % 2 ? [y, x] : [x, y]); }
       rounds.push(games);
       t.splice(1, 0, t.pop());
     }
@@ -284,60 +277,76 @@
   }
 
   // Plays a whole season. Returns everything the page shows; withStats adds box scores and season stat totals.
-  function simSeason(pool, opts, seed, withStats) {
-    var r = rng(seed), L = makeLeague(pool, opts), T = L.teams, comfort = {};
-    L.order.forEach(function (c) { comfort[c] = comfortFor(T[c], r); });
-    var ctx = { comfort: comfort, playoffs: false }, stats = {}, weeks = [];
-    var groups = {};
-    Object.keys(L.groups).forEach(function (g) { groups[g] = { codes: L.groups[g], rounds: roundRobin(L.groups[g]), series: [] }; });
-    for (var w = 0; w < 7; w++) {
+  function simSeason(pool, opts, seed, withStats, D) {
+    var r = rng(seed), L = makeLeague(pool, opts, D), T = L.teams, comfort = {};
+    L.order.forEach(function (c) { comfort[c] = comfortFor(T[c], r, D.maps); });
+    var ctx = { comfort: comfort, playoffs: false, maps: D.maps }, stats = {}, weeks = [];
+    var groups = {}, nWeeks = 0;
+    D.groups.forEach(function (g) { groups[g.key] = { codes: L.groups[g.key], rounds: roundRobin(L.groups[g.key]), series: [] }; nWeeks = Math.max(nWeeks, groups[g.key].rounds.length); });
+    for (var w = 0; w < nWeeks; w++) {
       var week = { label: 'Week ' + (w + 1), stage: 'group', series: [] };
-      Object.keys(groups).forEach(function (g) {
-        groups[g].rounds[w].forEach(function (pair) {
-          var s = playSeries(T[pair[0]], T[pair[1]], 3, ctx, r, withStats);
-          s.stage = 'Group ' + g; s.week = w + 1;
-          groups[g].series.push(s); week.series.push(s);
+      D.groups.forEach(function (g) {
+        (groups[g.key].rounds[w] || []).forEach(function (pair) {
+          var s = playSeries(T[pair[0]], T[pair[1]], D.groupBo, ctx, r, withStats);
+          s.stage = g.name; s.group = g.key; s.week = w + 1;
+          groups[g.key].series.push(s); week.series.push(s);
           if (withStats) s.maps.forEach(function (m) { addStats(stats, m.sa); addStats(stats, m.sb); });
         });
       });
       weeks.push(week);
     }
-    var seeds = {}, tables = {};
-    Object.keys(groups).forEach(function (g) {
-      tables[g] = table(groups[g].codes, groups[g].series);
-      tables[g].forEach(function (row, i) { row.place = i + 1; if (i < 4) seeds[(g === 'Alpha' ? 'A' : 'B') + (i + 1)] = row.code; });
+    var seeds = {}, tables = {}, place = {};
+    D.groups.forEach(function (g) {
+      tables[g.key] = table(groups[g.key].codes, groups[g.key].series);
+      tables[g.key].forEach(function (row, i) {
+        row.place = i + 1;
+        if (i < (D.advance[g.key] || 0)) seeds[g.key + (i + 1)] = row.code; else place[row.code] = ordinal(i + 1) + ' in ' + g.name;
+      });
     });
-    // Playoffs
+    // Playoffs, in play order. A loser is out when no later series takes "L<n>"; places go by the round they went out in.
     ctx.playoffs = true;
-    var res = {}, playoffs = [], place = {};
+    var res = {}, playoffs = [], out = [], used = {}, pWeeks = {}, roundOrder = [];
+    D.bracket.forEach(function (b) { [b.a, b.b].forEach(function (x) { used[x] = true; }); });
     function who(slot) {
       var c = slot.charAt(0), n = +slot.slice(1);
-      if (c === 'W') return res[n].winner; if (c === 'L') return res[n].loser; return seeds[slot];
+      if (c === 'W' && res[n]) return res[n].winner; if (c === 'L' && res[n]) return res[n].loser; return seeds[slot];
     }
-    var pWeeks = {};
-    BRACKET.forEach(function (b) {
-      var A = T[who(b.a)], B = T[who(b.b)], s = playSeries(A, B, b.bo, ctx, r, withStats);
+    D.bracket.forEach(function (b, i) {
+      var A = T[who(b.a)], B = T[who(b.b)];
+      if (!A || !B) return;
+      var s = playSeries(A, B, b.bo, ctx, r, withStats);
       s.n = b.n; s.round = b.round; s.stage = 'Playoffs'; s.slotA = b.a; s.slotB = b.b;
       res[b.n] = s; playoffs.push(s);
-      if (OUT_PLACE[b.n]) place[s.loser] = OUT_PLACE[b.n];
-      if (b.n === 12) place[s.winner] = '1st';
+      if (!used['L' + b.n]) out.push({ code: s.loser, i: i, round: b.round });
       if (withStats) s.maps.forEach(function (m) { addStats(stats, m.sa); addStats(stats, m.sb); });
-      (pWeeks[b.round] = pWeeks[b.round] || { label: b.round, stage: 'playoffs', series: [] }).series.push(s);
+      if (!pWeeks[b.round]) { pWeeks[b.round] = { label: b.round, stage: 'playoffs', series: [] }; roundOrder.push(b.round); }
+      pWeeks[b.round].series.push(s);
     });
-    ['Upper round 1', 'Upper semifinal', 'Lower round 1', 'Lower round 2', 'Upper final', 'Lower semifinal', 'Lower final', 'Grand final'].forEach(function (k) { weeks.push(pWeeks[k]); });
-    Object.keys(tables).forEach(function (g) {
-      tables[g].forEach(function (row) { if (row.place > 4) place[row.code] = row.place + 'th in Group ' + g; });
+    roundOrder.forEach(function (k) { weeks.push(pWeeks[k]); });
+    var last = playoffs[playoffs.length - 1], champion = last ? last.winner : '';
+    if (last) { place[last.winner] = '1st'; out = out.filter(function (x) { return x.code !== last.loser; }); place[last.loser] = '2nd'; }
+    var tiers = [];
+    out.sort(function (a, b) { return b.i - a.i; }).forEach(function (x) {
+      var t = tiers.filter(function (y) { return y.round === x.round; })[0];
+      if (!t) tiers.push(t = { round: x.round, codes: [] });
+      t.codes.push(x.code);
     });
-    return { seed: seed, league: L, weeks: weeks, tables: tables, seeds: seeds, playoffs: playoffs, place: place, stats: stats, champion: res[12].winner };
+    var at = 3;
+    tiers.forEach(function (t) {
+      var label = t.codes.length === 1 ? ordinal(at) : ordinal(at) + '-' + ordinal(at + t.codes.length - 1);
+      t.codes.forEach(function (c) { place[c] = label; });
+      at += t.codes.length;
+    });
+    return { seed: seed, league: L, weeks: weeks, groupWeeks: nWeeks, tables: tables, seeds: seeds, playoffs: playoffs, place: place, stats: stats, champion: champion };
   }
 
   // The bot's preseason read: plays n quick seasons (no box scores) and counts how far your team gets.
-  function project(pool, opts, n, seed) {
+  function project(pool, opts, n, seed, D) {
     var r = rng(seed || 1), out = { n: n, playoffs: 0, title: 0, final: 0, top4: 0, groupPlace: 0, places: {} };
     for (var i = 0; i < n; i++) {
-      var s = simSeason(pool, opts, (r() * 4294967296) >>> 0, false), p = s.place.YOU;
+      var s = simSeason(pool, opts, (r() * 4294967296) >>> 0, false, D), p = s.place.YOU;
       out.places[p] = (out.places[p] || 0) + 1;
-      if (p.indexOf('Group') < 0) out.playoffs++;
+      if (p.indexOf(' in ') < 0) out.playoffs++;
       if (p === '1st') out.title++;
       if (p === '1st' || p === '2nd') out.final++;
       if (/^(1st|2nd|3rd|4th)$/.test(p)) out.top4++;
@@ -347,7 +356,7 @@
     return out;
   }
 
-  var LQ = { TEAMS: TEAMS, GROUPS: GROUPS, LOGOS: LOGOS, MAPS: MAPS, BRACKET: BRACKET, COACHES: COACHES, rng: rng, hash: hash, newCode: newCode,
+  var LQ = { seasonOf: seasonOf, ordinal: ordinal, COACHES: COACHES, rng: rng, hash: hash, newCode: newCode,
     makePool: makePool, onRole: onRole, canPlay: canPlay, strengthOf: strengthOf, makeLeague: makeLeague, simSeason: simSeason, project: project, score100: score100,
     roundRobin: roundRobin };
   if (typeof module !== 'undefined' && module.exports) module.exports = LQ;
@@ -358,29 +367,46 @@
   // =====================================================================================================
   // Page
   // =====================================================================================================
-  var POOL = makePool(((root.PCMT_TRUMPS_CARDS || {}).na) || [], root.PCMT_LQ_ROLES), BY_ID = {};
-  POOL.forEach(function (p) { BY_ID[p.id] = p; });
+  // Each region's season, player pool and saved team. The NA / EMEA toggle switches between them.
+  var DATA = root.PCMT_LQ_DATA || {}, REGIONS = ['NA', 'EMEA'].filter(function (r) { return DATA[r]; });
+  var SEASONS = {};
+  REGIONS.forEach(function (rg) {
+    var D = seasonOf(DATA[rg]), pool = makePool(D.players, D.roles, D), by = {};
+    pool.forEach(function (p) { by[p.id] = p; });
+    SEASONS[rg] = { D: D, POOL: pool, BY_ID: by };
+  });
+  var D = null, POOL = [], BY_ID = {};
   var ROLE_ICONS = { duelist: '3911a104cbddaf481d7a7bf070a2e696.png', initiator: '8f7fb7ffa93c48ba09a00fcd223c7f7c.png',
     sentinel: '006daf34642009c6f6749139f80a613e.png', controller: '783fdcc50fe04d2622938ee185d4ed32.png' };
-  var NA_LOGO = 'assets/c265e976f8968e60e4a2bdd32542b499.png';
-  var STORE = 'pcmt-losersq';
+  var REGION_LOGO = { NA: 'assets/c265e976f8968e60e4a2bdd32542b499.png', EMEA: 'assets/3c7e7374dceead68d5c58818d0bcfe8a.png' };
+  var STORE = 'pcmt-losersq-v2';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  var ui = { screen: 'build', name: 'Losers Queue', players: [], roles: {}, coach: 'tactician', replace: 'DFM',
+  var ui = { region: REGIONS[0] || 'NA', screen: 'build', name: 'Losers Queue', players: [], roles: {}, coach: 'tactician', replace: '',
     role: '', team: '', q: '', sort: 'r', proj: null, projKey: '', season: null, code: '', step: 0, timer: null, tab: 'you' };
-  try {
-    var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (saved) {
-      ui.name = typeof saved.name === 'string' ? saved.name.slice(0, 24) : ui.name;
-      ui.players = (saved.players || []).filter(function (id) { return BY_ID[id]; }).slice(0, 5);
-      if (COACHES.some(function (c) { return c.id === saved.coach; })) ui.coach = saved.coach;
-      if (TEAMS[saved.replace]) ui.replace = saved.replace;
-      Object.keys(saved.roles || {}).forEach(function (id) { if (ui.players.indexOf(id) >= 0 && canPlay(BY_ID[id], saved.roles[id])) ui.roles[id] = saved.roles[id]; });
-    }
-  } catch (e) {}
-  function save() { try { localStorage.setItem(STORE, JSON.stringify({ name: ui.name, players: ui.players, roles: ui.roles, coach: ui.coach, replace: ui.replace })); } catch (e) {} }
+  var SAVED = {};
+  try { SAVED = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
+  // Loads a region: its season and pool, and the team saved for it (ids that left the pool are dropped).
+  function useRegion(rg) {
+    if (!SEASONS[rg]) return;
+    ui.region = rg; D = SEASONS[rg].D; POOL = SEASONS[rg].POOL; BY_ID = SEASONS[rg].BY_ID;
+    var saved = SAVED[rg] || {};
+    ui.name = typeof saved.name === 'string' ? saved.name.slice(0, 24) : 'Losers Queue';
+    ui.players = (saved.players || []).filter(function (id) { return BY_ID[id]; }).slice(0, 5);
+    ui.coach = COACHES.some(function (c) { return c.id === saved.coach; }) ? saved.coach : 'tactician';
+    var lastGroup = D.groups[D.groups.length - 1];
+    ui.replace = D.teams[saved.replace] ? saved.replace : (lastGroup ? lastGroup.teams[lastGroup.teams.length - 1] : '');
+    ui.roles = {};
+    Object.keys(saved.roles || {}).forEach(function (id) { if (ui.players.indexOf(id) >= 0 && canPlay(BY_ID[id], saved.roles[id])) ui.roles[id] = saved.roles[id]; });
+    ui.team = ''; ui.proj = null; ui.projKey = ''; _range = null;
+  }
+  function save() {
+    SAVED[ui.region] = { name: ui.name, players: ui.players, roles: ui.roles, coach: ui.coach, replace: ui.replace };
+    SAVED.region = ui.region;
+    try { localStorage.setItem(STORE, JSON.stringify(SAVED)); } catch (e) {}
+  }
   function opts() { return { mine: { name: ui.name.trim() || 'Losers Queue', players: ui.players.slice(), roles: myRoles(), coach: ui.coach }, replace: ui.replace }; }
   function myRoles() { var o = {}; ui.players.forEach(function (id) { if (ui.roles[id] && ui.roles[id] !== BY_ID[id].mainRole) o[id] = ui.roles[id]; }); return o; }
   function mineP(id) { return ui.roles[id] ? onRole(BY_ID[id], ui.roles[id]) : BY_ID[id]; }
@@ -390,8 +416,8 @@
   }
   function logoHTML(code, cls) {
     if (code === 'YOU') return '<span class="' + (cls || 'lq-logo') + ' lq-logo-q">' + qMark(22) + '</span>';
-    var l = LOGOS[code];
-    return l ? '<img class="' + (cls || 'lq-logo') + '" src="assets/' + l + '" alt="" loading="lazy">' : '<img class="' + (cls || 'lq-logo') + '" src="' + NA_LOGO + '" alt="" loading="lazy">';
+    var l = (D.teams[code] || {}).logo;
+    return '<img class="' + (cls || 'lq-logo') + '" src="' + esc(l || REGION_LOGO[ui.region]) + '" alt="" loading="lazy">';
   }
   var ROLE_LIST = ['duelist', 'initiator', 'controller', 'sentinel'];
   function rolesPlayed(p) {   // small icons for the other roles a player has S3 maps on
@@ -401,7 +427,7 @@
       list.map(function (r) { return '<img src="assets/' + ROLE_ICONS[r] + '" alt="' + cap(r) + '">'; }).join('') + '</span>';
   }
   function roleIcon(role) { return role ? '<img class="lq-role" src="assets/' + ROLE_ICONS[role] + '" alt="' + cap(role) + '" title="' + cap(role) + '">' : '<span class="lq-role lq-role-none" title="No role data"></span>'; }
-  function teamName(s, code) { return code === 'YOU' ? s.league.teams.YOU.name : (TEAMS[code] || code); }
+  function teamName(s, code) { return code === 'YOU' ? s.league.teams.YOU.name : ((D.teams[code] || {}).name || code); }
   function short(code) { return code === 'YOU' ? (ui.season ? ui.season.league.teams.YOU.name : 'You') : code; }
 
   // ---------- build screen ----------
@@ -419,10 +445,10 @@
       return b[ui.sort] - a[ui.sort];
     });
     var full = ui.players.length >= 5;
-    var teamOpts = '<option value="">All teams</option>' + Object.keys(TEAMS).sort().map(function (c) { return '<option value="' + c + '"' + (ui.team === c ? ' selected' : '') + '>' + c + ' · ' + esc(TEAMS[c]) + '</option>'; }).join('') + '<option value="SUB"' + (ui.team === 'SUB' ? ' selected' : '') + '>Subs</option>';
+    var teamOpts = '<option value="">All teams</option>' + Object.keys(D.teams).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (ui.team === c ? ' selected' : '') + '>' + esc(c) + ' · ' + esc(D.teams[c].name) + '</option>'; }).join('') + '<option value="SUB"' + (ui.team === 'SUB' ? ' selected' : '') + '>Subs</option>';
     var html = '<div class="lq-build">';
     // pool
-    html += '<section class="lq-panel lq-pool" aria-label="Player pool"><div class="lq-panel-head"><h2>Player pool</h2><span class="lq-dim mono">' + pool.length + ' of ' + POOL.length + ' · NA S3</span></div>' +
+    html += '<section class="lq-panel lq-pool" aria-label="Player pool"><div class="lq-panel-head"><h2>Player pool</h2><span class="lq-dim mono">' + pool.length + ' of ' + POOL.length + ' · ' + esc(D.short) + '</span></div>' +
       '<div class="lq-filters"><div class="lq-chips" role="group" aria-label="Role">' + ['', 'duelist', 'initiator', 'controller', 'sentinel'].map(function (r) {
         return '<button type="button" data-role="' + r + '" aria-pressed="' + (ui.role === r) + '">' + (r ? '<img src="assets/' + ROLE_ICONS[r] + '" alt="">' + cap(r) : 'All') + '</button>';
       }).join('') + '</div>' +
@@ -433,15 +459,15 @@
       pool.map(function (p) {
         var inTeam = ui.players.indexOf(p.id) >= 0;
         return '<tr class="' + (inTeam ? 'is-in' : '') + '" style="--team:' + esc(p.color) + '"><td><div class="lq-pl">' + logoHTML(p.team || 'SUB') + roleIcon(p.mainRole) +
-          '<span class="lq-pl-n"><b>' + esc(p.name) + '</b><small>' + (p.team ? esc(p.team) : 'Sub') + (p.maps < 6 ? ' · small sample' : '') + (ui.role && p.role !== p.mainRole ? ' · ' + p.roleMaps + (p.roleMaps === 1 ? ' map' : ' maps') + ' as ' + p.role : '') + '</small></span>' + rolesPlayed(p) + '</div></td>' +
+          '<span class="lq-pl-n"><b>' + esc(p.name) + '</b><small>' + (p.team ? esc(p.team) : 'Sub') + (p.sample < 6 ? ' · small sample' : '') + (ui.role && p.role !== p.mainRole ? ' · ' + p.roleMaps + (p.roleMaps === 1 ? ' map' : ' maps') + ' as ' + p.role : '') + '</small></span>' + rolesPlayed(p) + '</div></td>' +
           '<td class="num"><b class="lq-rt">' + score100(p.r) + '</b></td><td class="num hide-s">' + p.acs + '</td><td class="num hide-s">' + p.kast + '%</td><td class="num hide-s">' + p.dpr.toFixed(2) + '</td><td class="num hide-xs">' + (ui.role ? p.roleMaps : p.maps) + '</td>' +
           '<td class="act">' + (inTeam ? '<button type="button" class="lq-mini on" data-drop="' + esc(p.id) + '" aria-label="Take ' + esc(p.name) + ' off your team">✓</button>'
             : '<button type="button" class="lq-mini" data-add="' + esc(p.id) + '"' + (full ? ' disabled' : '') + ' aria-label="Add ' + esc(p.name) + '">+</button>') + '</td></tr>';
       }).join('') + (pool.length ? '' : '<tr><td colspan="7" class="lq-dim lq-empty">No players match.</td></tr>') + '</tbody></table></div></section>';
 
     // your team
-    var spotOpts = Object.keys(GROUPS).map(function (g) {
-      return '<optgroup label="Group ' + g + '">' + GROUPS[g].map(function (c) { return '<option value="' + c + '"' + (ui.replace === c ? ' selected' : '') + '>' + c + ' · ' + esc(TEAMS[c]) + '</option>'; }).join('') + '</optgroup>';
+    var spotOpts = D.groups.map(function (g) {
+      return '<optgroup label="' + esc(g.name) + '">' + g.teams.map(function (c) { return '<option value="' + esc(c) + '"' + (ui.replace === c ? ' selected' : '') + '>' + esc(c) + ' · ' + esc(D.teams[c].name) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
     html += '<section class="lq-panel lq-mine" aria-label="Your team"><div class="lq-panel-head"><h2>Your team</h2><span class="lq-dim mono">' + ui.players.length + ' / 5</span></div>' +
       '<label class="lq-field lq-name"><span>Team name</span><input id="lq-name" maxlength="24" autocomplete="off" value="' + esc(ui.name) + '"></label>' +
@@ -454,7 +480,7 @@
           '<button type="button" class="lq-x" data-drop="' + esc(p.id) + '" aria-label="Take ' + esc(p.name) + ' off your team">×</button></div>' +
           '<div class="lq-slot-roles"><div class="lq-rolepick" role="radiogroup" aria-label="' + esc(p.name) + ' role">' + ROLE_LIST.map(function (r) {
             var y = p.roles[r], on = p.role === r;
-            var tip = y ? cap(r) + ': ' + (y.maps ? y.maps + (y.maps === 1 ? ' map' : ' maps') + ' in S3' + (y.agents.length ? ' (' + y.agents.slice(0, 3).join(', ') + ')' : '') : 'listed role') + ', LQ ' + score100(y.r) : p.name + ' never played ' + r + ' in S3';
+            var tip = y ? cap(r) + ': ' + (y.maps ? y.maps + (y.maps === 1 ? ' map' : ' maps') + ' this season or last' + (y.agents.length ? ' (' + y.agents.slice(0, 3).join(', ') + ')' : '') : 'listed role') + ', LQ ' + score100(y.r) : p.name + ' hasn\'t played ' + r + ' this season or last';
             return '<button type="button" role="radio" aria-checked="' + on + '" data-setrole="' + r + '" data-for="' + esc(p.id) + '"' + (y ? '' : ' disabled') + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '"><img src="assets/' + ROLE_ICONS[r] + '" alt=""></button>';
           }).join('') + '</div><small class="lq-role-note' + (off ? ' off' : '') + '">' + cap(p.role) + (x.maps ? ' · ' + x.maps + (x.maps === 1 ? ' map' : ' maps') + (x.agents && x.agents.length ? ' · ' + esc(x.agents.slice(0, 2).join(', ')) : '') : '') + (off ? ' · off role' : '') + '</small></div></li>';
       }).join('') + '</ol>' +
@@ -478,12 +504,12 @@
     return '<div class="lq-meter-top"><div><span class="lq-kicker">Team rating</span><b class="lq-big">' + score100(str.total) + '</b></div>' +
       '<dl class="lq-break"><div><dt>Players</dt><dd>' + score100(str.base) + '</dd></div><div><dt>Roles</dt><dd>' + (str.role ? (str.role * 100).toFixed(1) : '0') + '</dd></div><div><dt>Chemistry</dt><dd>+' + (str.chem * 100).toFixed(1) + '</dd></div></dl></div>' +
       '<div class="lq-roles">' + roles + '</div>' + (n === 5 && str.notes.length ? '<p class="lq-warn">' + esc(str.notes.join(' · ')) + '</p>' : '') +
-      '<p class="lq-dim lq-small">For reference, real S3 rosters rate ' + realRange() + '.</p>';
+      '<p class="lq-dim lq-small">For reference, real ' + esc(D.short) + ' rosters rate ' + realRange() + '.</p>';
   }
   var _range = null;
   function realRange() {
     if (_range) return _range;
-    var L = makeLeague(POOL, { mine: { players: [], coach: '' }, replace: '' }), v = L.order.map(function (c) { return score100(L.teams[c].str.total); }).sort(function (a, b) { return a - b; });
+    var L = makeLeague(POOL, { mine: { players: [], coach: '' }, replace: '' }, D), v = L.order.map(function (c) { return score100(L.teams[c].str.total); }).sort(function (a, b) { return a - b; });
     var top = L.order.reduce(function (b, c) { return !b || L.teams[c].str.total > L.teams[b].str.total ? c : b; }, '');
     _range = v[0] + ' to ' + v[v.length - 1] + ' (' + top + ' highest)';
     return _range;
@@ -506,14 +532,14 @@
     if (po >= 0.2) return 'Bot: you\'ll need to steal a few series to make playoffs.';
     return 'Bot: honestly? This one lives up to the name.';
   }
-  function projKey() { var rl = myRoles(); return ui.players.slice().sort().map(function (id) { return id + (rl[id] ? '@' + rl[id] : ''); }).join(',') + '|' + ui.coach + '|' + ui.replace; }
+  function projKey() { var rl = myRoles(); return ui.region + ':' + ui.players.slice().sort().map(function (id) { return id + (rl[id] ? '@' + rl[id] : ''); }).join(',') + '|' + ui.coach + '|' + ui.replace; }
   var projTimer = null;
   function queueProj() {
     clearTimeout(projTimer);
     if (ui.players.length < 5 || ui.projKey === projKey()) return;
     projTimer = setTimeout(function () {
       var k = projKey();
-      ui.proj = project(POOL, opts(), 200, hash(k)); ui.projKey = k;
+      ui.proj = project(POOL, opts(), 200, hash(k), D); ui.projKey = k;
       var el = $('lq-proj'); if (el && ui.screen === 'build') el.innerHTML = projHTML(ui.players.length);
     }, 60);
   }
@@ -543,7 +569,7 @@
     s.maps.forEach(function (m) { (mineA ? m.sa : m.sb).forEach(function (x) { var t = tot[x.id] || (tot[x.id] = { k: 0, d: 0, acs: 0, n: 0, maps: [] }); t.k += x.k; t.d += x.d; t.acs += x.acs; t.n++; t.maps.push([m.map, x.k]); }); });
     Object.keys(tot).forEach(function (id) { if (!best || tot[id].k > tot[best].k) best = id; });
     var p = BY_ID[best] || { name: 'Someone' }, b = tot[best], top = b.maps.slice().sort(function (x, y) { return y[1] - x[1]; })[0];
-    var opp = mineA ? s.b : s.a, oppName = TEAMS[opp] || opp, won = s.winner === 'YOU', sweep = s.score[0] === 0 || s.score[1] === 0;
+    var opp = mineA ? s.b : s.a, oppName = (D.teams[opp] || {}).name || opp, won = s.winner === 'YOU', sweep = s.score[0] === 0 || s.score[1] === 0;
     var close = s.maps.some(function (m) { return Math.abs(m.a - m.b) <= 2; });
     var lines = won ? [
       p.name + ' goes ' + b.k + '-' + b.d + ' across ' + b.n + ' maps and ' + oppName + ' have no answer.',
@@ -558,30 +584,42 @@
   }
 
   function tableHTML(S, g, upto) {
-    var codes = S.league.groups[g], series = [];
-    S.weeks.forEach(function (w, i) { if (i < upto && w.stage === 'group') w.series.forEach(function (s) { if (s.stage === 'Group ' + g) series.push(s); }); });
+    var codes = S.league.groups[g.key], series = [], cut = (D.advance[g.key] || 0) - 1;
+    S.weeks.forEach(function (w, i) { if (i < upto && w.stage === 'group') w.series.forEach(function (s) { if (s.group === g.key) series.push(s); }); });
     var rows = table(codes, series);
-    return '<div class="lq-gtable"><h3>Group ' + g + '</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" class="num">W–L</th><th scope="col" class="num">Maps</th><th scope="col" class="num hide-xs">RD</th></tr></thead><tbody>' +
+    return '<div class="lq-gtable"><h3>' + esc(g.name) + '</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" class="num">W–L</th><th scope="col" class="num">Maps</th><th scope="col" class="num hide-xs">RD</th></tr></thead><tbody>' +
       rows.map(function (x, i) {
-        return '<tr class="' + (x.code === 'YOU' ? 'me' : '') + (i === 3 ? ' cut' : '') + '"><td>' + (i + 1) + '</td><td><span class="lq-tn">' + logoHTML(x.code, 'lq-logo sm') + esc(short(x.code)) + '</span></td><td class="num">' + x.w + '–' + x.l + '</td><td class="num">' + x.mw + '–' + x.ml + '</td><td class="num hide-xs">' + (x.rw - x.rl > 0 ? '+' : '') + (x.rw - x.rl) + '</td></tr>';
+        return '<tr class="' + (x.code === 'YOU' ? 'me' : '') + (i === cut && i < rows.length - 1 ? ' cut' : '') + '"><td>' + (i + 1) + '</td><td><span class="lq-tn">' + logoHTML(x.code, 'lq-logo sm') + esc(short(x.code)) + '</span></td><td class="num">' + x.w + '–' + x.l + '</td><td class="num">' + x.mw + '–' + x.ml + '</td><td class="num hide-xs">' + (x.rw - x.rl > 0 ? '+' : '') + (x.rw - x.rl) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
   function bracketHTML(S, upto) {
-    var shown = {};
+    var shown = {}, byN = {};
     S.weeks.forEach(function (w, i) { if (i < upto && w.stage === 'playoffs') w.series.forEach(function (s) { shown[s.n] = s; }); });
-    function box(n) {
-      var b = BRACKET[n - 1], s = shown[n];
+    D.bracket.forEach(function (b) { byN[b.n] = b; });
+    function box(b) {
+      var s = shown[b.n];
       function slot(code, label, score, win) {
-        return '<div class="lq-bslot' + (code === 'YOU' ? ' me' : '') + (win ? ' win' : '') + '">' + (code ? logoHTML(code, 'lq-logo sm') + '<span>' + esc(short(code)) + '</span>' : '<span class="lq-dim">' + label + '</span>') + '<b>' + (score == null ? '' : score) + '</b></div>';
+        return '<div class="lq-bslot' + (code === 'YOU' ? ' me' : '') + (win ? ' win' : '') + '">' + (code ? logoHTML(code, 'lq-logo sm') + '<span>' + esc(short(code)) + '</span>' : '<span class="lq-dim">' + esc(slotLabel(label)) + '</span>') + '<b>' + (score == null ? '' : score) + '</b></div>';
       }
-      var a = s ? s.a : (/^[AB]/.test(b.a) ? S.seeds[b.a] : ''), bb = s ? s.b : (/^[AB]/.test(b.b) ? S.seeds[b.b] : '');
+      var a = s ? s.a : (/^[A-Z]\d/.test(b.a) && !/^[WL]\d/.test(b.a) ? S.seeds[b.a] : ''), bb = s ? s.b : (/^[A-Z]\d/.test(b.b) && !/^[WL]\d/.test(b.b) ? S.seeds[b.b] : '');
       return '<div class="lq-bbox"><span class="lq-kicker">' + esc(b.round) + (b.bo === 5 ? ' · Bo5' : '') + '</span>' + slot(a, b.a, s ? s.score[0] : null, s && s.winner === s.a) + slot(bb, b.b, s ? s.score[1] : null, s && s.winner === s.b) + '</div>';
     }
-    var cols = [['Upper bracket', [[1, 2], [3, 4], [9]]], ['Lower bracket', [[5, 6], [7, 8], [10], [11]]], ['Grand final', [[12]]]];
-    return '<div class="lq-bracket">' + cols.map(function (c) {
-      return '<div class="lq-bcol"><h3>' + c[0] + '</h3><div class="lq-brounds">' + c[1].map(function (r) { return '<div class="lq-bround">' + r.map(box).join('') + '</div>'; }).join('') + '</div></div>';
-    }).join('') + '</div>';
+    function slotLabel(x) {
+      var m = /^([WL])(\d+)$/.exec(x);
+      if (m) { var b = byN[m[2]]; return (m[1] === 'W' ? 'Winner ' : 'Loser ') + (b ? b.round.replace(/^(Upper|Lower) /, '') : '') ; }
+      var g = D.groups.filter(function (y) { return y.key === x.charAt(0); })[0];
+      return (g ? g.name.replace(/^Group /, '') : x.charAt(0)) + ' #' + x.slice(1);
+    }
+    // Columns: upper bracket, lower bracket, grand final; rounds left to right in play order.
+    var cols = [['Upper bracket', /^upper/i], ['Lower bracket', /^lower/i], ['Grand final', /./]], placed = {};
+    var html = cols.map(function (c) {
+      var rounds = [], seen = {};
+      D.bracket.forEach(function (b) { if (placed[b.n] || !c[1].test(b.round)) return; placed[b.n] = true; if (!seen[b.round]) { seen[b.round] = []; rounds.push(seen[b.round]); } seen[b.round].push(b); });
+      if (!rounds.length) return '';
+      return '<div class="lq-bcol"><h3>' + c[0] + '</h3><div class="lq-brounds">' + rounds.map(function (r) { return '<div class="lq-bround">' + r.map(box).join('') + '</div>'; }).join('') + '</div></div>';
+    }).join('');
+    return '<div class="lq-bracket">' + html + '</div>';
   }
 
   function inLeague(S, id) { var f = null; S.league.order.forEach(function (c) { S.league.teams[c].players.forEach(function (x) { if (x.id === id) f = x; }); }); return f; }
@@ -598,10 +636,10 @@
   }
 
   function placeLine(p) {
-    if (p === '1st') return 'NA S3 champions';
+    if (p === '1st') return D.short + ' champions';
     if (p === '2nd') return 'Runners-up';
-    if (/^(3rd|4th|5th-6th|7th-8th)$/.test(p)) return p + ' place · Playoffs';
-    return p.replace(/^(\d+)th/, '$1th') + ' · Out in groups';
+    if (p.indexOf(' in ') < 0) return p + ' place · Playoffs';
+    return p + ' · Out in groups';
   }
 
   function renderSeason() {
@@ -612,16 +650,16 @@
     myAll.forEach(function (s) { var mine = s.a === 'YOU' ? 0 : 1; if (s.winner === 'YOU') w++; else l++; mw += s.score[mine]; ml += s.score[1 - mine]; });
     var coach = COACHES.filter(function (c) { return c.id === me.coach; })[0];
     var html = '<div class="lq-season">';
-    html += '<div class="lq-teambar"><div class="lq-tb-id">' + qMark(40) + '<div><b class="lq-tb-name">' + esc(me.name) + '</b><span class="lq-dim mono">' + (coach ? esc(coach.name) + ' · ' : '') + 'Group ' + me.group + ' · replaced ' + esc(me.replaced) + ' · Season ' + esc(ui.code) + '</span></div></div>' +
+    html += '<div class="lq-teambar"><div class="lq-tb-id">' + qMark(40) + '<div><b class="lq-tb-name">' + esc(me.name) + '</b><span class="lq-dim mono">' + (coach ? esc(coach.name) + ' · ' : '') + esc(D.groups.filter(function (g) { return g.key === me.group; })[0].name) + ' · ' + esc(D.short) + ' · replaced ' + esc(me.replaced) + ' · Season ' + esc(ui.code) + '</span></div></div>' +
       '<div class="lq-tb-rec"><div><span class="lq-kicker">Series</span><b>' + w + '–' + l + '</b></div><div><span class="lq-kicker">Maps</span><b>' + mw + '–' + ml + '</b></div><div><span class="lq-kicker">Rating</span><b>' + score100(me.str.total) + '</b></div></div></div>';
 
     if (done) html += summaryHTML(S);
     else {
       var my = cur ? cur.series.filter(involves)[0] : null;
       html += '<div class="lq-now"><div class="lq-now-head"><h2>' + (cur ? esc(cur.label) : 'Preseason') + '</h2><span class="lq-dim mono">' + upto + ' / ' + total + '</span></div>';
-      if (!cur) html += '<p class="lq-dim">The bot is lining up the season. Seven group weeks, then the playoffs if you get there.</p>';
+      if (!cur) html += '<p class="lq-dim">The bot is lining up the season. ' + S.groupWeeks + ' group weeks, then the playoffs if you get there.</p>';
       else if (my) html += seriesHTML(S, my, true);
-      else html += '<p class="lq-out">' + (S.place.YOU.indexOf('Group') >= 0 ? 'You didn\'t make playoffs. The bot plays the rest of the season without you.' : 'Not playing this round. You\'re waiting on the winner.') + '</p>';
+      else html += '<p class="lq-out">' + (S.place.YOU.indexOf(' in ') >= 0 ? 'You didn\'t make playoffs. The bot plays the rest of the season without you.' : 'Not playing this round. You\'re waiting on the winner.') + '</p>';
       html += '<div class="lq-controls"><button type="button" class="tt-btn" data-act="next">' + (ui.timer ? 'Pause' : (upto ? 'Next' : 'Start the season')) + '</button>' +
         '<button type="button" class="tt-btn ghost" data-act="auto"' + (ui.timer ? ' aria-pressed="true"' : '') + '>' + (ui.timer ? 'Auto-playing…' : 'Auto-play') + '</button>' +
         '<button type="button" class="tt-btn ghost" data-act="skip">Skip to the end</button></div></div>';
@@ -630,9 +668,9 @@
         if (others.length) html += '<h3 class="lq-h3">Around the league</h3><div class="lq-league">' + others.map(function (s) { return seriesHTML(S, s, false); }).join('') + '</div>';
       }
     }
-    var groupDone = Math.min(upto, 7);
-    html += '<div class="lq-tables">' + tableHTML(S, 'Alpha', groupDone) + tableHTML(S, 'Omega', groupDone) + '</div>';
-    if (upto >= 7) html += '<h3 class="lq-h3">Playoffs</h3>' + bracketHTML(S, upto);
+    var groupDone = Math.min(upto, S.groupWeeks);
+    html += '<div class="lq-tables' + (D.groups.length > 2 ? ' four' : '') + '">' + D.groups.map(function (g) { return tableHTML(S, g, groupDone); }).join('') + '</div>';
+    if (upto >= S.groupWeeks) html += '<h3 class="lq-h3">Playoffs</h3>' + bracketHTML(S, upto);
     html += '<div class="lq-foot-actions"><button type="button" class="tt-btn ghost" data-act="edit">Edit team</button><button type="button" class="tt-btn ghost" data-act="again">New season, same team</button></div>';
     return html + '</div>';
   }
@@ -643,7 +681,7 @@
     var all = []; S.league.order.forEach(function (c) { S.league.teams[c].players.forEach(function (x) { var row = statRows(S, [x.id])[0]; if (row && row.x.maps >= 10) { row.team = c; all.push(row); } }); });
     all.sort(function (a, b) { return b.rating - a.rating; });
     var mvp = mine[0];
-    var html = '<div class="lq-final' + (p === '1st' ? ' champ' : '') + '"><span class="lq-kicker">Season ' + esc(ui.code) + ' · final result</span><b class="lq-place">' + esc(p.split(' ')[0]) + '</b><p>' + esc(placeLine(p)) + '</p>' +
+    var html = '<div class="lq-final' + (p === '1st' ? ' champ' : '') + '"><span class="lq-kicker">Season ' + esc(ui.code) + ' · final result</span><b class="lq-place">' + esc(p.indexOf(' in ') >= 0 ? 'Out' : p) + '</b><p>' + esc(placeLine(p)) + '</p>' +
       (p !== '1st' ? '<p class="lq-dim">Champions: ' + logoHTML(champ, 'lq-logo sm') + ' ' + esc(teamName(S, champ)) + '</p>' : '') +
       (mvp ? '<p class="lq-bot">Bot: ' + esc(mvp.p.name) + ' was your MVP, ' + mvp.rating.toFixed(2) + ' rating over ' + mvp.x.maps + ' maps. ' + esc(endLine(p)) + '</p>' : '') + '</div>';
     html += '<h3 class="lq-h3">Your players</h3>' + statsTable(mine, false);
@@ -651,17 +689,20 @@
     return html;
   }
   function endLine(p) {
-    if (p.indexOf('Group') >= 0) return 'Groups were rough. Try a different coach or fix the roles.';
+    if (p.indexOf(' in ') >= 0) return 'Groups were rough. Try a different coach or fix the roles.';
     if (p === '1st') return 'Trophy. Losers queue no more.';
     if (p === '2nd') return 'One series away. Run it back.';
     if (/3rd|4th/.test(p)) return 'Deep run. The Bo5s are where it gets decided.';
-    if (/5th|7th/.test(p)) return 'Made playoffs, ran out of road.';
+    if (p.indexOf(' in ') < 0) return 'Made playoffs, ran out of road.';
     return 'Groups were rough. Try a different coach or fix the roles.';
   }
 
   // ---------- render + events ----------
   function render() {
     var app = $('lq-app'); if (!app) return;
+    var line = $('lq-season-line');
+    if (line) line.innerHTML = esc(D.title) + ' <span>· ' + Object.keys(D.teams).length + ' teams · ' + D.groups.length + ' groups · ' + POOL.filter(function (p) { return !p.sub; }).length + ' players</span>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-region]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-region') === ui.region)); b.hidden = !SEASONS[b.getAttribute('data-region')]; });
     var focus = document.activeElement && document.activeElement.id, pos = focus && document.activeElement.selectionStart;
     app.innerHTML = ui.screen === 'build' ? renderBuild() : renderSeason();
     if (focus && $(focus)) { var el = $(focus); el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (e) {} }
@@ -671,7 +712,7 @@
   function startSeason(code) {
     stop();
     ui.code = code || newCode();
-    ui.season = simSeason(POOL, opts(), hash('LQ:' + ui.code + ':' + projKey()), true);
+    ui.season = simSeason(POOL, opts(), hash('LQ:' + ui.region + ':' + ui.code + ':' + projKey()), true, D);
     ui.step = 0; ui.screen = 'season';
     render(); window.scrollTo({ top: 0 });
   }
@@ -679,7 +720,7 @@
     if (!ui.season) return;
     ui.step = Math.min(ui.season.weeks.length, ui.step + 1);
     // Out of the playoffs: no point stepping through series you aren't in.
-    if (ui.step >= 7 && ui.step < ui.season.weeks.length && !/^(1st|2nd)$/.test(ui.season.place.YOU)) {
+    if (ui.step >= ui.season.groupWeeks && ui.step < ui.season.weeks.length && !/^(1st|2nd)$/.test(ui.season.place.YOU)) {
       var stillIn = ui.season.weeks.slice(ui.step).some(function (w) { return w.series.some(involves); });
       if (!stillIn) ui.step = ui.season.weeks.length;
     }
@@ -688,13 +729,19 @@
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('button'); if (!t || !$('lq-app').contains(t)) return;
+    var t = e.target.closest('button');
+    if (t && t.hasAttribute('data-region')) {
+      var rg = t.getAttribute('data-region');
+      if (rg !== ui.region && SEASONS[rg]) { stop(); useRegion(rg); SAVED.region = rg; try { localStorage.setItem(STORE, JSON.stringify(SAVED)); } catch (e2) {} ui.screen = 'build'; ui.season = null; render(); }
+      return;
+    }
+    if (!t || !$('lq-app').contains(t)) return;
     var id;
     if ((id = t.getAttribute('data-add'))) { if (ui.players.length < 5 && ui.players.indexOf(id) < 0) ui.players.push(id); save(); return render(); }
     if ((id = t.getAttribute('data-drop'))) { ui.players = ui.players.filter(function (x) { return x !== id; }); delete ui.roles[id]; save(); return render(); }
     if ((id = t.getAttribute('data-for'))) {
       var role = t.getAttribute('data-setrole');
-      if (!canPlay(BY_ID[id], role)) return;   // never played it in S3: not allowed
+      if (!canPlay(BY_ID[id], role)) return;   // hasn't played it this season or last: not allowed
       if (role === BY_ID[id].mainRole) delete ui.roles[id]; else ui.roles[id] = role;
       save(); return render();
     }
@@ -702,7 +749,7 @@
     if ((id = t.getAttribute('data-coach'))) { ui.coach = id; save(); return render(); }
     var act = t.getAttribute('data-act');
     if (act === 'random') {
-      var left = POOL.filter(function (p) { return ui.players.indexOf(p.id) < 0 && p.maps >= 6; });
+      var left = POOL.filter(function (p) { return ui.players.indexOf(p.id) < 0 && p.sample >= 6; });
       while (ui.players.length < 5 && left.length) ui.players.push(left.splice(Math.floor(Math.random() * left.length), 1)[0].id);
       save(); return render();
     }
@@ -724,39 +771,14 @@
     if (e.target.id === 'lq-replace') { ui.replace = e.target.value; save(); render(); }
   });
 
-  // ---------- intro ----------
-  function intro() {
-    var box = $('lq-intro'), v = $('lq-intro-video');
-    if (!box) return;
-    var seen = false; try { seen = sessionStorage.getItem('pcmt-losersq-intro') === '1'; } catch (e) {}
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function done() { box.classList.add('is-done'); setTimeout(function () { box.hidden = true; }, 450); try { sessionStorage.setItem('pcmt-losersq-intro', '1'); } catch (e) {} }
-    if (seen || reduce || !v) { box.hidden = true; return; }
-    box.hidden = false;
-    v.addEventListener('ended', done);
-    v.addEventListener('error', done);
-    $('lq-intro-skip').addEventListener('click', done);
-    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { done(); document.removeEventListener('keydown', k); } });
-    // The page stays hidden until the staff check in <head> lets it through; play the intro once it's showing.
-    var d = document.documentElement, played = false;
-    function go() {
-      if (played || d.classList.contains('pcmt-gate')) return;
-      played = true; obs.disconnect();
-      var p = v.play(); if (p && p.catch) p.catch(done);
-      setTimeout(function () { if (!box.hidden) done(); }, 6000);   // never stuck on the intro
-    }
-    var obs = new MutationObserver(go);
-    obs.observe(d, { attributes: true, attributeFilter: ['class'] });
-    go();
-  }
-
   function start() {
+    if (!REGIONS.length) { var app = $('lq-app'); if (app) app.innerHTML = '<p class="lq-dim">LosersQ couldn\'t load this season\'s teams. Try again in a bit.</p>'; return; }
     // Discord name in the header, same as the other pages.
     try {
       var s = JSON.parse(localStorage.getItem('pcmt-auth') || 'null'), md = s && s.user && s.user.user_metadata;
       if (md && $('tt-auth-label')) $('tt-auth-label').textContent = md.custom_claims && md.custom_claims.global_name || md.full_name || md.name || 'Logged in';
     } catch (e) {}
-    intro();
+    useRegion(SEASONS[SAVED.region] ? SAVED.region : ui.region);
     render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
