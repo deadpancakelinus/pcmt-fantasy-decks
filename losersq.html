@@ -247,6 +247,13 @@
   }
   @media (max-width: 420px) { .hide-xs { display: none; } .lq-meter-top { flex-wrap: wrap; } .lq-break { gap: 10px; } }
 
+  /* first-open warning */
+  .lq-warn-back { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .7); display: grid; place-items: center; padding: 20px; }
+  .lq-warn { width: min(480px, 100%); background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #f5d76e; border-radius: 12px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  .lq-warn h2 { margin: 0 0 12px; font: 700 26px/1 'Cabin Sketch', cursive; color: #f5d76e; letter-spacing: .04em; }
+  .lq-warn p { margin: 0; color: var(--ink); line-height: 1.55; }
+  .lq-warn .lq-warn-sig { margin: 14px 0 22px; color: var(--dim); font-style: italic; }
+  .lq-warn .tt-btn { min-width: 120px; }
   /* region toggle, season line, four group tables */
   .lq-season-line { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
   .lq-season-line span { color: var(--dim); font-weight: 400; }

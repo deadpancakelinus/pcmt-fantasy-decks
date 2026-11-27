@@ -772,6 +772,35 @@
     if (e.target.id === 'lq-replace') { ui.replace = e.target.value; save(); render(); }
   });
 
+  // First open: a warning window, once per browser (localStorage pcmt-losersq-warned). OK, Esc or the backdrop closes it.
+  function warning() {
+    var KEY = 'pcmt-losersq-warned';
+    try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+    var back = document.createElement('div'), last = document.activeElement;
+    back.className = 'lq-warn-back';
+    back.innerHTML = '<div class="lq-warn" role="alertdialog" aria-modal="true" aria-labelledby="lq-warn-t" aria-describedby="lq-warn-d">' +
+      '<h2 id="lq-warn-t">WARNING</h2>' +
+      '<p id="lq-warn-d">This is for fun and built with a made up system that may or may not make logical sense. This is nowhere near a perfect game and we do not intend on improving it.</p>' +
+      '<p class="lq-warn-sig">- Mark</p>' +
+      '<button type="button" class="tt-btn" data-warn-ok>OK</button></div>';
+    function close() {
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      document.removeEventListener('keydown', key, true);
+      back.remove(); document.body.style.overflow = '';
+      if (last && last.focus) last.focus();
+    }
+    function key(e) {
+      if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); back.querySelector('[data-warn-ok]').focus(); }   // one button: focus stays on it
+    }
+    back.addEventListener('click', function (e) { if (e.target === back || e.target.hasAttribute('data-warn-ok')) close(); });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(back); document.body.style.overflow = 'hidden';
+    // The page may still be hidden behind the staff check for a moment, so focus the button again once it shows.
+    var ok = back.querySelector('[data-warn-ok]');
+    [0, 150, 600].forEach(function (ms) { setTimeout(function () { if (back.isConnected && document.activeElement !== ok) ok.focus(); }, ms); });
+  }
+
   function start() {
     if (!REGIONS.length) { var app = $('lq-app'); if (app) app.innerHTML = '<p class="lq-dim">LosersQ couldn\'t load this season\'s teams. Try again in a bit.</p>'; return; }
     // Discord name in the header, same as the other pages.
@@ -781,6 +810,7 @@
     } catch (e) {}
     useRegion(SEASONS[SAVED.region] ? SAVED.region : ui.region);
     render();
+    warning();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(typeof window !== 'undefined' ? window : globalThis);

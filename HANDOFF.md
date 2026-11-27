@@ -261,6 +261,7 @@ Supabase's Discord login always asks Discord for the email. Triggers drop it bef
 - Roles: each player can be moved to any role they played this season or last, and only those.
 - Coaches: Tactician, Hype Man, Analyst, Vet, Bestie (as before).
 - `node losersq/test.js [seasons]` checks both regions (format, places, box scores, roles, same code = same season) and prints each team's title and playoff odds.
+- First open: a warning window ("WARNING: This is for fun and built with a made up system ... - Mark"), once per browser (localStorage `pcmt-losersq-warned`); OK, Enter, Esc or a click outside closes it.
 - The draft is kept per browser and per region in localStorage `pcmt-losersq-v2`. Nothing is saved to Supabase yet.
 
 ## 24. Only Otaka card series (Nov 5 2026, held back, not launched)
