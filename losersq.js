@@ -14,7 +14,7 @@
   function seasonOf(d) {
     d = d || {};
     var teams = {};
-    (d.teams || []).forEach(function (t) { teams[t.code] = { code: t.code, name: t.name, color: t.color || '#ece8e1', logo: t.logo || '', group: t.group }; });
+    (d.teams || []).forEach(function (t) { teams[t.code] = { code: t.code, name: t.name, color: t.color || '#a5dcdd', logo: t.logo || '', group: t.group }; });
     var groups = (d.groups || []).map(function (g) { return { key: g.key, name: g.name, teams: g.teams.slice() }; });
     var bracket = (d.bracket || []).map(function (b) { return { n: b.n, round: b.round, a: b.a, b: b.b, bo: b.bo || 3 }; });
     var advance = {};   // how many of each group make the playoffs
@@ -81,7 +81,7 @@
       });
       if (c.role && !roles[c.role]) roles[c.role] = { maps: 0, toxic: c.toxic, acs: c.acs, kast: c.kast, dpr: c.dpr, agents: [], r: all };
       var tm = T[c.team] || {};
-      var p = { id: c.id, name: c.name, team: c.team || '', teamName: c.teamName || tm.name || '', color: c.color || tm.color || '#ece8e1', role: c.role || '', mainRole: c.role || '',
+      var p = { id: c.id, name: c.name, team: c.team || '', teamName: c.teamName || tm.name || '', color: c.color || tm.color || '#a5dcdd', role: c.role || '', mainRole: c.role || '',
         sub: !!c.sub, champ: !!c.champ, maps: c.maps || 0, sample: c.sample != null ? c.sample : (c.maps || 0), toxic: c.toxic, acs: c.acs, kast: c.kast, hs: c.hs, dpr: c.dpr,
         all: all, roles: roles, r: all, roleMaps: c.maps || 0 };
       return c.role ? onRole(p, c.role) : p;
@@ -131,7 +131,7 @@
         if (code === replace) {
           var set = mine.roles || {};
           var players = mine.players.map(function (id) { var p = byId[id]; return p && set[id] ? onRole(p, set[id]) : p; }).filter(Boolean);
-          t = { code: 'YOU', name: mine.name || 'LosersQ', color: '#ff4655', logo: '', players: players, coach: mine.coach || '', mine: true, replaced: code };
+          t = { code: 'YOU', name: mine.name || 'LosersQ', color: '#a5dcdd', logo: '', players: players, coach: mine.coach || '', mine: true, replaced: code };
         } else {
           var own = pool.filter(function (p) { return p.team === code && !taken[p.id]; }).sort(function (a, b) { return b.maps - a.maps || b.r - a.r; });
           var five = own.slice(0, 5), missing = 5 - five.length;
@@ -140,7 +140,7 @@
             five.push(s || { id: 'standin-' + code + '-' + k, name: 'Stand-in ' + (k + 1), team: '', role: '', r: STAND_IN, maps: 0, acs: 200, kast: 68, dpr: 0.78, toxic: 0.84, standin: true });
           }
           var info = D.teams[code] || {};
-          t = { code: code, name: info.name || code, color: info.color || '#ece8e1', logo: info.logo || '', players: five, coach: '', mine: false, lost: missing };
+          t = { code: code, name: info.name || code, color: info.color || '#a5dcdd', logo: info.logo || '', players: five, coach: '', mine: false, lost: missing };
         }
         t.group = g.key;
         t.str = strengthOf(t.players, t.coach);
@@ -411,11 +411,12 @@
   function myRoles() { var o = {}; ui.players.forEach(function (id) { if (ui.roles[id] && ui.roles[id] !== BY_ID[id].mainRole) o[id] = ui.roles[id]; }); return o; }
   function mineP(id) { return ui.roles[id] ? onRole(BY_ID[id], ui.roles[id]) : BY_ID[id]; }
 
-  function qMark(size) {   // the LosersQ "Q": an octagon with the red tail, as in the intro
-    return '<svg class="lq-q" width="' + size + '" height="' + size + '" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4h14l9 9v14l-9 9H13l-9-9V13z" fill="none" stroke="#ece8e1" stroke-width="3.4" stroke-linejoin="miter"/><path d="M22 24l12 12" stroke="#ff4655" stroke-width="4"/></svg>';
+  function youBadge(size) {   // your team's badge: the first letter of its name
+    var n = (ui.name || 'L').trim().charAt(0).toUpperCase() || 'L';
+    return '<span class="lq-you" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.5) + 'px" aria-hidden="true">' + esc(n) + '</span>';
   }
   function logoHTML(code, cls) {
-    if (code === 'YOU') return '<span class="' + (cls || 'lq-logo') + ' lq-logo-q">' + qMark(22) + '</span>';
+    if (code === 'YOU') return youBadge(cls && cls.indexOf('sm') >= 0 ? 18 : 22);
     var l = (D.teams[code] || {}).logo;
     return '<img class="' + (cls || 'lq-logo') + '" src="' + esc(l || REGION_LOGO[ui.region]) + '" alt="" loading="lazy">';
   }
@@ -650,7 +651,7 @@
     myAll.forEach(function (s) { var mine = s.a === 'YOU' ? 0 : 1; if (s.winner === 'YOU') w++; else l++; mw += s.score[mine]; ml += s.score[1 - mine]; });
     var coach = COACHES.filter(function (c) { return c.id === me.coach; })[0];
     var html = '<div class="lq-season">';
-    html += '<div class="lq-teambar"><div class="lq-tb-id">' + qMark(40) + '<div><b class="lq-tb-name">' + esc(me.name) + '</b><span class="lq-dim mono">' + (coach ? esc(coach.name) + ' · ' : '') + esc(D.groups.filter(function (g) { return g.key === me.group; })[0].name) + ' · ' + esc(D.short) + ' · replaced ' + esc(me.replaced) + ' · Season ' + esc(ui.code) + '</span></div></div>' +
+    html += '<div class="lq-teambar"><div class="lq-tb-id">' + youBadge(40) + '<div><b class="lq-tb-name">' + esc(me.name) + '</b><span class="lq-dim mono">' + (coach ? esc(coach.name) + ' · ' : '') + esc(D.groups.filter(function (g) { return g.key === me.group; })[0].name) + ' · ' + esc(D.short) + ' · replaced ' + esc(me.replaced) + ' · Season ' + esc(ui.code) + '</span></div></div>' +
       '<div class="lq-tb-rec"><div><span class="lq-kicker">Series</span><b>' + w + '–' + l + '</b></div><div><span class="lq-kicker">Maps</span><b>' + mw + '–' + ml + '</b></div><div><span class="lq-kicker">Rating</span><b>' + score100(me.str.total) + '</b></div></div></div>';
 
     if (done) html += summaryHTML(S);

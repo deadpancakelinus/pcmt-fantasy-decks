@@ -10,7 +10,7 @@ The next update is on the branch **`update-4`**, NOT pushed (only when the owner
 
 | Part | Section | Database |
 |---|---|---|
-| LosersQ: current NA and EMEA seasons from PCMT.gg (region toggle), updated by the sync; new LosersQ look, no intro, no "How it works" | 23 | none |
+| LosersQ: current NA and EMEA seasons from PCMT.gg (region toggle), updated by the sync; site-style page, no LosersQ logo, no intro, no "How it works" | 23 | none |
 
 **To ship `update-4`:** `git fetch origin && git checkout update-4 && git merge origin/main`, rebuild (`python3 -I tools/build.py tools/canvas assets /tmp/build`, copy the pages in), run the smoke test, `git push origin update-4:main`. The sync then refreshes `losersq-data.js` every hour (the first run on GitHub also picks up the backend's player edits).
 
@@ -254,7 +254,7 @@ Supabase's Discord login always asks Discord for the email. Triggers drop it bef
   - Format: each group a Bo3 round robin (a bye per week for odd groups). Playoffs: the event's Pick'ems bracket when its seeds are group places (EMEA S2: all 10 teams, A1 to B5); otherwise an 8-team double elimination, top 2 of each of 4 groups (NA S4 now; its Swiss stage and playoffs aren't on PCMT.gg yet) or top 4 of each of 2 groups. Places come from the round a team went out in.
   - Map pool: the 7 most played maps this season (then last season).
 - Files: `losersq.html` (hand-written page), `losersq.js` (the engine `PCMT_LOSERSQ`, now taking a season from `seasonOf(PCMT_LQ_DATA[region])`, and the page), `losersq-data.js`, `losersq/maps.json`, `losersq/test.js`. The old S3-only `losersq-roles.js`, `tools/losersq-roles.js` and the intro video are gone.
-- Look (Nov 26 2026): the LosersQ wordmark's style. Navy (#0f1923) with faint diagonal stripes, off-white (#ece8e1) and red (#ff4655), Chakra Petch, corner brackets on panels, chamfered buttons, the octagon LosersQ wordmark drawn in SVG. No intro video and no "How it works" section.
+- Look (Nov 26 2026): the site's own style (teal accent, Cabin Sketch headings, National Park text), like the other pages. No LosersQ logo, no intro video and no "How it works" section; your team shows as a badge with the first letter of its name.
 - Access: `site_pages` row `losersq` (not launched). Staff and site admins open it from backend.html (Pages tab → Open); everyone else is sent to Home.
 - Ratings: LQ rating = 0.6 x Toxic rating + 0.25 x ACS/240 + 0.15 x KAST/72, pulled toward 0.93 over 6 maps of sample (this season's maps plus the earlier-season ones used); shown x100. Team rating = average of the 5, minus role gaps, plus chemistry for each pair on the same team this season.
 - The bot: veto, comfort per map, season form, map form, win-streak momentum; every round is a coin flip weighted by logistic(1.8 x strength difference). Kills, deaths and assists come out of each round.
