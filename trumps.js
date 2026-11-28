@@ -275,12 +275,20 @@
     return '<div class="tt-flip' + (down ? ' is-down' : '') + '"' + (id ? ' id="' + id + '"' : '') + '><div class="tt-flip-in">' +
       '<div class="tt-face tt-front">' + front + '</div><div class="tt-face tt-backface">' + backFor(seat) + '</div></div></div>';
   }
+  // A seat's pile, drawn as a fan of its card backs (more cards, a wider fan; up to 9 shown). The middle card is the
+  // "top" one: dealt cards leave from it and collected cards land on it.
+  function fanHTML(seat, n) {
+    if (!n) return '<div class="tt-stack tt-fan is-empty"></div>';
+    var k = Math.max(1, Math.min(9, Math.ceil(n / 2))), spread = k > 1 ? Math.min(64, 9 * (k - 1)) : 0, mid = Math.floor((k - 1) / 2), html = '';
+    for (var i = 0; i < k; i++) {
+      var a = k > 1 ? -spread / 2 + spread * i / (k - 1) : 0;
+      html += '<div class="tt-stack-card' + (i === mid ? ' is-top' : '') + '" style="--a:' + a.toFixed(1) + 'deg;z-index:' + (i + 1) + '">' + backFor(seat) + '</div>';
+    }
+    return '<div class="tt-stack tt-fan">' + html + '</div>';
+  }
   function deckHTML(seat, n, out) {
-    var layers = '', k = Math.min(n, 5);
-    for (var i = k - 1; i >= 0; i--) layers += '<div class="tt-stack-card" style="--k:' + i + '">' + backFor(seat) + '</div>';
     var who = seat === ui.me ? 'me' : 'them';
-    return '<div class="tt-deck tt-deck-' + who + '" id="tt-deck-' + seat + '">' +
-      '<div class="tt-stack' + (n ? '' : ' is-empty') + '">' + layers + '</div>' +
+    return '<div class="tt-deck tt-deck-' + who + '" id="tt-deck-' + seat + '">' + fanHTML(seat, n) +
       '<div class="tt-deck-label"><span>' + (seatId(seat) && WINS[seatId(seat)] != null ? tierImg(tierOf(WINS[seatId(seat)]), 20) : '') + esc(nameOf(seat)) + '</span><b data-count="' + n + '">' + n + '</b>' +
       (out ? '<em class="tt-out">Out</em>' : '') + '</div></div>';
   }
@@ -294,11 +302,14 @@
       return '<div class="tt-tabletop">' + felt + deckHTML(ui.me, counts[ui.me]) + deckHTML(them, counts[them]) +
         (middle || (slots[ui.me] + slots[them])) + '</div>';
     }
-    return '<div class="tt-tabletop tt-multi tt-n' + n + '">' + felt +
-      '<div class="tt-opps">' + others(s).map(function (seat) {
-        return '<div class="tt-opp">' + deckHTML(seat, counts[seat], isOut(seat)) + (middle ? '' : slots[seat]) + '</div>';
-      }).join('') + '</div>' + (middle || '') +
-      '<div class="tt-mine">' + deckHTML(ui.me, counts[ui.me], isOut(ui.me)) + (middle ? '' : slots[ui.me]) + '</div></div>';
+    // Three or four players sit round the table (Nov 28 2026): the next player on your left, then across, then on your
+    // right, you at the bottom. Each played card lies in the middle on its player's side, all the same size.
+    var posOf = function (seat) { var r = (seat - ui.me + n) % n; return r === 0 ? 'me' : n === 3 ? (r === 1 ? 'left' : 'right') : ['', 'left', 'top', 'right'][r]; };
+    var seats = others(s).map(function (seat) { return '<div class="tt-pos tt-pos-' + posOf(seat) + '">' + deckHTML(seat, counts[seat], isOut(seat)) + '</div>'; }).join('');
+    var play = middle ? '<div class="tt-play tt-play-over">' + middle + '</div>' :
+      '<div class="tt-play">' + [ui.me].concat(others(s)).map(function (seat) { return '<div class="tt-spot tt-spot-' + posOf(seat) + '">' + (slots[seat] || '') + '</div>'; }).join('') + '</div>';
+    return '<div class="tt-tabletop tt-ring tt-n' + n + '">' + felt + seats + play +
+      '<div class="tt-pos tt-pos-me">' + deckHTML(ui.me, counts[ui.me], isOut(ui.me)) + '</div></div>';
   }
   function slotHTML(seat, inner) {
     var who = seat === ui.me ? 'me' : 'them';
@@ -420,7 +431,7 @@
 
   // ---------- table animations ----------
   function centre(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }
-  function topOf(deckEl) { return deckEl.querySelector('.tt-stack-card:last-child') || deckEl.querySelector('.tt-stack'); }
+  function topOf(deckEl) { return deckEl.querySelector('.tt-stack-card.is-top') || deckEl.querySelector('.tt-stack'); }
   function flyFrom(el, fromEl, dur, tilt) {
     if (!el || !fromEl || !el.animate) return Promise.resolve();
     var a = centre(fromEl), b = centre(el);
@@ -443,7 +454,7 @@
   // A card lands on a deck: the pile gives a little and its count moves to the new number.
   function land(seat, n) {
     var d = $('tt-deck-' + seat); if (!d) return;
-    var st = d.querySelector('.tt-stack'); if (st && st.animate && !REDUCED) st.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+    var st = d.querySelector('.tt-stack'); if (st && st.animate && !REDUCED) st.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 260, easing: 'ease-out' });   // scale, so a turned fan keeps its turn
     var c = d.querySelector('.tt-deck-label b'); if (c && n != null) { c.textContent = n; c.classList.remove('tt-bump'); void c.offsetWidth; if (!REDUCED) c.classList.add('tt-bump'); }
   }
   function animateIn(phase, s) {

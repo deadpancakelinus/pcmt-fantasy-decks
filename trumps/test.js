@@ -236,7 +236,7 @@ const check = (ok, msg) => { if (!ok) { bad++; console.log('FAIL ' + msg); } };
     await pg.waitForSelector('button.tt-stat', { timeout: 5000 });
     const table = await pg.textContent('.tt-tabletop');
     check(['Ethan', 'Mia', 'Zed'].every(n => table.includes(n)), 'every player should be at the table');
-    check(await pg.$$eval('.tt-opp', e => e.length) === 3, 'three other players across the top');
+    check(await pg.$$eval('.tt-pos-left, .tt-pos-top, .tt-pos-right', e => e.length) === 3 && !!(await pg.$('.tt-pos-me')), 'three other players round the table, you at the bottom');
     await pg.screenshot({ path: `${SHOTS}/online-4p-pick.png` });
     await pg.click('button.tt-stat >> nth=1');
     await pg.waitForSelector('[data-act="next"]', { timeout: 5000 });
