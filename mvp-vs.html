@@ -221,6 +221,22 @@
   /* The seat's name is on its deck, right next to its card: the label above the card is for screen readers only */
   .tt-slot > .tt-seat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
   #tt-seasons[hidden] { display: none; }
+  /* The round's winner over the winning card */
+  .tt-flip { position: relative; }
+  .tt-winning .tt-play { overflow: visible; }
+  .tt-win-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-width: 72%; padding: 12px 16px 10px; border-radius: 14px; background: rgba(8, 14, 15, .92); border: 1.5px solid var(--win);
+    box-shadow: 0 0 0 4px rgba(85, 255, 143, .12), 0 14px 34px rgba(0, 0, 0, .6); text-align: center; pointer-events: none; }
+  .tt-win-tag b { font: 700 30px/1.05 'Cabin Sketch', cursive; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tt-win-tag span { font: 600 11px/1.2 'National Park', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--win); }
+  .tt-win-tag small { font: 600 12px/1.2 'National Park', system-ui, sans-serif; color: var(--dim); }
+  /* The deal at the start of a game: a pile in the middle and the cards flying out of it */
+  .tt-deal-pile, .tt-deal-card { position: fixed; z-index: 50; width: 64px; height: 90px; pointer-events: none; }
+  .tt-deal-pile .tt-card, .tt-deal-card .tt-card { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; border-radius: 7px; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
+  .tt-deal-pile .tt-back-in2, .tt-deal-card .tt-back-in2, .tt-deal-pile .tt-gem, .tt-deal-card .tt-gem { display: none; }
+  .tt-deal-pile .tt-back-in1, .tt-deal-card .tt-back-in1 { inset: 4px; border-radius: 5px; }
+  .tt-deal-pile .tt-back-emblem, .tt-deal-card .tt-back-emblem { width: 66%; box-shadow: none; padding: 2px; border-width: 1px; }
+  .tt-deal-pile { box-shadow: 2px 3px 0 #0b1214, 4px 6px 0 rgba(165, 220, 221, .25), 6px 9px 0 #0b1214, 8px 12px 0 rgba(165, 220, 221, .2); border-radius: 7px; }
   .tt-deck-label b.tt-bump { animation: tt-bump .35s ease-out; }
   @keyframes tt-bump { 40% { transform: scale(1.25); color: var(--accent); } }
   .tt-over { grid-column: 2 / 4; text-align: center; padding: 24px; }

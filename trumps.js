@@ -457,19 +457,69 @@
     var st = d.querySelector('.tt-stack'); if (st && st.animate && !REDUCED) st.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 260, easing: 'ease-out' });   // scale, so a turned fan keeps its turn
     var c = d.querySelector('.tt-deck-label b'); if (c && n != null) { c.textContent = n; c.classList.remove('tt-bump'); void c.offsetWidth; if (!REDUCED) c.classList.add('tt-bump'); }
   }
+  // The deal at the start of a game (Nov 28 2026): cards fly from a pile in the middle of the table round to every
+  // player's fan in turn, the fans fill up and their counts run up to the dealt numbers. Then the first round's cards
+  // come off the fans as usual.
+  function dealIntro(s) {
+    var table = document.querySelector('.tt-tabletop'); if (!table || REDUCED || !document.body.animate) return Promise.resolve();
+    var n = seatsOf(s), seats = [], i;
+    for (i = 0; i < n; i++) seats.push((s.turn + i) % n);   // round the table from the first picker
+    var fans = seats.map(function (x) { var d = $('tt-deck-' + x); return d && d.querySelector('.tt-stack'); });
+    var counts = seats.map(function (x) { var d = $('tt-deck-' + x); return d && d.querySelector('.tt-deck-label b'); });
+    var slots = document.querySelectorAll('.tt-slot .tt-flip');
+    fans.forEach(function (f) { if (f) f.style.opacity = '0'; });
+    counts.forEach(function (c) { if (c) c.textContent = '0'; });
+    slots.forEach(function (f) { f.style.visibility = 'hidden'; });
+    var t = table.getBoundingClientRect(), cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+    var pile = document.createElement('div'); pile.className = 'tt-deal-pile'; pile.innerHTML = cardHTML(null, { hidden: true });
+    pile.style.left = (cx - 32) + 'px'; pile.style.top = (cy - 45) + 'px'; document.body.appendChild(pile);
+    var rounds = 3, flights = [], k = 0;
+    for (var r = 0; r < rounds; r++) seats.forEach(function (x, j) {
+      var f = fans[j]; if (!f) return;
+      var b = f.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy, delay = 260 + (k++) * 75;
+      var c = document.createElement('div'); c.className = 'tt-deal-card'; c.innerHTML = backFor(x);
+      c.style.left = (cx - 32) + 'px'; c.style.top = (cy - 45) + 'px'; document.body.appendChild(c);
+      var spin = (dx < 0 ? -1 : 1) * (150 + r * 40);
+      flights.push(c.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(.9)', opacity: 0 },
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1, offset: 0.08 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(.85)', opacity: 1 }
+      ], { duration: 420, delay: delay, easing: 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' }).finished.then(function () {
+        c.remove(); f.style.transition = 'opacity .25s'; f.style.opacity = '1';
+        if (f.animate) f.animate([{ scale: '1' }, { scale: '1.05' }, { scale: '1' }], { duration: 180 });
+      }).catch(function () { c.remove(); }));
+    });
+    pile.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, fill: 'forwards' });
+    return Promise.all(flights).then(function () {
+      pile.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.7)' }], { duration: 200, fill: 'forwards' }).finished.then(function () { pile.remove(); });
+      // counts run up to the dealt numbers
+      return new Promise(function (done) {
+        var start = performance.now(), dur = 420, goal = seats.map(function (x) { return s.hands[x].length; });
+        (function tick(now) {
+          var p = Math.min(1, (now - start) / dur);
+          counts.forEach(function (c, j) { if (c) c.textContent = Math.round(goal[j] * p); });
+          if (p < 1) requestAnimationFrame(tick); else done();
+        })(start);
+      });
+    }).then(function () { slots.forEach(function (f) { f.style.visibility = ''; }); });
+  }
   function animateIn(phase, s) {
     if (phase === 'pick' && ui.dealt !== s.round) {
       var round = s.round; ui.dealt = round;
-      var flies = [], mine = null;
-      for (var i = 0; i < seatsOf(s); i++) {
-        var slot = $('tt-slot-' + i), card = slot && slot.querySelector('.tt-flip'), deck = $('tt-deck-' + i);
-        if (!card || !deck) continue;
-        if (i === ui.me) mine = card;
-        flies.push(flyFrom(card, topOf(deck), 560, i === ui.me ? -10 : 10));
-      }
-      Promise.all(flies).then(function () {
-        if (mine && document.body.contains(mine) && ui.state && ui.state.round === round) mine.classList.remove('is-down');
-      });
+      var go = function () {
+        var flies = [], mine = null;
+        for (var i = 0; i < seatsOf(s); i++) {
+          var slot = $('tt-slot-' + i), card = slot && slot.querySelector('.tt-flip'), deck = $('tt-deck-' + i);
+          if (!card || !deck || !document.body.contains(card)) continue;
+          if (i === ui.me) mine = card;
+          flies.push(flyFrom(card, topOf(deck), 560, i === ui.me ? -10 : 10));
+        }
+        Promise.all(flies).then(function () {
+          if (mine && document.body.contains(mine) && ui.state && ui.state.round === round) mine.classList.remove('is-down');
+        });
+      };
+      var key = (ui.room ? ui.room.code : 'bot') + ':' + s.seed;
+      if (round === 1 && !s.last && ui.introFor !== key) { ui.introFor = key; dealIntro(s).then(go); } else go();
     }
     if (phase === 'reveal' && ui.revealed !== s.last.round) {
       ui.revealed = s.last.round;
@@ -481,7 +531,8 @@
     var s = ui.mode === 'online' && ui.final ? ui.final : ui.state, last = s.last;
     ui.collecting = true;
     var nb = document.querySelector('[data-act="next"]'); if (nb) nb.disabled = true;
-    // The best card takes every played card; on a tie each card goes back to its own deck.
+    if (last.winner >= 0) return winnerTakes(s, last);
+    // A tie: every played card goes back to its own deck.
     var deckOf = function (seat) { var d = $('tt-deck-' + seat); return d ? topOf(d) || d : null; };
     // First the played cards turn face down where they lie, then they travel one after another (the winner's own card
     // first) and land on the deck as card backs. Each landing bumps the pile and its count.
@@ -500,6 +551,41 @@
         setTimeout(function () { ui.collecting = false; ui.seen = last.round; render(); }, ms(140));
       });
     }, ms(320));
+  }
+
+  // The best card takes the round (Nov 28 2026): the other played cards fade away, the winning card grows with the winner
+  // over it, then it shrinks into the winner's fan, which bumps and counts up.
+  function winnerTakes(s, last) {
+    var w = last.winner, won = $('tt-slot-' + w), wEl = won && won.querySelector('.tt-flip'), played = last.cards.filter(Boolean).length, k = 0;
+    var finish = function () { setTimeout(function () { ui.collecting = false; ui.seen = last.round; render(); }, ms(120)); };
+    var steps = [];
+    last.cards.forEach(function (id, i) {
+      if (!id || i === w) return;
+      var el = $('tt-slot-' + i); if (!el || !el.animate) return;   // the whole spot: card and name
+      steps.push(el.animate([{ opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }, { opacity: 0, transform: 'scale(.82)', filter: 'blur(3px)' }],
+        { duration: ms(340), delay: ms((k++) * 80), easing: 'ease-in', fill: 'forwards' }).finished.catch(function () {}));
+    });
+    if (!wEl || !wEl.animate) { Promise.all(steps).then(function () { land(w, s.hands[w].length); finish(); }); return; }
+    var tag = document.createElement('div'); tag.className = 'tt-win-tag'; tag.setAttribute('role', 'status');
+    tag.innerHTML = '<b>' + esc(nameOf(w)) + '</b><span>' + (w === ui.me ? 'win' : 'wins') + ' the round</span><small>+' + (played - 1) + (played - 1 === 1 ? ' card' : ' cards') + '</small>';
+    wEl.style.zIndex = '6'; wEl.appendChild(tag);
+    var wName = won.querySelector('.tt-seat'); if (wName && wName.animate) wName.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(200), fill: 'forwards' });
+    // it moves to the middle of the table as it grows
+    var tb = document.querySelector('.tt-tabletop'); if (tb) tb.classList.add('tt-winning');   // phones: the card row stops clipping the card
+    var r0 = wEl.getBoundingClientRect(), tr = tb ? tb.getBoundingClientRect() : r0;
+    var mid = 'translate(' + Math.round(tr.left + tr.width / 2 - r0.left - r0.width / 2) + 'px,' + Math.round(tr.top + tr.height / 2 - r0.top - r0.height / 2) + 'px) scale(1.12)';
+    steps.push(wEl.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: mid }], { duration: ms(520), delay: ms(160), easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'forwards' }).finished.catch(function () {}));
+    if (tag.animate && !REDUCED) tag.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }],
+      { duration: 380, delay: 320, easing: 'cubic-bezier(.2,.9,.25,1.3)', fill: 'backwards' });
+    Promise.all(steps).then(function () {
+      return new Promise(function (r) { setTimeout(r, ms(1000)); });
+    }).then(function () {
+      var to = $('tt-deck-' + w), a = wEl.getBoundingClientRect(), t = to ? topOf(to).getBoundingClientRect() : a;
+      // a is where it sits now (in the middle); r0 is where it started, which the transform is measured from
+      return wEl.animate([{ transform: mid, opacity: 1 },
+        { transform: 'translate(' + Math.round(t.left + t.width / 2 - r0.left - r0.width / 2) + 'px,' + Math.round(t.top + t.height / 2 - r0.top - r0.height / 2) + 'px) scale(.2)', opacity: 0 }],
+        { duration: ms(420), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }).finished.catch(function () {});
+    }).then(function () { land(w, s.hands[w].length); finish(); });
   }
 
   // Under the game-over line: online, your tier (a win counts toward it); against the bot, a reminder that it doesn't.
