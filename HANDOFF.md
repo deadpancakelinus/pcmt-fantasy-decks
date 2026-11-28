@@ -31,13 +31,27 @@ One update is still held, NOT pushed (only when the owner says to send it): the 
 
 `setup/users-page.sql` was updated to count MVP VS games from `trumps_results.players` (added by trumps-4p.sql) and run again Nov 27 2026.
 
+**Deck Breakdown** (branch `deck-breakdown`, held; made Nov 27 2026):
+
+| Part | Section | Database |
+|---|---|---|
+| The Deck Leaderboard is a window on The Deck (league.js, end): the page bar's "The Deck Leaderboard" opens it (index.html#leaderboard), and leaderboard.html on its own forwards to The Deck with the window open, so outside links (PCMT.gg's) keep working. The window shows leaderboard.html?window=1 without its header and footer; Escape, the X or a click outside closes it. The privacy notice now says Delete my account is in the Account window | 47 | none |
+| New page `deck-breakdown.html` (breakdown.js; "Deck Breakdown" in the page bar after The Deck): every player in The Deck's store (NA / EMEA toggle, search), ranked by the points they've scored for decks (every series; NA Stage 1: their two best stage series), with their two best games: the game (vs team, date, points) and its maps (score, points). A game opens the scoring table for the whole game, map by map; a map opens that map's table. The rows follow the scoring rules (Kill ... 5K); events only known for the whole game (Toxic placing, top ACS/KAST, ADR, series score, 4Ks/5Ks) show as "whole game" on a map | 0 | none |
+| Scoring broken down: league.js `seriesBreakdown(r, id)` (same rules as seriesPoints; tools/breakdown-test.js checks every player in every series adds up exactly) | 0 | none |
+| Per-map assists and first bloods: the sync now keeps them (maps[].s = { id: [assists, first bloods] }, tools/pcmt-api.js) and fills them in once for games added before (tools/pcmt-sync.js, matched by map name and player name). Subs move them too. Until the first sync after release, a map's table shows assists and first bloods as n/a. PCMT.gg's per-map numbers can differ by one from its series totals (NATS vs NIP); points always use the series totals, like decks | 0 | none |
+| The Deck: Your MVP stays in the MVP panel until someone in the squad scores in the new gameweek; the label says which week ("This gameweek", "Last gameweek", or "Week of Nov 12"); it used to always say "Week 1" | 0 | none |
+| The version at the bottom of every page goes to the Patch Notes section on Home (it no longer opens the patch notes window); Home scrolls to the section once it's drawn (version.js) | 0 | none |
+| Delete account moved from Home to the bottom of the Account window (header person icon / footer Account); it opens the same confirm window (type DELETE) | 0 | none |
+
+The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of the two ships second, merge main in and check losersq.html's page bar.
+
 **Comp games** (shipped on its own Nov 27 2026, branch `comp-games`; also in the held Deck Breakdown branch):
 
 | Part | Section | Database |
 |---|---|---|
 | Backend **Comp games** page (Players group, after Riot IDs): every player with a Riot ID, their rank now, ranked games, W–L and RR won or lost in the last 24 hours / 7 days / 30 days / everything kept (search, region, sort); and K/D/A for the period; open a player for each game (when, map, agent, result, score, RR, K/D/A, ACS, rank after, placement / derank protected / RR refunded) and "Check this player now". From HenrikDev's MMR history (v2, the last ~20 ranked games per account; by Riot's account id once known, which also saves a renamed account's new Riot ID). K/D/A, agent, score and combat score come from HenrikDev's stored matches (v1, same match id), a second call made only while a player has games without them. The pg_cron job pcmt-comp-games checks the 15 players checked longest ago every 10 minutes, calls 3 s apart (about every 1.5 hours each); "Check 3 more players now" checks straight away (staff requests are cut off after 8 s). Games stay kept after they drop out of Riot's list. A Riot ID HenrikDev can't find shows in red: fix it on the Riot IDs page. Linking straight to #users, #season or #comp now loads that page's data too | 47 | `setup/comp-games.sql` (run Nov 27 2026; K/D/A columns run Nov 27) |
 
-**LoserQ Patch** (branch `losersq-patch`, later):
+**LoserQ Patch** (branch `losersq-patch`, held; main merged in Nov 27 2026):
 
 | Part | Section | Database |
 |---|---|---|

@@ -579,6 +579,14 @@
     api: function (path, opts) { return refreshIfNeeded().then(function () { return api(path, opts); }); },
     apiAll: function (path) { return refreshIfNeeded().then(function () { return apiAll(path); }); },
     applySubs: function (rows, results) { return applySubs(rows, results); },   // backend.html, Subs tab
+    // Deck Breakdown page: the scoring, the scoring event by event, and the NA stage
+    seriesPoints: function (r) { return seriesPoints(r); },
+    seriesBreakdown: function (r, id) { return seriesBreakdown(r, id); },
+    get events() { return BD_EVENTS; },
+    inNaStage: function (r) { return inNaStage(r); },
+    stageBest: function (upTo) { return stageBest(upTo); },
+    player: function (id) { return BY_ID[id] || null; },
+    get players() { return PLAYERS; },
     // backend.html, Decks tab: a deck's price at time t, and why it breaks a rule ('' = it scores).
     deckCost: function (slots, t) { var c = 0; deckIds(slots).forEach(function (id) { if (BY_ID[id]) c += priceAt(id, t); }); return c; },
     deckProblem: function (slots, t) {
@@ -747,6 +755,76 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { retry(); sendDeck(true); } });
 
   // ---------- dates for messages ----------
+  // The same scoring, event by event, for the Deck Breakdown page: one player in one series.
+  // Returns { maps: [{ map, us, them, pts, rows: { <event>: count } }], game: { <event>: count }, pts, mapStats }, where
+  // `game` counts every event for the whole series (the points add up to seriesPoints(r)[id]). Kills, assists and first
+  // bloods are series totals in r.stats; the maps hold each map's kills (m.k) and, from Nov 27 2026, assists and first
+  // bloods (m.s), so a map's own rows can show them. Toxic placing, top ACS/KAST, ADR, the series score bonus and
+  // 4Ks/5Ks are only known for the whole series.
+  var BD_EVENTS = [
+    { key: 'kill', label: 'Kill', per: 'each', pts: function (S) { return S.kill; }, map: true },
+    { key: 'per5', label: 'Every 5 kills on one map', per: 'map', pts: function (S) { return S.per5MapKills; }, map: true },
+    { key: 'assist', label: 'Assist', per: 'each', pts: function (S) { return S.assist; }, map: true },
+    { key: 'fb', label: 'First blood', per: 'each', pts: function (S) { return S.firstBlood; }, map: true },
+    { key: 'toxic1', label: '#1 Toxic rating in the series', per: 'series', pts: function (S) { return S.toxic[0]; } },
+    { key: 'toxic2', label: '#2 Toxic rating in the series', per: 'series', pts: function (S) { return S.toxic[1]; } },
+    { key: 'toxic3', label: '#3 Toxic rating in the series', per: 'series', pts: function (S) { return S.toxic[2]; } },
+    { key: 'topAcs', label: 'Top ACS in the series', per: 'series', pts: function (S) { return S.topAcs; } },
+    { key: 'topKast', label: 'Top KAST in the series', per: 'series', pts: function (S) { return S.topKast; } },
+    { key: 'adr', label: 'Every 50 ADR in the series', per: 'series', pts: function (S) { return S.per50Adr; } },
+    { key: 'mapWin', label: 'Map win', per: 'map', pts: function (S) { return S.mapWin; }, map: true },
+    { key: 'by4', label: 'Map won by 4–9 rounds', per: 'map', pts: function (S) { return S.winBy4; }, map: true },
+    { key: 'by10', label: 'Map won by 10–12 rounds', per: 'map', pts: function (S) { return S.winBy10; }, map: true },
+    { key: 'flawless', label: 'Map won 13-0', per: 'map', pts: function (S) { return S.flawless; }, map: true },
+    { key: 'shutout', label: 'Map lost 0-13', per: 'map', pts: function (S) { return S.shutout; }, map: true },
+    { key: 'zero', label: '0 kills on a map', per: 'map', pts: function (S) { return S.zeroKillMap; }, map: true },
+    { key: 's20', label: 'Series won 2-0 (Bo3)', per: 'series', pts: function (S) { return S.seriesScore['2-0'] || 0; } },
+    { key: 's30', label: 'Series won 3-0 (Bo5)', per: 'series', pts: function (S) { return S.seriesScore['3-0'] || 0; } },
+    { key: 's31', label: 'Series won 3-1 (Bo5)', per: 'series', pts: function (S) { return S.seriesScore['3-1'] || 0; } },
+    { key: 'k4', label: '4K', per: 'each', pts: function (S) { return S.fourK; } },
+    { key: 'k5', label: '5K (ace)', per: 'each', pts: function (S) { return S.fiveK; } }
+  ];
+  function seriesBreakdown(r, id) {
+    var S = SCORING, st = r.stats || {}, x = st[id], p = BY_ID[id], ids = Object.keys(st), maps = r.maps || [];
+    if (!x || !p) return null;
+    var num = function (v) { return +v || 0; }, has = function (v) { return v != null && v !== ''; };
+    var mk = (Date.parse(r.start) >= MULTI_FROM && r.multi) || {};
+    var top = function (i) { return Math.max.apply(null, ids.map(function (k) { return num(st[k][i]); })); };
+    var rts = ids.filter(function (k) { return has(st[k][7]); }).map(function (k) { return +st[k][7]; });
+    var side = p.team === r.a ? 'a' : p.team === r.b ? 'b' : null;
+    var game = {}, add = function (o, k, n) { if (n) o[k] = (o[k] || 0) + n; };
+    add(game, 'kill', num(x[0])); add(game, 'assist', num(x[2])); add(game, 'fb', num(x[3]));
+    add(game, 'adr', Math.floor(num(x[6]) / 50));
+    if (has(x[7])) { var place = rts.filter(function (v) { return v > +x[7]; }).length; if (place < 3) add(game, 'toxic' + (place + 1), 1); }
+    if (num(x[4]) === top(4)) add(game, 'topAcs', 1);
+    if (num(x[5]) === top(5)) add(game, 'topKast', 1);
+    var won = { a: 0, b: 0 }, mapStats = maps.length > 0;
+    var outMaps = maps.map(function (m) {
+      var rows = {}, mk2 = m.k ? m.k[id] : null, ms = m.s ? m.s[id] : null;
+      if (num(m.a) > num(m.b)) won.a++; else if (num(m.b) > num(m.a)) won.b++;
+      if (has(mk2)) { add(rows, 'kill', num(mk2)); add(rows, 'per5', Math.floor(num(mk2) / 5)); if (num(mk2) === 0) add(rows, 'zero', 1); }
+      if (ms) { add(rows, 'assist', num(ms[0])); add(rows, 'fb', num(ms[1])); } else mapStats = false;
+      var us = side ? num(m[side]) : null, them = side ? num(m[side === 'a' ? 'b' : 'a']) : null;
+      if (side) {
+        var diff = us - them;
+        if (diff > 0) { add(rows, 'mapWin', 1); if (them === 0) add(rows, 'flawless', 1); else if (diff >= 10) add(rows, 'by10', 1); else if (diff >= 4) add(rows, 'by4', 1); }
+        else if (diff < 0 && us === 0) add(rows, 'shutout', 1);
+      }
+      ['per5', 'zero', 'mapWin', 'by4', 'by10', 'flawless', 'shutout'].forEach(function (k) { add(game, k, rows[k] || 0); });
+      return { map: m.map, us: us, them: them, rows: rows };
+    });
+    var ws = r.winner === r.a ? 'a' : r.winner === r.b ? 'b' : null;
+    if (ws && side && p.team === r.winner) {
+      var sc = won[ws] + '-' + won[ws === 'a' ? 'b' : 'a'];
+      if (S.seriesScore[sc]) add(game, sc === '2-0' ? 's20' : sc === '3-0' ? 's30' : 's31', 1);
+    }
+    var c = mk[id]; if (c) { add(game, 'k4', num(c[0])); add(game, 'k5', num(c[1])); }
+    var val = {}; BD_EVENTS.forEach(function (e) { val[e.key] = e.pts(S); });
+    var sum = function (rows) { var t = 0; Object.keys(rows).forEach(function (k) { t += rows[k] * val[k]; }); return Math.round(t * 10) / 10; };
+    outMaps.forEach(function (m) { m.pts = sum(m.rows); });
+    return { maps: outMaps, game: game, pts: sum(game), mapStats: mapStats, side: side, opp: side ? (side === 'a' ? r.b : r.a) : null, values: val };
+  }
+
   function fmtWhen(t) {
     try { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
     catch (e) { return new Date(t).toUTCString(); }
@@ -780,7 +858,10 @@
         if (!p || !(k in st) || (id in st) || (p.team !== r.a && p.team !== r.b)) return;
         if (!row.week || weekStart(Date.parse(r.start)) !== Date.parse(row.week)) return;   // its own gameweek only
         st[id] = st[k]; delete st[k];
-        (r.maps || []).forEach(function (m) { if (m.k && k in m.k) { m.k[id] = m.k[k]; delete m.k[k]; } });
+        (r.maps || []).forEach(function (m) {
+          if (m.k && k in m.k) { m.k[id] = m.k[k]; delete m.k[k]; }
+          if (m.s && k in m.s) { m.s[id] = m.s[k]; delete m.s[k]; }
+        });
         (r.subs = r.subs || {})[id] = String(row.sub).toLowerCase();
         changed.push(r);
       });
@@ -831,7 +912,7 @@
         .catch(function () { return api('/rest/v1/profiles?select=username,username_changed_at&id=eq.' + me.id); }).catch(function () { return []; }) : Promise.resolve([]);
       var unlocks = me ? api('/rest/v1/user_unlocks?select=unlock').catch(function () { return []; }) : Promise.resolve([]);
       // 4Ks and 5Ks per series (public; empty until setup/vp-setup.sql has been run)
-      var multi = !needDecks ? Promise.resolve([]) : apiAll('/rest/v1/multikills?select=series,player,k4,k5&order=series,player').catch(function () { return []; });
+      var multi = !needDecks && !/(^|\/)deck-breakdown(\.html)?$/.test(location.pathname) ? Promise.resolve([]) : apiAll('/rest/v1/multikills?select=series,player,k4,k5&order=series,player').catch(function () { return []; });
       var prices = apiAll('/rest/v1/player_price_changes?select=player,price,changed_at&order=changed_at.asc,id.asc').catch(function () { return []; });
       var admin = me ? api('/rest/v1/pcmt_admins?select=user_id&user_id=eq.' + me.id).catch(function () { return []; }) : Promise.resolve([]);
       // Pick'ems page: who may see it while it's closed, your picks, the standings and each bracket's settings
@@ -994,7 +1075,7 @@
   // New users: a small window, once per account, while their own NA deck lock is still ahead.
   function newUserHello() {
     var at = window.PCMT_MY_STAGE_LOCK, key = me && ('pcmt-new-user-hi-' + me.id);
-    if (!at || !key || Date.now() >= at) return;
+    if (!at || !key || Date.now() >= at || window.PCMT_IN_WINDOW) return;
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) {}
     if (!document.body) return;
     var el = document.createElement('div');
@@ -1088,7 +1169,7 @@
 
 
 /* Privacy notice window (footer link "Privacy notice", or #privacy in the address) and the Delete my account window
-   (button at the bottom of Home). Both use the glass panel style of the Thank You window above. */
+   (in the Account window). Both use the glass panel style of the Thank You window above. */
 (function () {
   'use strict';
   var css = document.createElement('style');
@@ -1125,6 +1206,13 @@
     '.pcmt-acct input:focus{border-color:#a5dcdd;box-shadow:0 0 0 3px rgba(165,220,221,.3)}' +
     '.pcmt-acct .hint{margin:8px 0 0;font-size:13px;line-height:1.5;color:#93a9aa}' +
     '.pcmt-acct .pcmt-del-yes{border-color:#a5dcdd;background:#a5dcdd;color:#000}' +
+    '.pcmt-acct-danger{margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,138,128,.3)}' +
+    '.pcmt-acct-danger h3{margin:0 0 6px;font:600 13px "National Park",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff8a80}' +
+    '.pcmt-acct-danger p{margin:0 0 12px;font-size:14px}' +
+    '.pcmt-acct-danger button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #ff8a80;background:transparent;color:#ff8a80;font:600 13px "National Park",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}' +
+    '.pcmt-acct-danger button:hover{background:rgba(255,138,128,.1)}' +
+    '.pcmt-acct-danger button:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+    'html.pcmt-light .pcmt-acct-danger h3,html.pcmt-light .pcmt-acct-danger button{color:#b3261e;border-color:#b3261e}' +
     '.pcmt-acct-login{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:#4752C4;color:#fff;font:700 13px "National Park",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}' +
     '.pcmt-set-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-top:1px solid rgba(255,255,255,.12)}' +
     '.pcmt-set-name{display:block;font-size:17px;font-weight:700;color:#fff}' +
@@ -1217,7 +1305,7 @@
     '<li><b>PCMT Team staff:</b> comments and complaints, and the account details above when needed to run the site.</li>' +
     '<li>We never sell your information, show ads, or share it with anyone else.</li></ul>' +
     '<h3>Services we use</h3><p>Discord (login), Supabase (database), Cloudflare (hosting) and Google Fonts (lettering). Like any website, they can see your IP address when your browser contacts them.</p>' +
-    '<h3>How long we keep it</h3><p>For as long as you have an account. Delete it any time with <b>Delete my account</b> at the bottom of Home: your account, decks, picks, Credits, cards and comments are removed straight away. Login records are removed with the account.</p>' +
+    '<h3>How long we keep it</h3><p>For as long as you have an account. Delete it any time with <b>Delete my account</b> in the Account window: your account, decks, picks, Credits, cards and comments are removed straight away. Login records are removed with the account.</p>' +
     '<h3>Your choices</h3><p>You can ask what we hold about you, ask us to fix it, or delete your account. Use the comments and complaints box on Home or message the PCMT Team on Discord.</p>' +
     '<h3>Age</h3><p>You need a Discord account to log in, so you must meet Discord’s minimum age (13 in most countries).</p>' +
     '<h3>Changes</h3><p>If this notice changes, the date at the top changes too.</p></div>';
@@ -1360,7 +1448,11 @@
       (wait ? '<p class="hint" id="pcmt-acct-h">You can change your username again on ' + when + '.</p>' : '') +
       '<p class="pcmt-del-msg" role="status" aria-live="polite"></p>' +
       '<div class="pcmt-del-row"><button type="button" class="pcmt-del-no" data-close>Close</button>' +
-      (wait ? '' : '<button type="button" class="pcmt-del-yes" data-acct-save>Save username</button>') + '</div></div>', from, 'pcmt-acct-t', wait ? '.pcmt-del-no' : '#pcmt-acct-u');
+      (wait ? '' : '<button type="button" class="pcmt-del-yes" data-acct-save>Save username</button>') + '</div>' +
+      // Delete account (moved here from Home, Nov 27 2026): opens the confirm window (type DELETE)
+      '<section class="pcmt-acct-danger" aria-labelledby="pcmt-acct-dh"><h3 id="pcmt-acct-dh">Delete account</h3>' +
+      '<p>Remove your account and everything saved with it. See the <a href="#privacy" data-pcmt-privacy>privacy notice</a> for what we keep.</p>' +
+      '<button type="button" data-pcmt-delete>Delete account</button></section></div>', from, 'pcmt-acct-t', wait ? '.pcmt-del-no' : '#pcmt-acct-u');
     var input = w.querySelector('#pcmt-acct-u'), msg = w.querySelector('.pcmt-del-msg'), save = w.querySelector('[data-acct-save]');
     function say(t, ok) { msg.textContent = t; msg.classList.toggle('ok', !!ok); }
     // Profile picture: cropped to the middle square and shrunk to 256 x 256 here, then uploaded
@@ -1723,4 +1815,86 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
   if (window.PCMT_VERSION_JS || !document.createElement) return;
   var s = document.createElement('script'); s.src = 'version.js'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
+})();
+
+/* The Deck Leaderboard as a window on The Deck (Nov 27 2026). The leaderboard page on its own forwards to
+   The Deck with the window open (index.html#leaderboard), so links to it (PCMT.gg's included) keep working. Inside the
+   window it's leaderboard.html?window=1, shown without its header and footer. "The Deck Leaderboard" in the page bar
+   opens the window. */
+(function () {
+  if (!document.createElement) return;
+  var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  var inWin = /[?&]window=1(&|$)/.test(location.search);
+  if (file === 'leaderboard') {
+    if (!inWin) { location.replace('./' + (location.search || '') + '#leaderboard'); return; }
+    window.PCMT_IN_WINDOW = true;
+    var st = document.createElement('style');
+    st.textContent = '[data-pcmt-root="Leaderboard"]>header,[data-pcmt-root="Leaderboard"]>footer,[data-pcmt-root="Leaderboard"]>.pcmt-loading{display:none!important}' +
+      '[data-pcmt-root="Leaderboard"]{min-height:0!important}[data-pcmt-root="Leaderboard"]>main{padding:26px 24px 30px!important}' +
+      '[data-pcmt-root="Leaderboard"]>main>div:first-child{padding-right:58px}[data-pcmt-root="Leaderboard"] h1{font-size:46px!important}html,body{background:#0d1416}';
+    (document.head || document.documentElement).appendChild(st);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { try { window.parent.postMessage({ pcmt: 'lb-close' }, location.origin); } catch (x) {} }
+    });
+    return;
+  }
+  if (file !== '' && file !== 'index') return;
+  var css = document.createElement('style');
+  css.textContent = '.pcmt-lb-back{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;' +
+    'background:rgba(6,10,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .2s}' +
+    '.pcmt-lb-back.on{opacity:1}' +
+    '.pcmt-lb{position:relative;width:100%;max-width:1180px;height:min(88vh,900px);box-sizing:border-box;border-radius:16px;overflow:hidden;' +
+    'background:#0d1416;border:1px solid #2a3a3e;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(10px) scale(.98);transition:transform .2s}' +
+    '.pcmt-lb-back.on .pcmt-lb{transform:none}' +
+    '.pcmt-lb iframe{display:block;width:100%;height:100%;border:0;background:#0d1416}' +
+    '.pcmt-lb-x{position:absolute;top:14px;right:14px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #3a4f53;' +
+    'background:#172124;color:#eaf4f4;font-size:22px;line-height:1;cursor:pointer}' +
+    '.pcmt-lb-x:hover,.pcmt-lb-x:focus-visible{background:#13292b;border-color:#a5dcdd;outline:none}' +
+    '@media (max-width:640px){.pcmt-lb-back{padding:0}.pcmt-lb{height:100%;max-width:none;border-radius:0;border:0}}' +
+    '@media (prefers-reduced-motion:reduce){.pcmt-lb-back,.pcmt-lb{transition:none}}';
+  (document.head || document.documentElement).appendChild(css);
+  var open = null, back = null, scrollY = '';
+  function onKey(e) {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab' && document.activeElement === open.querySelector('.pcmt-lb-x')) { e.preventDefault(); open.querySelector('iframe').focus(); }
+  }
+  function show() {
+    if (open) return;
+    back = document.activeElement;
+    try { window.sessionStorage.setItem('pcmt-nav', String(Date.now())); } catch (e) {}
+    var wrap = document.createElement('div');
+    wrap.className = 'pcmt-lb-back';
+    wrap.innerHTML = '<div class="pcmt-lb" role="dialog" aria-modal="true" aria-label="The Deck Leaderboard">' +
+      '<button type="button" class="pcmt-lb-x" aria-label="Close the leaderboard">&times;</button>' +
+      '<iframe src="leaderboard.html?window=1" title="The Deck Leaderboard"></iframe></div>';
+    wrap.addEventListener('click', function (e) { if (e.target === wrap || e.target.closest('.pcmt-lb-x')) close(); });
+    document.body.appendChild(wrap);
+    open = wrap;
+    scrollY = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(function () { wrap.classList.add('on'); wrap.querySelector('.pcmt-lb-x').focus(); });
+  }
+  function close() {
+    if (!open) return;
+    var el = open; open = null;
+    el.classList.remove('on'); setTimeout(function () { el.remove(); }, 200);
+    document.documentElement.style.overflow = scrollY;
+    document.removeEventListener('keydown', onKey, true);
+    if (location.hash === '#leaderboard') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    if (back && back.focus && document.contains(back)) back.focus();
+  }
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.pcmt === 'lb-close') close(); });
+  function check() { if (location.hash === '#leaderboard') show(); }
+  window.addEventListener('hashchange', check);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+  // the page bar's link on The Deck itself: open the window without reloading
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href$="#leaderboard"]') : null;
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    show();
+  }, true);
+  window.PCMT_LEADERBOARD_WINDOW = { open: show, close: close };
 })();
