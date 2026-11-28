@@ -251,7 +251,7 @@
   // A card that can lie face down or face up on the table (both faces stacked in one grid cell).
   // ---------- tiers (setup/trumps-tiers.sql) ----------
   // Only online wins against another player count: every 5 wins is the next tier, Iron 1 to Radiant (at 120 wins).
-  var T_ = window.PCMT_TIERS, WINS_PER_TIER = T_.perTier, TIERS = T_.list, tierOf = T_.of;   // tiers.js
+  var T_ = window.PCMT_TIERS, WINS_PER_TIER = T_.perTier, TIERS = T_.list, tierOf = T_.of, fmtW = T_.fmt;   // tiers.js
   function tierImg(t, size) { return '<img class="tt-tier-img" src="' + t.img + '" alt="' + t.name + '" title="' + t.name + '" width="' + size + '" height="' + size + '">'; }
   // Wins by player id, read from the database when needed (the lobby, a room's two players, after an online game).
   var WINS = {}, ASKED = {};
@@ -366,7 +366,7 @@
       html += tableHTML(s, s.hands.map(function (h) { return h.length; }), [],
         '<div class="tt-over"><div class="tt-kicker">GAME OVER</div><div class="tt-big">' + title + '</div><p>' +
         (s.over.reason === 'limit' ? 'Round ' + limitOf(s) + ' reached, so the most cards wins: ' + tally + '.' : 'Every card ended up in one deck.') +
-        '</p>' + overTier(s) + '<div class="tt-actions">' + (ui.mode === 'bot' ? '<button type="button" class="tt-btn" data-act="again">Play again</button>' +
+        '</p>' + secondLine(s) + overTier(s) + '<div class="tt-actions">' + (ui.mode === 'bot' ? '<button type="button" class="tt-btn" data-act="again">Play again</button>' +
         '<button type="button" class="tt-btn ghost" data-act="leave">Back to lobby</button>' :
         '<button type="button" class="tt-btn" data-act="back"' + (ui.busy ? ' disabled' : '') + '>Back to room</button><button type="button" class="tt-btn ghost" data-act="leave">Leave room</button>') + '</div></div>');
     } else {
@@ -567,21 +567,31 @@
     }).then(function () { land(w, s.hands[w].length); finish(); });
   }
 
+  // Online games of 3 or 4: a clear second place gets half a win (setup/trumps-second.sql works it out the same way).
+  function secondLine(s) {
+    var n = seatsOf(s), w = s.over && s.over.winner;
+    if (ui.mode !== 'online' || n < 3 || !(w >= 0)) return '';
+    var best = -1, who = [];
+    for (var i = 0; i < n; i++) { if (i === w) continue; var c = s.hands[i].length; if (c > best) { best = c; who = [i]; } else if (c === best) who.push(i); }
+    if (who.length !== 1) return '<p class="tt-second">Tie for second place, so no half win this time.</p>';
+    return '<p class="tt-second"><b>' + esc(nameOf(who[0])) + '</b> ' + (who[0] === ui.me ? 'finish' : 'finishes') + ' second: <b>+0.5 win</b></p>';
+  }
+
   // Under the game-over line: online, your tier (a win counts toward it); against the bot, a reminder that it doesn't.
   function overTier(s) {
     if (ui.mode !== 'online') return '<p class="tt-dim">Games against the bot don\'t count toward your MVP VS tier.</p>';
     var me = myId(); if (WINS[me] == null) return '';
     var t = tierOf(WINS[me]);
-    return '<div class="tt-tier-line">' + tierImg(t, 40) + '<span><b>' + t.name + '</b> · ' + t.wins + (t.wins === 1 ? ' win' : ' wins') +
-      (t.next ? ' · ' + t.left + ' more to ' + t.next : '') + '</span></div>';
+    return '<div class="tt-tier-line">' + tierImg(t, 40) + '<span><b>' + t.name + '</b> · ' + fmtW(t.wins) + (t.wins === 1 ? ' win' : ' wins') +
+      (t.next ? ' · ' + fmtW(t.left) + ' more to ' + t.next : '') + '</span></div>';
   }
   function tierPanel() {
     var me = myId(), w = WINS[me];
     if (w == null) { loadWins([me]); return ''; }
     var t = tierOf(w), into = t.next ? (WINS_PER_TIER - t.left) : WINS_PER_TIER;
     return '<div class="tt-tier"><div class="tt-tier-badge">' + tierImg(t, 64) + '</div><div class="tt-tier-text"><span class="tt-kicker">YOUR TIER</span><b>' + t.name + '</b>' +
-      '<span>' + t.wins + (t.wins === 1 ? ' online win' : ' online wins') + (t.next ? ' · ' + t.left + ' more to ' + t.next : ' · the top tier') + '</span>' +
-      '<span class="tt-tier-bar" role="img" aria-label="' + into + ' of ' + WINS_PER_TIER + ' wins to the next tier"><i style="width:' + (into / WINS_PER_TIER * 100) + '%"></i></span></div></div>';
+      '<span>' + fmtW(t.wins) + (t.wins === 1 ? ' online win' : ' online wins') + (t.next ? ' · ' + fmtW(t.left) + ' more to ' + t.next : ' · the top tier') + '</span>' +
+      '<span class="tt-tier-bar" role="img" aria-label="' + fmtW(into) + ' of ' + WINS_PER_TIER + ' wins to the next tier"><i style="width:' + (into / WINS_PER_TIER * 100) + '%"></i></span></div></div>';
   }
 
   // ---------- MVP VS leaderboard (a window over the page) ----------
@@ -601,15 +611,15 @@
     document.body.appendChild(back);
     back.querySelector('[data-ladder-close]').focus();
     rpc('trumps_ladder', {}).then(function (rows) {
-      rows = (rows || []).slice().sort(function (a, b) { return b.wins - a.wins || a.games - b.games || String(a.name).localeCompare(String(b.name)); });
+      rows = (rows || []).slice().sort(function (a, b) { return +b.wins - +a.wins || a.games - b.games || String(a.name).localeCompare(String(b.name)); });
       var rank = 0, prev2 = null;
       var html = rows.map(function (r, i) {
-        if (prev2 === null || r.wins !== prev2) { rank = i + 1; prev2 = r.wins; }
+        if (prev2 === null || +r.wins !== prev2) { rank = i + 1; prev2 = +r.wins; }
         var t = tierOf(r.wins), pic = pictureUrl(r.user_id, r.picture_at) || r.avatar_url || '';
         return '<tr' + (r.user_id === me ? ' class="me"' : '') + '><td class="' + (rank <= 3 ? 'rank' + rank : '') + '">' + rank + '</td>' +
           '<td><span class="who">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : '<span class="ini" aria-hidden="true">' + esc(String(r.name || '?').charAt(0).toUpperCase()) + '</span>') +
           '<span>' + esc(r.name || 'Manager') + (r.user_id === me ? ' (you)' : '') + '</span></span></td>' +
-          '<td><span class="tier">' + tierImg(t, 28) + t.name + '</span></td><td class="num"><b>' + r.wins + '</b></td><td class="num">' + r.games + '</td></tr>';
+          '<td><span class="tier">' + tierImg(t, 28) + t.name + '</span></td><td class="num"><b>' + fmtW(r.wins) + '</b></td><td class="num">' + r.games + '</td></tr>';
       }).join('');
       $('tt-ladder-body').innerHTML = rows.length
         ? '<table><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Tier</th><th scope="col" class="num">Wins</th><th scope="col" class="num">Games</th></tr></thead><tbody>' + html + '</tbody></table>'

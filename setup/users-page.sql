@@ -1,7 +1,8 @@
 -- Backend Users page: one row per user, for staff only.
 -- Name, username and picture (profiles); when they joined and last logged in; deck saves and their latest deck;
 -- Pick'ems picks; MVP VS wins and games (once setup/trumps-tiers.sql and trumps-4p.sql have run). No emails.
--- Safe to run more than once.
+-- Safe to run more than once, but only before setup/trumps-second.sql: that one replaces fb_users() (MVP VS wins can be
+-- halves) and running this file after it fails.
 
 create or replace function public.fb_users()
 returns table (
