@@ -606,6 +606,13 @@ var PCMT_S4_DECK_LOOK = {
     });
   });
 })();
+// The team a deck belongs to, for the AUTHENTIC stamp: a team deck's code is the team's code, except the Season 4
+// (and later) team decks from Customization, which are S4-<team> (Nov 28 2026: those never got the stamp before).
+function pcmtDeckTeam(code) {
+  if (!code) return null;
+  var l = PCMT_S4_DECK_LOOK[code];
+  return l ? (l.label || String(code).replace(/^S[0-9]+-/, '')) : code;
+}
 function pcmtDeckTheme(code) {
   var team = !!(code && (PCMT_TEAMS[code] || PCMT_S3_DECK_LOOK[code] || PCMT_S4_DECK_LOOK[code])), s3 = PCMT_S3_DECK_LOOK[code] || PCMT_S4_DECK_LOOK[code] || null;
   var blue = code === 'BLUE';
@@ -1752,8 +1759,8 @@ class Component extends DCLogic {
         delay: (s.dealVec && s.dealVec[p.id]) ? s.dealVec[p.id].d : (s.clearing && s.clearVec && s.clearVec[p.id]) ? s.clearVec[p.id].d : (s.iglFlip === p.id && !s.lockAnim) ? 0 : (flipIdx++) * 70,
         sparkDelay: (s.iglFlip === p.id && !s.lockAnim) ? 250 : flipIdx * 70 + 250,
         isMvp: p.id === mvpId, isTop: p.id === topId,
-        authentic: !!(s.deckCode && s.deckCode === p.team),
-        priceMargin: (s.deckCode && s.deckCode === p.team) ? '8px' : 'auto',
+        authentic: pcmtDeckTeam(s.deckCode) === p.team,
+        priceMargin: pcmtDeckTeam(s.deckCode) === p.team ? '8px' : 'auto',
         hasTags: p.id === mvpId || p.id === topId,
         glow: [
           p.id === mvpId ? '0 0 0 1px rgba(245,215,110,.9), 0 0 24px rgba(245,215,110,.45)' : null,

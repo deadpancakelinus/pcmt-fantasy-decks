@@ -167,6 +167,25 @@
   .tt-gem.l { left: 3px; top: 50%; margin-top: -4.5px; } .tt-gem.r { right: 3px; top: 50%; margin-top: -4.5px; }
   .tt-back-emblem { position: relative; width: 56%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(165,220,221,.75); box-shadow: 0 0 0 4px #172124, 0 0 0 5px rgba(165,220,221,.35); background: #111a1c; display: grid; place-items: center; }
   .tt-back-emblem img { width: 72%; height: 72%; object-fit: contain; }
+  /* Card backs from The Deck (deck-looks.js): the player's Customization deck. */
+  .tt-back.tt-back-deck { border-width: 1px; border-style: solid; }
+  .tt-back-ring { width: 64%; max-width: 120px; border-width: 1.5px; background: #080b0c; padding: 4px; box-sizing: border-box; }
+  .tt-back-ring img { object-fit: contain; display: block; }
+  .tt-back-code { font: 700 30px/1 'Cabin Sketch', cursive; }
+  /* The AUTHENTIC stamp (as on The Deck): a card from the team whose deck its player uses. */
+  .tt-foot-r { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+  .tt-auth { display: inline-flex; align-items: center; gap: 3px; padding: 3px 6px; border: 1.5px solid var(--team); border-radius: 4px;
+    box-shadow: inset 0 0 0 2px #172124, inset 0 0 0 3px var(--team); color: var(--team); font: 600 9px/1 'National Park', system-ui, sans-serif;
+    letter-spacing: .12em; transform: rotate(-9deg); opacity: .92; white-space: nowrap; }
+  /* The host's room settings before the deal */
+  .tt-room-set { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 auto 12px; }
+  .tt-room-packs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .tt-room-packs button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); font: 600 13px/1 'National Park', system-ui, sans-serif; cursor: pointer; }
+  .tt-room-packs button img { width: 22px; height: 22px; object-fit: contain; }
+  .tt-room-packs button[aria-pressed="true"] { border-color: var(--accent); background: rgba(165, 220, 221, .12); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tt-room-packs button:disabled { cursor: progress; opacity: .7; }
+  .tt-room-packs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 
   /* ---- Tabletop ---- */
@@ -376,6 +395,8 @@
 <p class="tt-foot-note" style="max-width: 1280px; margin: 0 auto; font-family: 'National Park', system-ui, sans-serif; font-size: 11px; line-height: 1.6; color: #93a9aa"><span style="display: block; margin-bottom: 6px; font-size: 12px; color: #c4d4d4">A <b style="font-weight: 700; color: #eaf4f4">PCMT</b> product</span>fantasy.pcmt.gg was created under Riot Games' <a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener" style="color: #a5dcdd">&quot;Legal Jibber Jabber&quot;</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
 </footer>
 <script src="trumps-cards.js"></script>
+<script src="season-teams.js"></script>
+<script src="deck-looks.js"></script>
 <script src="tiers.js"></script>
 <script src="trumps.js"></script>
 <script src="version.js"></script>

@@ -166,6 +166,21 @@ for board, outname in PAGES.items():
             '// Entry formats are explained next to these names in index.html.\n\n' + '\n\n'.join(data) + '\n')
     logic = wire.logic(board, logic)
     assert '</script' not in logic.lower()
+    if board == 'Main.dc.html':
+        # deck-looks.js: The Deck's card-back looks (team colours and logos, the Customization decks), for MVP VS's card backs.
+        def cut(start, end_mark):
+            i = logic.index(start)
+            return logic[i:logic.index(end_mark, i) + len(end_mark)]
+        teams = cut('var PCMT_TEAM_LIST = [', '\n})();')            # the list, then the backend's team edits (tools/wire.py)
+        looks = cut('var PCMT_TEAM_NAMES = {};', 'function pcmtDeckTheme(code) {')
+        theme = cut('function pcmtDeckTheme(code) {', '\n}\n')
+        ring = '\n'.join(l for l in fix_refs(helmet).split('\n') if l.startswith('.pcmt-ring-trophy'))
+        open(os.path.join(OUT, 'deck-looks.js'), 'w', encoding='utf-8').write(
+            '// The Deck\'s card-back looks, made from The Deck by tools/build.py: do not edit by hand. Needs season-teams.js first.\n'
+            '(function () {\n  if (window.PCMT_DECK_LOOKS) return;\n  var PCMT_TEAMS = {};\n' + teams + '\n' + looks[:-len('function pcmtDeckTheme(code) {')] + theme +
+            '  var st = document.createElement(\'style\'); st.textContent = ' + json.dumps(ring) + ';\n'
+            '  (document.head || document.documentElement).appendChild(st);\n'
+            '  window.PCMT_DECK_LOOKS = { theme: pcmtDeckTheme, teams: PCMT_TEAMS, s4: PCMT_S4_DECK_LOOK };\n})();\n')
     data_tag = '<script src="data.js"></script>\n<script src="players.js"></script>\n<script src="tiers.js"></script>\n<script src="league.js"></script>\n'
     if board in ('Customization.dc.html', 'Main.dc.html'):  # team card backs from PCMT.gg (tools/pcmt-teams.js)
         data_tag = '<script src="season-teams.js"></script>\n' + data_tag

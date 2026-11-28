@@ -160,7 +160,8 @@
   // ---------- page state ----------
   var ui = {
     region: (SEASON_LIST[0] || {}).id || '', rounds: ROUND_LIMIT, mode: 'lobby', state: null, me: 0, seen: 0, busy: false, error: '',
-    names: ['You', 'Bot'], room: null, version: 0, poll: null, tester: null, joinCode: ''
+    names: ['You', 'Bot'], room: null, version: 0, poll: null, tester: null, joinCode: '',
+    final: null, seed: null, seats: [], backs: {}   // final: a finished online game still on screen (until Back to room)
   };
   // The seasons picked last time (one or more) and the round count.
   try {
@@ -208,13 +209,44 @@
         var t = cap(x.role) + (x.maps ? ' · ' + x.maps + (x.maps === 1 ? ' map' : ' maps') : '');
         return '<img src="assets/' + ROLE_ICONS[x.role] + '" alt="' + t + '" title="' + t + '">';
       }).join('') + '</span>' +
-      (o.pick ? '<span class="tt-hint">Pick a stat</span>' : '') + '</div>' +
+      ((o.deck && authentic(id, o.deck)) || o.pick ? '<span class="tt-foot-r">' + (o.deck && authentic(id, o.deck) ? '<span class="tt-auth" title="Authentic ' + esc(c.team) + ' card">' +
+        '<svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"></path></svg>AUTHENTIC</span>' : '') +
+        (o.pick ? '<span class="tt-hint">Pick a stat</span>' : '') + '</span>' : '') + '</div>' +
       '</div><span class="tt-edge"></span></div>';
   }
 
-  // Card back for a seat. Everyone gets the deck card back for now; later, online players will show
-  // the card back they picked in Customization (look it up here by seat).
-  function backFor(seat) { return cardHTML(null, { hidden: true }); }
+  // Card backs (Nov 28 2026): every player's card back is the deck they use on The Deck (Customization), drawn like The
+  // Deck draws it (deck-looks.js). Online, each seat's deck is kept in the room (trumps_back); the bot keeps MVP VS's own.
+  var LOOKS = window.PCMT_DECK_LOOKS || null;
+  function myDeck() {
+    try { var v = localStorage.getItem('pcmt-deck'); return v && v !== 'ETHAN' && /^[A-Za-z0-9-]{1,24}$/.test(v) ? v : 'BLUE'; } catch (e) { return 'BLUE'; }
+  }
+  function deckOf(seat) {
+    if (ui.mode === 'bot') return seat === 0 ? myDeck() : null;
+    if (ui.mode !== 'online') return null;
+    var id = ui.seats[seat];
+    return id ? (ui.backs[id] || (id === myId() ? myDeck() : 'BLUE')) : null;
+  }
+  function backHTML(code) {
+    var t = code && LOOKS ? LOOKS.theme(code) : null;
+    if (!t) return cardHTML(null, { hidden: true });
+    var mark = t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="width:' + t.imgSize + ';height:' + t.imgSize + ';border-radius:' + t.imgRadius + '">' :
+      '<span class="tt-back-code" style="color:' + t.color + '">' + esc(t.code) + '</span>';
+    return '<div class="tt-card tt-back tt-back-deck" aria-label="Face-down card" style="border-color:' + t.edge + ';background:' + t.bg + '">' +
+      '<i class="tt-back-in1" style="border-color:' + t.frame + '"></i><i class="tt-back-in2" style="border-color:' + t.frameSoft + '"></i>' +
+      '<span class="tt-back-emblem tt-back-ring ' + (t.ringClass || '') + '" style="border-color:' + t.color + ';box-shadow:0 0 0 3px rgba(8,11,12,.9),0 0 0 4px ' + t.frameSoft + ',0 0 16px ' + t.glow + '">' + mark + '</span></div>';
+  }
+  var BACKS = {};
+  function backFor(seat) { var c = deckOf(seat) || ''; return BACKS[c] || (BACKS[c] = backHTML(c)); }
+  // The AUTHENTIC stamp, as on The Deck: a card from the team whose deck its player uses. A Season 4 (or later) team
+  // deck (S4-FNC) counts for that season's cards only; any other team deck for that team's cards from the seasons
+  // before (NA Season 3, EMEA).
+  function authentic(id, code) {
+    var c = BY_ID[id]; if (!c || !code || !LOOKS) return false;
+    var m = /^S([0-9]+)-/.exec(code), season = id.split('-')[0];
+    if (m) { var l = LOOKS.s4[code]; return !!l && c.team === (l.label || code.slice(m[0].length)) && season === 'nas' + m[1]; }
+    return !!LOOKS.teams[code] && c.team === code && !/^nas([4-9]|[0-9]{2})$/.test(season);
+  }
 
   // A card that can lie face down or face up on the table (both faces stacked in one grid cell).
   // ---------- tiers (setup/trumps-tiers.sql) ----------
@@ -285,12 +317,12 @@
     var root = $('tt-app'); if (!root) return;
     seasonButtons();
     document.querySelectorAll('[data-region]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(deckSeasons(ui.region).indexOf(b.getAttribute('data-region')) >= 0));
+      b.setAttribute('aria-pressed', String(deckSeasons(ui.mode === 'online' && ui.room ? ui.room.region : ui.region).indexOf(b.getAttribute('data-region')) >= 0));
       b.disabled = ui.mode !== 'lobby';
     });
     if (ui.mode === 'lobby') return renderLobby(root);
-    var s = ui.state, html = '', n = seatsOf(s);
-    if (ui.mode === 'online' && !ui.room.started) return renderWaiting(root);
+    if (ui.mode === 'online' && !ui.final && !ui.room.started) return renderWaiting(root);
+    var s = ui.mode === 'online' && ui.final ? ui.final : ui.state, html = '', n = seatsOf(s);
     var last = s.last, showReveal = last && last.round > ui.seen, phase;
     var round = '<span class="tt-round">Round ' + Math.min(showReveal ? last.round : s.round, limitOf(s)) + '<small>/' + limitOf(s) + '</small></span>';
     var slots = [];
@@ -309,7 +341,7 @@
         var id = last.cards[i];
         if (!id) { slots[i] = outSlot(i); continue; }
         var r = last.winner < 0 ? (top.indexOf(i) >= 0 ? 'tie' : 'lose') : last.winner === i ? 'win' : 'lose';
-        slots[i] = slotHTML(i, flipHTML(cardHTML(id, { stat: last.stat, result: r }), i, i !== ui.me && ui.revealed !== last.round));
+        slots[i] = slotHTML(i, flipHTML(cardHTML(id, { stat: last.stat, result: r, deck: deckOf(i) }), i, i !== ui.me && ui.revealed !== last.round));
       }
       html += tableHTML(s, d, slots);
       html += '<div class="tt-actions"><button type="button" class="tt-btn" data-act="next"' + (ui.collecting ? ' disabled' : '') + '>' + (s.over ? 'See result' : 'Next round') + '</button></div>';
@@ -322,8 +354,9 @@
       html += tableHTML(s, s.hands.map(function (h) { return h.length; }), [],
         '<div class="tt-over"><div class="tt-kicker">GAME OVER</div><div class="tt-big">' + title + '</div><p>' +
         (s.over.reason === 'limit' ? 'Round ' + limitOf(s) + ' reached, so the most cards wins: ' + tally + '.' : 'Every card ended up in one deck.') +
-        '</p>' + overTier(s) + '<div class="tt-actions">' + (ui.mode === 'bot' ? '<button type="button" class="tt-btn" data-act="again">Play again</button>' : '') +
-        '<button type="button" class="tt-btn ghost" data-act="leave">Back to lobby</button></div></div>');
+        '</p>' + overTier(s) + '<div class="tt-actions">' + (ui.mode === 'bot' ? '<button type="button" class="tt-btn" data-act="again">Play again</button>' +
+        '<button type="button" class="tt-btn ghost" data-act="leave">Back to lobby</button>' :
+        '<button type="button" class="tt-btn" data-act="back"' + (ui.busy ? ' disabled' : '') + '>Back to room</button><button type="button" class="tt-btn ghost" data-act="leave">Leave room</button>') + '</div></div>');
     } else {
       phase = 'pick';
       var myTurn = s.turn === ui.me, picker = esc(nameOf(s.turn));
@@ -331,7 +364,7 @@
         (myTurn ? (n === 2 ? 'Choose the stat you think beats their card.' : 'Choose the stat you think beats every other card.') : picker + ' is picking a stat…') + '</strong></div></div>';
       for (var j = 0; j < n; j++) {
         if (!s.hands[j].length) { slots[j] = outSlot(j); continue; }
-        slots[j] = j === ui.me ? slotHTML(j, flipHTML(cardHTML(s.hands[j][0], { pick: myTurn && !ui.busy }), j, ui.dealt !== s.round))
+        slots[j] = j === ui.me ? slotHTML(j, flipHTML(cardHTML(s.hands[j][0], { pick: myTurn && !ui.busy, deck: deckOf(j) }), j, ui.dealt !== s.round))
           : slotHTML(j, flipHTML('<div class="tt-card tt-blank"></div>', j, true));
       }
       html += tableHTML(s, s.hands.map(function (h) { return h.length ? h.length - 1 : 0; }), slots);
@@ -358,12 +391,30 @@
       '<div class="tt-copy"><button type="button" class="tt-btn" data-act="copy-code">Copy code</button><button type="button" class="tt-btn ghost" data-act="copy-link">Copy invite link</button></div>' +
       '<p class="tt-copied" id="tt-copied" role="status" aria-live="polite"></p>' +
       '<p>Send the code or the invite link to your friends. Up to ' + MAX_PLAYERS + ' players can join.</p>' +
-      '<p class="tt-dim">' + esc(deckLabel(s.region)) + ' cards · ' + deckCards(s.region).length + ' players · ' + limitOf(s) + ' rounds</p>' +
+      (host ? roomSettingsHTML(s) : '') +
+      '<p class="tt-dim">' + esc(deckLabel(s.region)) + ' cards · ' + deckCards(s.region).length + ' players · ' + limitOf(s) + ' rounds' + (host ? '' : ' (the host picks these)') + '</p>' +
       '<ul class="tt-seats" aria-label="Players in the room">' + seats + '</ul>' +
       '<div class="tt-actions">' + (host ? '<button type="button" class="tt-btn" data-act="start"' + (players.length < 2 || ui.busy ? ' disabled' : '') + '>Start game (' + players.length + ' players)</button>' :
         '<p class="tt-dim tt-wait-host">Waiting for ' + esc((R.names || [])[0] || 'the host') + ' to start the game.</p>') +
       '<button type="button" class="tt-btn ghost" data-act="leave">Leave room</button></div>' +
       (ui.error ? '<p class="tt-error" role="alert">' + esc(ui.error) + '</p>' : '') + '</div>';
+  }
+
+  // The host's room settings before the deal (setup/trumps-rooms.sql): the card packs (one or more) and the rounds.
+  function roomSettingsHTML(s) {
+    var on = deckSeasons(s.region);
+    return '<div class="tt-room-set"><div class="tt-room-packs" role="group" aria-label="Card packs">' + SEASON_LIST.map(function (x) {
+      return '<button type="button" data-room-pack="' + x.id + '" aria-pressed="' + (on.indexOf(x.id) >= 0) + '"' + (ui.busy ? ' disabled' : '') + '><img src="' + x.logo + '" alt="">' + esc(x.label) + '</button>';
+    }).join('') + '</div><label class="tt-rounds" for="tt-room-rounds">Rounds <input id="tt-room-rounds" type="number" inputmode="numeric" min="1" max="' + MAX_ROUNDS +
+      '" step="1" value="' + limitOf(s) + '"' + (ui.busy ? ' disabled' : '') + ' title="After this many rounds, whoever holds the most cards wins"></label></div>';
+  }
+  function setRoom(region, limit) {
+    var R = ui.room; if (!R || ui.busy || R.started) return;
+    ui.busy = true; ui.error = ''; render();
+    rpc('trumps_settings', { p_code: R.code, p_version: ui.version, p_region: region, p_limit: limit }).then(function (v) {
+      ui.busy = false; ui.version = v; R.version = v; R.region = region;
+      ui.state = R.state = Object.assign({}, ui.state, { region: region, limit: limit }); render();
+    }).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
   }
 
   // ---------- table animations ----------
@@ -495,7 +546,7 @@
       '<div class="tt-panel"><div class="tt-kicker">ONLINE · 2 TO 4 PLAYERS</div><h2>Play friends</h2><p class="tt-dim">Up to 4 players in a room. Online wins climb the MVP VS tiers, Iron to Radiant: every ' + WINS_PER_TIER + ' wins is the next tier.</p>' + online + '</div>' +
       '</div>' + (ui.error ? '<p class="tt-error" role="alert">' + esc(ui.error) + '</p>' : '') +
       '<div class="tt-preview"><div class="tt-kicker">' + esc(deckSeasons(ui.region).map(function (id) { return REGIONS[id].season; }).join(' + ')) + ' · TOP 3 BY TOXIC RATING</div><div class="tt-preview-row">' +
-      pool.slice().sort(function (a, b) { return b.toxic - a.toxic; }).slice(0, 3).map(function (c) { return cardHTML(c.id); }).join('') + '</div></div>';
+      pool.slice().sort(function (a, b) { return b.toxic - a.toxic; }).slice(0, 3).map(function (c) { return cardHTML(c.id, { deck: myDeck() }); }).join('') + '</div></div>';
   }
 
   // Copy to the clipboard (with a fallback for browsers without the clipboard API).
@@ -522,13 +573,24 @@
 
   // ---------- online rooms ----------
   function stopPoll() { clearInterval(ui.poll); ui.poll = null; }
-  function applyRoom(r) {
-    var old = ui.room, players = r.players || [];
-    var changed = !old || r.version !== ui.version || (old.players || []).length !== players.length || !!old.started !== !!r.started;
-    if (ui.collecting) changed = false; // let the collect animation finish; the next poll catches up
-    ui.room = r; ui.version = r.version; ui.state = r.state;
-    var me = players.indexOf(myId()); ui.me = me < 0 ? 0 : me;
+  function seatInfo(r) {
+    var players = r.players || [], me = players.indexOf(myId()); ui.me = me < 0 ? 0 : me;
     ui.names = players.map(function (id, i) { return i === ui.me ? 'You' : ((r.names || [])[i] || 'Player ' + (i + 1)); });
+    ui.seats = players.slice(); ui.backs = r.backs || {};
+  }
+  function applyRoom(r) {
+    var old = ui.room, players = r.players || [], st = r.state || {};
+    var changed = !old || r.version !== ui.version || (old.players || []).length !== players.length || !!old.started !== !!r.started ||
+      JSON.stringify(old.backs || {}) !== JSON.stringify(r.backs || {});
+    if (ui.collecting) changed = false; // let the collect animation finish; the next poll catches up
+    if (r.started && st.seed !== ui.seed) {   // a new deal (the host dealt again after Back to room)
+      ui.seed = st.seed; ui.final = null; ui.seen = 0; ui.dealt = 0; ui.revealed = 0; ui.collecting = false; changed = true;
+    }
+    if (r.started && st.over) ui.final = st;
+    ui.room = r; ui.version = r.version;
+    // Someone went back to the room while this player is still on the results: keep the finished game (and its seats)
+    // on screen until they press Back to room themselves.
+    if (!(ui.final && !r.started)) { ui.state = st; seatInfo(r); }
     loadWins(players);
     // The game just ended: the win is counted by the move that ended it, so read the tiers again.
     var endKey = r.code + ':' + (r.state && r.state.seed);
@@ -540,13 +602,18 @@
     ui.poll = setInterval(function () {
       api('/rest/v1/trumps_rooms?code=eq.' + encodeURIComponent(ui.room.code) + '&select=*').then(function (rows) {
         if (rows && rows[0]) return applyRoom(rows[0]);
-        if (ui.mode === 'online' && !ui.room.started) {   // the host left before the deal: the room is gone
-          stopPoll(); ui.mode = 'lobby'; ui.state = null; ui.room = null; ui.error = 'The host closed the room.'; render();
+        if (ui.mode === 'online' && (!ui.room.started || ui.final)) {   // everyone else left: the room is gone
+          stopPoll(); ui.mode = 'lobby'; ui.state = null; ui.room = null; ui.final = null; ui.error = 'The room has closed.'; render();
         }
       }).catch(function () {});
     }, 1500);
   }
-  function enterRoom(r) { ui.mode = 'online'; ui.seen = r.state && r.state.last ? r.state.last.round : 0; ui.dealt = 0; ui.revealed = ui.seen; ui.collecting = false; ui.room = null; ui.error = ''; applyRoom(r); startPoll(); render(); }
+  function enterRoom(r) {
+    ui.mode = 'online'; ui.seen = r.state && r.state.last ? r.state.last.round : 0; ui.dealt = 0; ui.revealed = ui.seen; ui.collecting = false;
+    ui.room = null; ui.error = ''; ui.final = null; ui.seed = r.started && r.state ? r.state.seed : null;
+    applyRoom(r); startPoll(); render();
+    rpc('trumps_back', { p_code: r.code, p_back: myDeck() }).catch(function () {});   // this player's card back
+  }
 
   // ---------- actions ----------
   document.addEventListener('click', function (e) {
@@ -558,6 +625,12 @@
       try { localStorage.setItem('pcmt-trumps-region', ui.region); } catch (x) {}
       ui.error = ''; return render();
     }
+    var pack = e.target.closest('[data-room-pack]');
+    if (pack && ui.mode === 'online' && ui.room && !ui.room.started && !ui.final) {   // the host toggles a pack; at least one stays
+      var pid = pack.getAttribute('data-room-pack'), packs = deckSeasons(ui.room.region), pat = packs.indexOf(pid);
+      if (pat >= 0) { if (packs.length < 2) return; packs.splice(pat, 1); } else packs.push(pid);
+      return setRoom(SEASON_LIST.map(function (x) { return x.id; }).filter(function (x) { return packs.indexOf(x) >= 0; }).join('+'), limitOf(ui.state));
+    }
     var stat = e.target.closest('[data-stat]');
     if (stat && ui.state && ui.state.turn === ui.me && !ui.busy) {
       var k = stat.getAttribute('data-stat');
@@ -565,7 +638,7 @@
       ui.busy = true; render();
       var next = play(ui.state, k);
       return rpc('trumps_move', { p_code: ui.room.code, p_version: ui.version, p_state: next }).then(function (v) {
-        ui.busy = false; ui.error = ''; ui.version = v; ui.state = next; render();
+        ui.busy = false; ui.error = ''; ui.version = v; ui.state = next; if (next.over) ui.final = next; render();
       }).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
     }
     var act = e.target.closest('[data-act]'); if (!act || act.tagName === 'FORM') return;
@@ -585,16 +658,23 @@
       ui.state = newGame(region, (Math.random() * 4294967296) >>> 0, 0, a === 'again' ? limitOf(ui.state) : ui.rounds); render(); // you always pick first against the bot
     } else if (a === 'next') {
       if (!ui.collecting) collect();
+    } else if (a === 'back') {
+      // After a game: back to the room with the same players. The first one back puts the room back to before the deal.
+      var B = ui.room; if (!B || ui.busy) return;
+      var done = function (r) { ui.busy = false; ui.final = null; ui.error = ''; if (r) ui.room = null; if (r) applyRoom(r); else { ui.state = B.state; seatInfo(B); } render(); };
+      if (!B.started || !(B.state && B.state.over)) return done(null);   // someone already went back (or dealt again)
+      ui.busy = true; render();
+      rpc('trumps_reset', { p_code: B.code }).then(done).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
     } else if (a === 'leave') {
-      // Before the deal, leaving gives the seat back (the host leaving closes the room); after it, the game stays as is.
+      // Before the deal or after a game, leaving gives the seat up (the next player becomes host); during a game the game stays as is.
       if (ui.mode === 'online' && ui.room) rpc('trumps_leave', { p_code: ui.room.code }).catch(function () {});
-      stopPoll(); ui.mode = 'lobby'; ui.state = null; ui.room = null; ui.error = ''; render();
+      stopPoll(); ui.mode = 'lobby'; ui.state = null; ui.room = null; ui.final = null; ui.error = ''; render();
     } else if (a === 'start') {
       var R = ui.room; if (!R || ui.busy) return;
       ui.busy = true; ui.error = ''; render();
       var dealt = newGame(R.region, (Math.random() * 4294967296) >>> 0, undefined, limitOf(R.state), (R.players || []).length);
       rpc('trumps_start', { p_code: R.code, p_version: ui.version, p_state: dealt }).then(function (v) {
-        ui.busy = false; ui.version = v; ui.room.started = true; ui.state = dealt; ui.seen = 0; ui.dealt = 0; ui.revealed = 0; render();
+        ui.busy = false; ui.version = v; ui.room.started = true; ui.room.state = ui.state = dealt; ui.seed = dealt.seed; ui.final = null; ui.seen = 0; ui.dealt = 0; ui.revealed = 0; render();
       }).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
     } else if (a === 'signin') {
       signIn();
@@ -617,6 +697,11 @@
     }
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'tt-room-rounds') {
+      var rn = roundsOk(e.target.value); e.target.value = rn;
+      if (ui.room && rn !== limitOf(ui.state)) setRoom(ui.room.region, rn);
+      return;
+    }
     if (e.target.id !== 'tt-rounds') return;
     setRounds(roundsOk(e.target.value)); e.target.value = ui.rounds;
     var line = $('tt-bot-line'); if (line) line.textContent = line.textContent.replace(/\d+ rounds\.$/, ui.rounds + ' rounds.');

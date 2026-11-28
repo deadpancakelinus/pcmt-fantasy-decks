@@ -45,6 +45,14 @@ One update is still held, NOT pushed (only when the owner says to send it): the 
 
 The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of the two ships second, merge main in and check losersq.html's page bar.
 
+**MVP VS rooms** (branch `mvpvs-lobby`, held; made Nov 28 2026). Run `setup/trumps-rooms.sql` in Supabase when it ships (not before: the new leave rules change live rooms).
+- Before the deal the host can change the room's card packs and rounds (trumps_settings; packs and a rounds box in the room panel). Guests see them with "(the host picks these)".
+- After an online game: Back to room (trumps_reset) puts the room back to before the deal with the same players; the host deals again. A player still on the results keeps them on screen until they press Back to room (ui.final in trumps.js). Leaving before the deal or after a game gives the seat up; the next player becomes host; the last one out closes the room.
+- Card backs: each player's Customization deck (pcmt-deck), kept per player in trumps_rooms.backs (trumps_back); the bot keeps the MVP VS back. Drawn from deck-looks.js, which tools/build.py now writes from The Deck's deck looks: copy deck-looks.js to the repo with the built pages.
+- AUTHENTIC stamp on MVP VS cards: a card from the team (and season, for S4-<team> decks) of its player's deck.
+- The Deck's AUTHENTIC stamp now works for Season 4 team decks (S4-<team>; pcmtDeckTeam in Main): before, only the old Season 3 team decks ever matched.
+- Tests: trumps/rooms-test.js (two players against an in-memory copy of the room functions).
+
 **Player names from the backend** (hotfix, Nov 28 2026): the PCMT.gg sync (tools/pcmt-sync.js) reads deck_players and matches a player by their backend name (Player prices) as well as their players.js name, id or NAME_ALIASES (tools/pcmt-api.js). Games from the last 14 days saved as "~name" move over to the player once the name matches ("Match player: ..." in the sync log); older games are left alone. Fixed pants (PCMT.gg "paul") and teklologik ("teklo"), whose S4 games had been saved as ~paul and ~teklo.
 
 **Comp games** (shipped on its own Nov 27 2026, branch `comp-games`; also in the held Deck Breakdown branch):
