@@ -230,13 +230,6 @@
   .tt-win-tag b { font: 700 30px/1.05 'Cabin Sketch', cursive; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tt-win-tag span { font: 600 11px/1.2 'National Park', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--win); }
   .tt-win-tag small { font: 600 12px/1.2 'National Park', system-ui, sans-serif; color: var(--dim); }
-  /* The deal at the start of a game: a pile in the middle and the cards flying out of it */
-  .tt-deal-pile, .tt-deal-card { position: fixed; z-index: 50; width: 64px; height: 90px; pointer-events: none; }
-  .tt-deal-pile .tt-card, .tt-deal-card .tt-card { width: 100%; height: 100%; aspect-ratio: auto; min-height: 0; border-radius: 7px; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); }
-  .tt-deal-pile .tt-back-in2, .tt-deal-card .tt-back-in2, .tt-deal-pile .tt-gem, .tt-deal-card .tt-gem { display: none; }
-  .tt-deal-pile .tt-back-in1, .tt-deal-card .tt-back-in1 { inset: 4px; border-radius: 5px; }
-  .tt-deal-pile .tt-back-emblem, .tt-deal-card .tt-back-emblem { width: 66%; box-shadow: none; padding: 2px; border-width: 1px; }
-  .tt-deal-pile { box-shadow: 2px 3px 0 #0b1214, 4px 6px 0 rgba(165, 220, 221, .25), 6px 9px 0 #0b1214, 8px 12px 0 rgba(165, 220, 221, .2); border-radius: 7px; }
   .tt-deck-label b.tt-bump { animation: tt-bump .35s ease-out; }
   @keyframes tt-bump { 40% { transform: scale(1.25); color: var(--accent); } }
   .tt-over { grid-column: 2 / 4; text-align: center; padding: 24px; }
@@ -254,7 +247,7 @@
   /* 3 or 4 players round the table (Nov 28 2026): the others on your left, across and on your right, each with a fan of
      their card backs and a name plate; the played cards in the middle on their player's side, all the same size; you
      at the bottom. */
-  .tt-tabletop.tt-ring { --cw: 220px; --ch: 400px; --fw: 56px; display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(130px, 1fr);
+  .tt-tabletop.tt-ring { --cw: clamp(190px, calc((min(100vw, 1280px) - 392px) / 3), 280px); --ch: 400px; --fw: 56px; display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(130px, 1fr);
     grid-template-areas: ". top ." "left play right" ". me ."; align-items: center; justify-items: center; gap: 6px 12px; padding: 22px 20px 26px; }
   .tt-pos-top { grid-area: top; } .tt-pos-left { grid-area: left; } .tt-pos-right { grid-area: right; } .tt-pos-me { grid-area: me; --fw: 64px; }
   .tt-play { grid-area: play; display: grid; grid-template-columns: repeat(3, var(--cw)); grid-template-rows: repeat(4, calc((var(--ch) - 14px) / 2)); gap: 14px 18px; }
@@ -304,7 +297,7 @@
   @media (max-width: 900px) {
     /* phones: the other players' plates in a row along the top, the played cards in a row you can swipe (yours first),
        your pile at the bottom; every card the same size */
-    .tt-tabletop.tt-ring { --cw: min(210px, 56vw); --ch: auto; --fw: 30px; grid-template-columns: repeat(3, minmax(0, 1fr));
+    .tt-tabletop.tt-ring { --cw: min(250px, 66vw); --ch: auto; --fw: 30px; grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-areas: "left top right" "play play play" "me me me"; padding: 22px 10px 20px; gap: 10px 6px; }
     .tt-n3.tt-ring { grid-template-areas: "left right right" "play play play" "me me me"; }
     .tt-pos-me { --fw: 40px; }

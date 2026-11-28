@@ -457,51 +457,30 @@
     var st = d.querySelector('.tt-stack'); if (st && st.animate && !REDUCED) st.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 260, easing: 'ease-out' });   // scale, so a turned fan keeps its turn
     var c = d.querySelector('.tt-deck-label b'); if (c && n != null) { c.textContent = n; c.classList.remove('tt-bump'); void c.offsetWidth; if (!REDUCED) c.classList.add('tt-bump'); }
   }
-  // The deal at the start of a game (Nov 28 2026): cards fly from a pile in the middle of the table round to every
-  // player's fan in turn, the fans fill up and their counts run up to the dealt numbers. Then the first round's cards
-  // come off the fans as usual.
+  // The start of a game (Nov 28 2026): every player's pile appears as a neat stack, then splays out into the fan it
+  // keeps for the rest of the match while its count runs up. Then the first round's cards come off the fans.
   function dealIntro(s) {
-    var table = document.querySelector('.tt-tabletop'); if (!table || REDUCED || !document.body.animate) return Promise.resolve();
-    var n = seatsOf(s), seats = [], i;
-    for (i = 0; i < n; i++) seats.push((s.turn + i) % n);   // round the table from the first picker
-    var fans = seats.map(function (x) { var d = $('tt-deck-' + x); return d && d.querySelector('.tt-stack'); });
-    var counts = seats.map(function (x) { var d = $('tt-deck-' + x); return d && d.querySelector('.tt-deck-label b'); });
-    var slots = document.querySelectorAll('.tt-slot .tt-flip');
-    fans.forEach(function (f) { if (f) f.style.opacity = '0'; });
-    counts.forEach(function (c) { if (c) c.textContent = '0'; });
+    if (REDUCED || !document.body.animate) return Promise.resolve();
+    var n = seatsOf(s), anims = [], counts = [], slots = document.querySelectorAll('.tt-slot .tt-flip');
     slots.forEach(function (f) { f.style.visibility = 'hidden'; });
-    var t = table.getBoundingClientRect(), cx = t.left + t.width / 2, cy = t.top + t.height / 2;
-    var pile = document.createElement('div'); pile.className = 'tt-deal-pile'; pile.innerHTML = cardHTML(null, { hidden: true });
-    pile.style.left = (cx - 32) + 'px'; pile.style.top = (cy - 45) + 'px'; document.body.appendChild(pile);
-    var rounds = 3, flights = [], k = 0;
-    for (var r = 0; r < rounds; r++) seats.forEach(function (x, j) {
-      var f = fans[j]; if (!f) return;
-      var b = f.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy, delay = 260 + (k++) * 75;
-      var c = document.createElement('div'); c.className = 'tt-deal-card'; c.innerHTML = backFor(x);
-      c.style.left = (cx - 32) + 'px'; c.style.top = (cy - 45) + 'px'; document.body.appendChild(c);
-      var spin = (dx < 0 ? -1 : 1) * (150 + r * 40);
-      flights.push(c.animate([
-        { transform: 'translate(0,0) rotate(0deg) scale(.9)', opacity: 0 },
-        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1, offset: 0.08 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(.85)', opacity: 1 }
-      ], { duration: 420, delay: delay, easing: 'cubic-bezier(.3,.6,.25,1)', fill: 'forwards' }).finished.then(function () {
-        c.remove(); f.style.transition = 'opacity .25s'; f.style.opacity = '1';
-        if (f.animate) f.animate([{ scale: '1' }, { scale: '1.05' }, { scale: '1' }], { duration: 180 });
-      }).catch(function () { c.remove(); }));
-    });
-    pile.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, fill: 'forwards' });
-    return Promise.all(flights).then(function () {
-      pile.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.7)' }], { duration: 200, fill: 'forwards' }).finished.then(function () { pile.remove(); });
-      // counts run up to the dealt numbers
-      return new Promise(function (done) {
-        var start = performance.now(), dur = 420, goal = seats.map(function (x) { return s.hands[x].length; });
-        (function tick(now) {
-          var p = Math.min(1, (now - start) / dur);
-          counts.forEach(function (c, j) { if (c) c.textContent = Math.round(goal[j] * p); });
-          if (p < 1) requestAnimationFrame(tick); else done();
-        })(start);
+    for (var i = 0; i < n; i++) {
+      var seat = (s.turn + i) % n, d = $('tt-deck-' + seat); if (!d) continue;
+      var fan = d.querySelector('.tt-stack'), cards = d.querySelectorAll('.tt-stack-card'), c = d.querySelector('.tt-deck-label b');
+      if (c) { c.textContent = '0'; counts.push({ el: c, goal: s.hands[seat].length }); }
+      if (fan) anims.push(fan.animate([{ opacity: 0, scale: '.85' }, { opacity: 1, scale: '1' }], { duration: 260, delay: i * 90, easing: 'ease-out', fill: 'backwards' }).finished.catch(function () {}));
+      cards.forEach(function (card, j) {
+        var a = parseFloat(card.style.getPropertyValue('--a')) || 0, stack = 'translate(' + (-j * 0.6).toFixed(1) + 'px,' + (-j * 1.2).toFixed(1) + 'px) rotate(0deg)';
+        anims.push(card.animate([{ transform: stack }, { transform: stack, offset: 0.35 }, { transform: 'translate(0,0) rotate(' + a + 'deg)' }],
+          { duration: 900, delay: i * 90 + j * 22, easing: 'cubic-bezier(.25,.75,.25,1)', fill: 'backwards' }).finished.catch(function () {}));
       });
-    }).then(function () { slots.forEach(function (f) { f.style.visibility = ''; }); });
+    }
+    var start = performance.now() + 320;
+    (function tick(now) {
+      var p = Math.max(0, Math.min(1, (now - start) / 650));
+      counts.forEach(function (x) { if (document.body.contains(x.el)) x.el.textContent = Math.round(x.goal * p); });
+      if (p < 1) requestAnimationFrame(tick);
+    })(performance.now());
+    return Promise.all(anims).then(function () { slots.forEach(function (f) { f.style.visibility = ''; }); });
   }
   function animateIn(phase, s) {
     if (phase === 'pick' && ui.dealt !== s.round) {
