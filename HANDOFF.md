@@ -52,6 +52,9 @@ The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of 
 - AUTHENTIC stamp on MVP VS cards: a card from the team (and season, for S4-<team> decks) of its player's deck.
 - The Deck's AUTHENTIC stamp now works for Season 4 team decks (S4-<team>; pcmtDeckTeam in Main): before, only the old Season 3 team decks ever matched.
 - Tests: trumps/rooms-test.js (two players against an in-memory copy of the room functions).
+- Room limit: trumps_create first removes the player's own finished games and rooms only they are in that never started, so only rooms in use count toward the 5 (people were hitting the limit with finished games).
+- Look: in 3 and 4 player games every face-up card is the same size (--cw in mvp-vs.html: 260px on desktop; phones put the other players in a swipe row). Seat names live on the decks only; the season picker hides outside the lobby.
+- Collect animation: cards flip face down in place, then fly one by one in a single eased move (no mid-air stop), and each landing bumps the pile and its count (land() in trumps.js).
 
 **Player names from the backend** (hotfix, Nov 28 2026): the PCMT.gg sync (tools/pcmt-sync.js) reads deck_players and matches a player by their backend name (Player prices) as well as their players.js name, id or NAME_ALIASES (tools/pcmt-api.js). Games from the last 14 days saved as "~name" move over to the player once the name matches ("Match player: ..." in the sync log); older games are left alone. Fixed pants (PCMT.gg "paul") and teklologik ("teklo"), whose S4 games had been saved as ~paul and ~teklo.
 

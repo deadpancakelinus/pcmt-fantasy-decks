@@ -316,6 +316,7 @@
   function render() {
     var root = $('tt-app'); if (!root) return;
     seasonButtons();
+    var sb = $('tt-seasons'); if (sb) sb.hidden = ui.mode !== 'lobby';   // the season picker is for the lobby; rooms have their own
     document.querySelectorAll('[data-region]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(deckSeasons(ui.mode === 'online' && ui.room ? ui.room.region : ui.region).indexOf(b.getAttribute('data-region')) >= 0));
       b.disabled = ui.mode !== 'lobby';
@@ -428,14 +429,22 @@
       { transform: 'translate(0,0) scale(1) rotate(0deg)' }
     ], { duration: ms(dur), easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.catch(function () {});
   }
+  // One smooth move onto the deck (no stop on the way): the card is already face down, it shrinks to the deck's size
+  // and settles with a slight turn.
   function flyTo(el, toEl, dur, delay, tilt) {
     if (!el || !toEl || !el.animate) return Promise.resolve();
     var a = centre(el), b = centre(toEl);
+    el.style.zIndex = '5';
     return el.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0deg)', offset: 0 },
-      { transform: 'translate(0,-14px) scale(1.03) rotate(' + (tilt / 3) + 'deg)', offset: 0.18 },
-      { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(' + (b.w / a.w) + ') rotate(' + tilt + 'deg)', offset: 1 }
-    ], { duration: ms(dur), delay: ms(delay), easing: 'cubic-bezier(.5,0,.25,1)', fill: 'forwards' }).finished.catch(function () {});
+      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
+      { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(' + (b.w / a.w) + ') rotate(' + tilt + 'deg)' }
+    ], { duration: ms(dur), delay: ms(delay), easing: 'cubic-bezier(.45,.05,.2,1)', fill: 'forwards' }).finished.catch(function () {});
+  }
+  // A card lands on a deck: the pile gives a little and its count moves to the new number.
+  function land(seat, n) {
+    var d = $('tt-deck-' + seat); if (!d) return;
+    var st = d.querySelector('.tt-stack'); if (st && st.animate && !REDUCED) st.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+    var c = d.querySelector('.tt-deck-label b'); if (c && n != null) { c.textContent = n; c.classList.remove('tt-bump'); void c.offsetWidth; if (!REDUCED) c.classList.add('tt-bump'); }
   }
   function animateIn(phase, s) {
     if (phase === 'pick' && ui.dealt !== s.round) {
@@ -458,24 +467,28 @@
     }
   }
   function collect() {
-    var s = ui.state, last = s.last;
+    var s = ui.mode === 'online' && ui.final ? ui.final : ui.state, last = s.last;
     ui.collecting = true;
     var nb = document.querySelector('[data-act="next"]'); if (nb) nb.disabled = true;
     // The best card takes every played card; on a tie each card goes back to its own deck.
     var deckOf = function (seat) { var d = $('tt-deck-' + seat); return d ? topOf(d) || d : null; };
-    // Turn the played cards face down as they travel, so they land on the deck as card backs.
+    // First the played cards turn face down where they lie, then they travel one after another (the winner's own card
+    // first) and land on the deck as card backs. Each landing bumps the pile and its count.
     document.querySelectorAll('.tt-slot .tt-flip').forEach(function (f) { f.classList.add('is-down'); });
-    var moves = [];
-    last.cards.forEach(function (id, i) {
-      if (!id) return;
-      var to = last.winner < 0 ? i : last.winner, tilt = last.winner < 0 ? (i === ui.me ? -14 : 14) : last.winner === ui.me ? -14 : 14;
-      moves.push(flyTo(document.querySelector('#tt-slot-' + i + ' .tt-flip'), deckOf(to), 620, i === ui.me ? 0 : 90, tilt));
-    });
-    Promise.all(moves).then(function () {
-      ui.collecting = false;
-      ui.seen = last.round;
-      render();
-    });
+    var order = [], k = 0;
+    last.cards.forEach(function (id, i) { if (id) order.push(i); });
+    var first = last.winner < 0 ? ui.me : last.winner;
+    order.sort(function (x, y) { return (x === first ? -1 : 0) - (y === first ? -1 : 0); });
+    setTimeout(function () {
+      var moves = order.map(function (i) {
+        var to = last.winner < 0 ? i : last.winner, tilt = (to === ui.me ? -1 : 1) * (8 + (k % 2) * 4);
+        return flyTo(document.querySelector('#tt-slot-' + i + ' .tt-flip'), deckOf(to), 560, (k++) * 110, tilt)
+          .then(function () { land(to, s.hands[to] ? s.hands[to].length : null); });
+      });
+      Promise.all(moves).then(function () {
+        setTimeout(function () { ui.collecting = false; ui.seen = last.round; render(); }, ms(140));
+      });
+    }, ms(320));
   }
 
   // Under the game-over line: online, your tier (a win counts toward it); against the bot, a reminder that it doesn't.

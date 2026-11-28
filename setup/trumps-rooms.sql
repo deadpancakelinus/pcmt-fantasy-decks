@@ -6,8 +6,38 @@
 -- * Leaving before the deal or after a game gives the seat up. If the host leaves, the next player becomes the host;
 --   the last player leaving closes the room. (During a game leaving still does nothing: the game carries on.)
 -- * Card backs: every player's card back is the deck they use on The Deck (trumps_back keeps it per player).
+-- * Only rooms still in use count toward the 5 open rooms: making a room first removes your own finished games and
+--   rooms only you are in that never started (left behind when the page was closed).
 
 alter table public.trumps_rooms add column if not exists backs jsonb not null default '{}'::jsonb;
+
+-- Making a room: your own rooms that are done with go first, so only rooms still in use count toward the 5.
+create or replace function public.trumps_create(p_region text, p_state jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text; n int := 0; nm text;
+begin
+  if not public.trumps_can_play() then raise exception 'Log in with Discord to play online.'; end if;
+  if p_region !~ '^(na|emea)(s[0-9]{1,2})?(\+(na|emea)s[0-9]{1,2}){0,15}$' then raise exception 'Unknown deck.'; end if;
+  -- Tidy up: rooms untouched for a day are removed, and so are this player's own finished or empty rooms.
+  delete from public.trumps_rooms where updated_at < now() - interval '1 day';
+  delete from public.trumps_rooms
+   where host = auth.uid()
+     and ((started and jsonb_typeof(state -> 'over') = 'object') or (not started and cardinality(players) <= 1));
+  if (select count(*) from public.trumps_rooms where host = auth.uid()) >= 5 then
+    raise exception 'You already have 5 open rooms. Finish one first.';
+  end if;
+  loop
+    c := (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '')
+            from generate_series(1, 5));
+    exit when length(c) = 5 and not exists (select 1 from public.trumps_rooms where code = c);
+    n := n + 1; if n > 20 then raise exception 'Could not make a room code, try again.'; end if;
+  end loop;
+  nm := coalesce((select coalesce(nullif(username, ''), name) from public.profiles where id = auth.uid()), 'Player 1');
+  insert into public.trumps_rooms (code, region, host, host_name, state, players, names)
+  values (c, p_region, auth.uid(), nm, p_state, array[auth.uid()], array[nm]);
+  return c;
+end $$;
+
 
 -- The host changes the packs and/or the rounds before the deal. Returns the room's new version.
 create or replace function public.trumps_settings(p_code text, p_version int, p_region text, p_limit int) returns int

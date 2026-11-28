@@ -218,6 +218,11 @@
   .tt-deck-label span { font: 600 11px/1.2 'National Park', system-ui, sans-serif; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tt-deck-label b { font: 700 32px/1 'Cabin Sketch', cursive; color: var(--ink); font-variant-numeric: tabular-nums; }
   .tt-slot { display: flex; flex-direction: column; min-width: 0; }
+  /* The seat's name is on its deck, right next to its card: the label above the card is for screen readers only */
+  .tt-slot > .tt-seat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  #tt-seasons[hidden] { display: none; }
+  .tt-deck-label b.tt-bump { animation: tt-bump .35s ease-out; }
+  @keyframes tt-bump { 40% { transform: scale(1.25); color: var(--accent); } }
   .tt-over { grid-column: 2 / 4; text-align: center; padding: 24px; }
   .tt-over p { color: var(--dim); margin: 0; }
   .tt-flip { perspective: 1200px; will-change: transform; }
@@ -235,9 +240,13 @@
   .tt-n3 .tt-opps { --opp: 2; } .tt-n4 .tt-opps { --opp: 3; }
   .tt-opp, .tt-mine { display: grid; grid-template-columns: minmax(56px, 84px) minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; }
   .tt-multi .tt-deck, .tt-multi .tt-slot { grid-area: auto; }
-  .tt-opp .tt-slot { max-width: 230px; }
-  .tt-opp .tt-face > .tt-card:not(.tt-back) { aspect-ratio: auto; }   /* the narrower cards grow to fit every stat */
-  .tt-mine { grid-template-columns: minmax(0, 1fr) minmax(0, 300px) minmax(0, 1fr); justify-content: center; }
+  /* Every played card is the same size, yours and the other players' (Nov 28 2026) */
+  .tt-multi { --cw: 260px; }
+  .tt-multi .tt-face > .tt-card { aspect-ratio: auto; min-height: calc(var(--cw) * 1.5); }   /* tall enough for every stat and the roles */
+  .tt-opps { grid-template-columns: repeat(var(--opp, 2), max-content); justify-content: space-evenly; }
+  .tt-opp { grid-template-columns: 84px var(--cw); }
+  .tt-opp .tt-slot, .tt-mine .tt-slot { width: var(--cw); }
+  .tt-mine { grid-template-columns: minmax(0, 1fr) var(--cw) minmax(0, 1fr); justify-content: center; }
   .tt-mine > .tt-deck { justify-self: end; width: min(120px, 100%); }
   .tt-multi .tt-stack { max-width: 84px; }
   .tt-mine .tt-stack { max-width: 110px; }
@@ -258,14 +267,14 @@
   .tt-wait-host { margin: 0 0 4px; flex: 1 0 100%; }
   @media (max-width: 900px) {
     .tt-tabletop.tt-multi { padding: 20px 12px; gap: 16px; }
-    .tt-opps { grid-template-columns: 1fr; gap: 10px; }
-    .tt-opp { grid-template-columns: 56px minmax(0, 1fr); }
-    .tt-opp .tt-slot { max-width: none; }
-    .tt-mine { grid-template-columns: minmax(0, 1fr) minmax(0, 220px) minmax(0, 1fr); gap: 10px; }
-    .tt-mine > .tt-deck { width: min(72px, 100%); }
-    .tt-opp .tt-stat:not(.is-picked) { display: none; }   /* phones: the other players' cards show just the picked stat */
-    .tt-opp .tt-face .tt-back { min-height: 0; aspect-ratio: auto; height: 100%; }
-    .tt-opp .tt-face > .tt-card:not(.tt-back) { min-height: 132px; }
+    .tt-multi { --cw: min(210px, 56vw); }
+    .tt-multi .tt-face > .tt-card { min-height: 0; }
+    /* the other players side by side in a row you can swipe, their cards the same size as yours */
+    .tt-opps { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+      margin: 0 -12px; padding: 4px 12px 10px; scrollbar-width: thin; }
+    .tt-opp { flex: none; scroll-snap-align: start; grid-template-columns: 52px var(--cw); gap: 8px; }
+    .tt-mine { grid-template-columns: 52px var(--cw); justify-content: center; gap: 8px; }
+    .tt-mine > .tt-deck { width: 52px; justify-self: stretch; }
     .tt-gone { min-height: 72px; }
   }
   @media (max-width: 900px) {
