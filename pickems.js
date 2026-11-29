@@ -84,7 +84,10 @@ var PCMT_PICKEMS = [
         "b": "W4",
         "bo": 3,
         "start": "2026-11-29T14:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          0
+        ],
         "url": "https://pcmt.gg/events/s2-emea/xtc-vs-nip-s2-playoffs-2026-11-29"
       },
       {
@@ -133,7 +136,10 @@ var PCMT_PICKEMS = [
         "b": "W7",
         "bo": 3,
         "start": "2026-11-29T16:00:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s2-emea/hot-vs-atlc-s2-playoffs-2026-11-29"
       },
       {
