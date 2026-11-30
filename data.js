@@ -97,6 +97,51 @@ var PCMT_MATCHES = [
   },
   {
     "region": "NA",
+    "start": "2026-12-02T23:30:00Z",
+    "a": "PRX",
+    "b": "DRX",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-03T02:00:00Z",
+    "a": "WBG",
+    "b": "LOUD",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/wbg-vs-loud-s4-group-a-2026-12-03"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-03T21:00:00Z",
+    "a": "GENG",
+    "b": "XLG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-04T02:00:00Z",
+    "a": "CR",
+    "b": "EDG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-06T01:00:00Z",
+    "a": "EDM",
+    "b": "DEI",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
+  },
+  {
+    "region": "NA",
     "start": "2027-06-08T04:59:00Z",
     "a": "WOOD",
     "b": "WING",
