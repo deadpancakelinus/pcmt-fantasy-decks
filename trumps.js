@@ -266,6 +266,26 @@
     }).catch(function () {});
   }
   function seatId(seat) { return ui.mode === 'online' && ui.room ? (ui.room.players || [])[seat] || null : null; }
+  // Profile pictures for the name plates (Nov 28 2026): the picture uploaded on the site, else the Discord one.
+  var PICS = {}, PIC_ASKED = {};
+  function loadPics(ids) {
+    ids = (ids || []).filter(function (id) { return id && /^[0-9a-f-]{36}$/.test(id) && !PIC_ASKED[id]; });
+    if (!ids.length) return;
+    ids.forEach(function (id) { PIC_ASKED[id] = true; });
+    api('/rest/v1/profiles?id=in.(' + ids.join(',') + ')&select=id,avatar_url,picture_at').then(function (rows) {
+      var changed = false;
+      (rows || []).forEach(function (r) { var u = pictureUrl(r.id, r.picture_at) || r.avatar_url || ''; if (u && PICS[r.id] !== u) { PICS[r.id] = u; changed = true; } });
+      if (changed && !ui.collecting) render();
+    }).catch(function () {});
+  }
+  function picId(seat) { return ui.mode === 'bot' ? (seat === 0 && session ? myId() : null) : ui.seats[seat] || null; }
+  function plateAvatar(seat) {
+    var id = picId(seat), url = id && PICS[id], name = nameOf(seat), tier = seatId(seat) && WINS[seatId(seat)] != null ? tierOf(WINS[seatId(seat)]) : null;
+    return '<i class="tt-av' + (ui.mode === 'bot' && seat !== 0 ? ' is-bot' : '') + '" aria-hidden="true">' +
+      (url ? '<img src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<em>' + esc((ui.mode === 'bot' && seat !== 0 ? 'B' : (name === 'You' ? (ui.myName || 'Y') : name)).charAt(0).toUpperCase()) + '</em>' +
+      (tier ? '<img class="tt-av-tier" src="' + tier.img + '" alt="" title="' + tier.name + '">' : '') + '</i>';
+  }
   function seatsOf(s) { return s && s.hands ? s.hands.length : 2; }
   // Everyone else at the table, starting with the seat after yours.
   function others(s) { var n = seatsOf(s), out = []; for (var i = 1; i < n; i++) out.push((ui.me + i) % n); return out; }
@@ -289,7 +309,7 @@
   function deckHTML(seat, n, out) {
     var who = seat === ui.me ? 'me' : 'them';
     return '<div class="tt-deck tt-deck-' + who + '" id="tt-deck-' + seat + '">' + fanHTML(seat, n) +
-      '<div class="tt-deck-label"><span>' + (seatId(seat) && WINS[seatId(seat)] != null ? tierImg(tierOf(WINS[seatId(seat)]), 20) : '') + esc(nameOf(seat)) + '</span><b data-count="' + n + '">' + n + '</b>' +
+      '<div class="tt-deck-label">' + plateAvatar(seat) + '<span>' + esc(nameOf(seat)) + '</span><b data-count="' + n + '">' + n + '</b>' +
       (out ? '<em class="tt-out">Out</em>' : '') + '</div></div>';
   }
   // counts: cards in each seat's deck; slots: each seat's played card (html) for this screen; middle: the game-over panel.
@@ -690,7 +710,7 @@
     // Someone went back to the room while this player is still on the results: keep the finished game (and its seats)
     // on screen until they press Back to room themselves.
     if (!(ui.final && !r.started)) { ui.state = st; seatInfo(r); }
-    loadWins(players);
+    loadWins(players); loadPics(players);
     // The game just ended: the win is counted by the move that ended it, so read the tiers again.
     var endKey = r.code + ':' + (r.state && r.state.seed);
     if (r.state && r.state.over && ui.overSeen !== endKey) { ui.overSeen = endKey; setTimeout(function () { loadWins(players, true); }, 1200); }
@@ -834,6 +854,7 @@
         var md = user.user_metadata || {};
         var name = pickName(md);
         var lab = $('tt-auth-label'); if (lab) lab.textContent = name;
+        ui.myName = name; loadPics([user.id]);   // your own picture on your plate, against the bot too
         api('/rest/v1/profiles', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { id: user.id, name: name, avatar_url: md.avatar_url || '', updated_at: new Date().toISOString() } }).catch(function () {});
       }).catch(function () { writeSession(null); }).then(render);
     });
