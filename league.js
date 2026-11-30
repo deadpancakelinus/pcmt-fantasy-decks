@@ -1716,10 +1716,32 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
       .map(function (p) { return { name: p.name, acs: null }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     return list.length ? list : null;
   }
+  // PCMT.gg's stats page files a player under their own team, so a sub's numbers show on their team, not the one they
+  // played for, and players who haven't played yet aren't listed. A team the site has in that season therefore always
+  // lists its own players: PCMT.gg's numbers for those who have played, a dash for the rest.
+  function sameName(a, b) {
+    a = String(a).toLowerCase().replace(/[^a-z0-9]/g, ''); b = String(b).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (a === b) return true;
+    var s = a.length < b.length ? a : b, l = s === a ? b : a;
+    return s.length >= 4 && (l.indexOf(s) === 0 || (s.length >= 5 && l.indexOf(s) >= 0));
+  }
   function roster(code, season) {
     var R = window.PCMT_ROSTERS || {};
-    if (season && R[season] && R[season][code]) return R[season][code];
-    var own = siteRoster(code, season);
+    var own = siteRoster(code, season), stats = season && R[season] && R[season][code];
+    if (stats && own) {
+      var used = {}, list = own.map(function (p) {
+        var hit = stats.filter(function (x, i) { return !used[i] && sameName(x.name, p.name); })[0];
+        if (!hit) return p;
+        used[stats.indexOf(hit)] = true;
+        return { name: hit.name, acs: hit.acs };
+      });
+      // A player PCMT.gg knows by another name (pants is paul there): one name left on each side is the same player.
+      var left = stats.filter(function (x, i) { return !used[i]; }), blank = list.filter(function (p) { return p.acs == null; });
+      if (left.length === 1 && blank.length === 1) { blank[0].acs = left[0].acs; }
+      else left.forEach(function (x) { list.push({ name: x.name, acs: x.acs }); });
+      return list.sort(function (a, b) { return (b.acs == null ? -1 : b.acs) - (a.acs == null ? -1 : a.acs) || a.name.localeCompare(b.name); });
+    }
+    if (stats) return stats;
     if (own) return own;
     var best = null;
     Object.keys(R).forEach(function (s) {
@@ -1783,7 +1805,7 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
           var role = roleOf(p.name);
           return '<li>' + (ROLE_ICONS[role] ? '<img src="assets/' + ROLE_ICONS[role] + '" alt="">' : '<i></i>') + '<span>' + esc(p.name) +
             (game ? ' <small class="kda">' + p.kills + '/' + p.deaths + '/' + p.assists + '</small>' : '') + '</span><em>' + (p.acs == null ? '\u2014' : Math.round(Number(p.acs) || 0)) + '</em></li>';
-        }).join('') + '</ol>' + (list.some(function (p) { return p.acs == null; }) ? '<p class="rf">ACS shows once PCMT.gg posts this season\'s stats.</p>' : '') : '<p class="rf">No players for this team on PCMT.gg yet.</p>');
+        }).join('') + '</ol>' + (list.some(function (p) { return p.acs == null; }) ? '<p class="rf">\u2014 hasn\'t played for them yet this season.</p>' : '') : '<p class="rf">No players for this team on PCMT.gg yet.</p>');
       el.setAttribute('aria-describedby', 'pcmt-roster');
       place(el);
       box.classList.add('on');
