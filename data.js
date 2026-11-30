@@ -3560,5 +3560,294 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-11-29T22:00:00Z",
+    "a": "DRX",
+    "b": "NRG",
+    "winner": "NRG",
+    "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29",
+    "stats": {
+      "cooleo-s4": [
+        50,
+        49,
+        12,
+        8,
+        243,
+        64,
+        159.7,
+        1.046
+      ],
+      "woup-s4": [
+        39,
+        46,
+        24,
+        7,
+        201,
+        64,
+        137,
+        0.956
+      ],
+      "twon-s4": [
+        38,
+        44,
+        17,
+        4,
+        194,
+        70,
+        125.9,
+        0.922
+      ],
+      "derpina-s4": [
+        34,
+        47,
+        13,
+        11,
+        163,
+        70,
+        109.2,
+        0.806
+      ],
+      "rudra-s4": [
+        30,
+        46,
+        15,
+        4,
+        145,
+        63,
+        89.7,
+        0.714
+      ],
+      "blitz-s4": [
+        69,
+        34,
+        14,
+        8,
+        310,
+        80,
+        199.3,
+        1.488
+      ],
+      "~karitodorito": [
+        49,
+        43,
+        20,
+        7,
+        244,
+        73,
+        163,
+        1.147
+      ],
+      "darshan-s4": [
+        43,
+        39,
+        22,
+        1,
+        213,
+        80,
+        130.7,
+        1.068
+      ],
+      "valentia-s4": [
+        36,
+        34,
+        18,
+        3,
+        166,
+        66,
+        116,
+        0.946
+      ],
+      "~calloushades": [
+        35,
+        41,
+        21,
+        6,
+        162,
+        68,
+        100,
+        0.862
+      ]
+    },
+    "maps": [
+      {
+        "map": "Corrode",
+        "a": 4,
+        "b": 13,
+        "k": {
+          "woup-s4": 11,
+          "cooleo-s4": 13,
+          "twon-s4": 10,
+          "rudra-s4": 10,
+          "derpina-s4": 8,
+          "valentia-s4": 19,
+          "blitz-s4": 18,
+          "~karitodorito": 13,
+          "darshan-s4": 11,
+          "~calloushades": 11
+        },
+        "s": {
+          "woup-s4": [
+            10,
+            3
+          ],
+          "cooleo-s4": [
+            5,
+            2
+          ],
+          "twon-s4": [
+            5,
+            2
+          ],
+          "rudra-s4": [
+            2,
+            0
+          ],
+          "derpina-s4": [
+            5,
+            1
+          ],
+          "valentia-s4": [
+            6,
+            2
+          ],
+          "blitz-s4": [
+            5,
+            4
+          ],
+          "~karitodorito": [
+            6,
+            1
+          ],
+          "darshan-s4": [
+            7,
+            0
+          ],
+          "~calloushades": [
+            9,
+            2
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 10,
+        "k": {
+          "woup-s4": 21,
+          "twon-s4": 18,
+          "derpina-s4": 18,
+          "cooleo-s4": 19,
+          "rudra-s4": 16,
+          "darshan-s4": 26,
+          "blitz-s4": 24,
+          "~karitodorito": 17,
+          "valentia-s4": 8,
+          "~calloushades": 6
+        },
+        "s": {
+          "woup-s4": [
+            9,
+            3
+          ],
+          "twon-s4": [
+            9,
+            1
+          ],
+          "derpina-s4": [
+            7,
+            7
+          ],
+          "cooleo-s4": [
+            5,
+            2
+          ],
+          "rudra-s4": [
+            10,
+            3
+          ],
+          "darshan-s4": [
+            7,
+            0
+          ],
+          "blitz-s4": [
+            2,
+            3
+          ],
+          "~karitodorito": [
+            11,
+            2
+          ],
+          "valentia-s4": [
+            5,
+            0
+          ],
+          "~calloushades": [
+            4,
+            2
+          ]
+        }
+      },
+      {
+        "map": "Bind",
+        "a": 6,
+        "b": 13,
+        "k": {
+          "cooleo-s4": 18,
+          "twon-s4": 10,
+          "woup-s4": 7,
+          "derpina-s4": 8,
+          "rudra-s4": 4,
+          "blitz-s4": 27,
+          "~calloushades": 18,
+          "~karitodorito": 19,
+          "valentia-s4": 9,
+          "darshan-s4": 6
+        },
+        "s": {
+          "cooleo-s4": [
+            2,
+            4
+          ],
+          "twon-s4": [
+            3,
+            1
+          ],
+          "woup-s4": [
+            5,
+            1
+          ],
+          "derpina-s4": [
+            1,
+            3
+          ],
+          "rudra-s4": [
+            3,
+            1
+          ],
+          "blitz-s4": [
+            7,
+            1
+          ],
+          "~calloushades": [
+            8,
+            2
+          ],
+          "~karitodorito": [
+            3,
+            4
+          ],
+          "valentia-s4": [
+            7,
+            1
+          ],
+          "darshan-s4": [
+            8,
+            1
+          ]
+        }
+      }
+    ]
   }
 ];

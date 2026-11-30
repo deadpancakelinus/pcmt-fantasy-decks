@@ -493,7 +493,10 @@ var PCMT_PICKEMS = [
         "b": "NRG",
         "bo": 3,
         "start": "2026-11-29T22:00:00Z",
-        "score": null,
+        "score": [
+          1,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29"
       }
     ]

@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-11-28T00:00:00Z",
+    "updated": "2026-11-29T22:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -394,7 +394,7 @@ var PCMT_POWER = {
         "name": "Namebrand Ramyeon",
         "rating": 1516,
         "change": 0,
-        "last": null,
+        "last": 3,
         "w": 1,
         "l": 0,
         "streak": "1W",
@@ -402,42 +402,66 @@ var PCMT_POWER = {
       },
       {
         "rank": 7,
+        "code": "NRG",
+        "name": "Not Really Good",
+        "rating": 1516,
+        "change": 0,
+        "last": null,
+        "w": 1,
+        "l": 0,
+        "streak": "1W",
+        "lastPlayed": "2026-11-29T22:00:00Z"
+      },
+      {
+        "rank": 8,
         "code": "PRX",
         "name": "Perfect RetaXe",
         "rating": 1484,
         "change": 0,
-        "last": null,
+        "last": 4,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-22T02:00:00Z"
       },
       {
-        "rank": 8,
+        "rank": 9,
+        "code": "DRX",
+        "name": "Doing Rails of X",
+        "rating": 1484,
+        "change": 0,
+        "last": null,
+        "w": 0,
+        "l": 1,
+        "streak": "1L",
+        "lastPlayed": "2026-11-29T22:00:00Z"
+      },
+      {
+        "rank": 10,
         "code": "WBG",
         "name": "We Been Gaming",
         "rating": 1480,
         "change": 0,
-        "last": 3,
+        "last": 5,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-18T03:00:00Z"
       },
       {
-        "rank": 9,
+        "rank": 11,
         "code": "CR",
         "name": "CRazy Zigzagoon",
         "rating": 1480,
         "change": 0,
-        "last": 4,
+        "last": 6,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-20T01:00:00Z"
       },
       {
-        "rank": 10,
+        "rank": 12,
         "code": "BLG",
         "name": "Bartho Lomew Gaming",
         "rating": 1480,
@@ -449,7 +473,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-23T02:00:00Z"
       },
       {
-        "rank": 11,
+        "rank": 13,
         "code": "LOUD",
         "name": "Leading Ourselves Under Delusion",
         "rating": 1480,
@@ -461,7 +485,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-26T03:00:00Z"
       },
       {
-        "rank": 12,
+        "rank": 14,
         "code": "EDG",
         "name": "EggheaD Gaming",
         "rating": 1480,
