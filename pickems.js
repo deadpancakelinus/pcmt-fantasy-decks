@@ -84,7 +84,10 @@ var PCMT_PICKEMS = [
         "b": "W4",
         "bo": 3,
         "start": "2026-11-29T14:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          0
+        ],
         "url": "https://pcmt.gg/events/s2-emea/xtc-vs-nip-s2-playoffs-2026-11-29"
       },
       {
@@ -133,7 +136,10 @@ var PCMT_PICKEMS = [
         "b": "W7",
         "bo": 3,
         "start": "2026-11-29T16:00:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s2-emea/hot-vs-atlc-s2-playoffs-2026-11-29"
       },
       {
@@ -383,7 +389,9 @@ var PCMT_PICKEMS = [
       "DEI": "DEI",
       "EDG": "EDG",
       "DRX": "DRX",
-      "NRG": "NRG"
+      "NRG": "NRG",
+      "GENG": "GENG",
+      "XLG": "XLG"
     },
     "teams": {
       "FNC": "Freaks Need Caesparz",
@@ -399,7 +407,9 @@ var PCMT_PICKEMS = [
       "DEI": "Doofenshmirtz Evil Inc.",
       "EDG": "EggheaD Gaming",
       "DRX": "Doing Rails of X",
-      "NRG": "Not Really Good"
+      "NRG": "Not Really Good",
+      "GENG": "Generally Goofy",
+      "XLG": "Xtremely Lacking Gamesense"
     },
     "series": [
       {
@@ -487,8 +497,61 @@ var PCMT_PICKEMS = [
         "b": "NRG",
         "bo": 3,
         "start": "2026-11-29T22:00:00Z",
-        "score": null,
+        "score": [
+          1,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29"
+      },
+      {
+        "n": 8,
+        "round": "Group C",
+        "a": "PRX",
+        "b": "DRX",
+        "bo": 3,
+        "start": "2026-12-02T23:30:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02"
+      },
+      {
+        "n": 9,
+        "round": "Group A",
+        "a": "WBG",
+        "b": "LOUD",
+        "bo": 3,
+        "start": "2026-12-03T02:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/wbg-vs-loud-s4-group-a-2026-12-03"
+      },
+      {
+        "n": 10,
+        "round": "Group D",
+        "a": "GENG",
+        "b": "XLG",
+        "bo": 3,
+        "start": "2026-12-03T21:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03"
+      },
+      {
+        "n": 11,
+        "round": "Group B",
+        "a": "CR",
+        "b": "EDG",
+        "bo": 3,
+        "start": "2026-12-04T02:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
+      },
+      {
+        "n": 12,
+        "round": "Group B",
+        "a": "EDM",
+        "b": "DEI",
+        "bo": 3,
+        "start": "2026-12-06T01:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
       }
     ]
   }
