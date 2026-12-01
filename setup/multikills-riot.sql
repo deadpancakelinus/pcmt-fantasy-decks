@@ -11,8 +11,9 @@
 --   4. The raw numbers per map go in multikills_riot; the totals per series and player go in multikills (source riot).
 --      A series where not every map was found is tried again later (up to 8 tries, then left for staff).
 -- A scheduled job (pg_cron, 'pcmt-multikills') runs it every 15 minutes, at most 2 series a run. Each series is
--- about 4 HenrikDev calls, spaced 3 seconds apart (the Basic key allows 30 a minute; the Comp games job uses ~15).
+-- about 4 HenrikDev calls, spaced 3 seconds apart (the Basic key allows 30 a minute).
 -- fb_multi_fetch(1, '<start>|<a>|<b>') redoes one series (its riot rows are replaced; staff rows are never touched).
+-- It also fills in riot_ids.puuid for a player who has a Riot ID but no puuid yet, when the name in a game matches.
 -- The HenrikDev key stays in Supabase Vault as henrik_api_key.
 
 alter table public.multikills add column if not exists source text not null default 'staff';
@@ -129,7 +130,14 @@ begin
               where e.value::int = (hp -> 'stats' ->> 'kills')::int and not (e.key = any (taken))
               having count(*) = 1;
           end if;
-          if pid is not null then taken := taken || pid; end if;
+          if pid is not null then
+            taken := taken || pid;
+            -- learn the puuid of a player with a Riot ID but none yet, when the name in the game is theirs
+            update public.riot_ids set puuid = hp ->> 'puuid', updated_at = now()
+             where player = pid and puuid is null
+               and lower(riot_name) = lower(hp ->> 'name') and lower(coalesce(riot_tag, '')) = lower(coalesce(hp ->> 'tag', ''))
+               and not exists (select 1 from public.riot_ids x where x.puuid = hp ->> 'puuid');
+          end if;
           insert into public.multikills_riot (series, match_id, map, puuid, riot_name, player, kills, k4, k5)
           select skey, mid, mp ->> 'map', hp ->> 'puuid', (hp ->> 'name') || '#' || (hp ->> 'tag'), pid, (hp -> 'stats' ->> 'kills')::int,
                  count(*) filter (where n = 4), count(*) filter (where n >= 5)

@@ -60,11 +60,7 @@ The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of 
 
 **Player names from the backend** (hotfix, Nov 28 2026): the PCMT.gg sync (tools/pcmt-sync.js) reads deck_players and matches a player by their backend name (Player prices) as well as their players.js name, id or NAME_ALIASES (tools/pcmt-api.js). Games from the last 14 days saved as "~name" move over to the player once the name matches ("Match player: ..." in the sync log); older games are left alone. Fixed pants (PCMT.gg "paul") and teklologik ("teklo"), whose S4 games had been saved as ~paul and ~teklo.
 
-**Comp games** (shipped on its own Nov 27 2026, branch `comp-games`; also in the held Deck Breakdown branch):
-
-| Part | Section | Database |
-|---|---|---|
-| Backend **Comp games** page (Players group, after Riot IDs): every player with a Riot ID, their rank now, ranked games, W–L and RR won or lost in the last 24 hours / 7 days / 30 days / everything kept (search, region, sort); and K/D/A for the period; open a player for each game (when, map, agent, result, score, RR, K/D/A, ACS, rank after, placement / derank protected / RR refunded) and "Check this player now". From HenrikDev's MMR history (v2, the last ~20 ranked games per account; by Riot's account id once known, which also saves a renamed account's new Riot ID). K/D/A, agent, score and combat score come from HenrikDev's stored matches (v1, same match id), a second call made only while a player has games without them. The pg_cron job pcmt-comp-games checks the 15 players checked longest ago every 10 minutes, calls 3 s apart (about every 1.5 hours each); "Check 3 more players now" checks straight away (staff requests are cut off after 8 s). Games stay kept after they drop out of Riot's list. A Riot ID HenrikDev can't find shows in red: fix it on the Riot IDs page. Linking straight to #users, #season or #comp now loads that page's data too | 47 | `setup/comp-games.sql` (run Nov 27 2026; K/D/A columns run Nov 27) |
+**Comp games** (Nov 27 2026) was removed Dec 1 2026: no backend page, no scheduled job (setup/comp-games-remove.sql). The HenrikDev key is used only by the 4K/5K job, which now also fills in missing puuids.
 
 **LoserQ Patch** (branch `losersq-patch`, held; main merged in Nov 27 2026):
 
