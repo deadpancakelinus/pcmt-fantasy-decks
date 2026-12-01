@@ -156,6 +156,8 @@
   .sb-list li small { color: var(--dim); font: 400 12px/1.3 var(--ui); text-align: right; }
   .sb-list li[aria-selected="true"], .sb-list li:hover { background: rgba(165,220,221,.12); }
   .sb-list li.none { cursor: default; color: var(--dim); background: none; }
+  .sb-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .sb-pick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
   .sb-on { color: var(--good); }
   .dk-how { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
   .dk-how legend { margin-bottom: 4px; }
@@ -754,6 +756,11 @@
         <p class="note" id="sb-preview" aria-live="polite"></p>
         <p class="msg" id="sb-msg" role="status" aria-live="polite"></p>
       </form>
+      <section class="panel" id="sb-picks" hidden>
+        <h2 class="db-h">Needs a pick</h2>
+        <p class="who" style="margin: 4px 0 12px">The automatic sub check found these but can't tell who they replaced. Clear subs are added on their own (marked Auto below).</p>
+        <div id="sb-pick-rows"></div>
+      </section>
       <div class="sheet"><table class="grid">
         <thead><tr><th class="plain" scope="col">Sub</th><th class="plain" scope="col">Played for</th><th class="plain" scope="col">Gameweek</th><th class="plain" scope="col">Counts in</th><th class="plain" scope="col">Added</th><th class="plain" scope="col"><span class="sr-only">Remove</span></th></tr></thead>
         <tbody id="sb-rows"></tbody>
@@ -1760,9 +1767,30 @@
   }
 
   function loadSubs() {
-    return L.apiAll('/rest/v1/player_subs?select=id,sub,player,week,created_at,created_by&order=id')
-      .then(function (r) { SUBS = r || []; sbErr = ''; })
-      .catch(function (e) { SUBS = []; sbErr = 'Couldn\'t load subs (' + e.message + '). Has setup/subs-setup.sql been run?'; });
+    return Promise.all([
+      L.apiAll('/rest/v1/player_subs?select=*&order=id')
+        .then(function (r) { SUBS = r || []; sbErr = ''; })
+        .catch(function (e) { SUBS = []; sbErr = 'Couldn\'t load subs (' + e.message + '). Has setup/subs-setup.sql been run?'; }),
+      // the automatic sub check's open questions (setup/auto-subs.sql)
+      L.apiAll('/rest/v1/sub_checks?select=series,sub,team,week,candidates&status=eq.needs_pick&order=series')
+        .then(function (r) { SBCHK = r || []; }, function () { SBCHK = []; })
+    ]);
+  }
+  var SBCHK = [];
+  // Needs a pick: one line per open question, a button per player who sat that series out.
+  function drawSubPicks() {
+    var open = SBCHK.filter(function (c) {
+      return !sbPaid(Date.parse(c.week)) && !SUBS.some(function (r) { return r.sub === c.sub && Date.parse(r.week) === Date.parse(c.week); });
+    });
+    $('sb-picks').hidden = !open.length;
+    $('sb-pick-rows').innerHTML = open.map(function (c) {
+      var parts = c.series.split('|'), when = sbDay(parts[0]), list = c.candidates || [];
+      return '<div class="sb-pick"><span><b>' + esc(c.sub) + '</b> played for <b>' + esc(c.team || '?') + '</b> in ' + esc(parts[1] + ' vs ' + parts[2]) + ' <span class="who">(' + esc(when) + ')</span>. ' +
+        (list.length ? 'Who did they replace?' : 'Nobody sat the whole series out, so it may have been part of it: use the form above if it counts.') + '</span>' +
+        (list.length ? '<span class="sb-pick-btns">' + list.map(function (id) {
+          return '<button type="button" class="btn ghost" data-sb-pick="' + esc(c.sub) + '" data-sb-player="' + esc(id) + '" data-sb-week="' + esc(c.week) + '"' + (sbBusy ? ' disabled' : '') + '>' + esc(BY_ID[id] ? BY_ID[id].name : id) + '</button>';
+        }).join('') + '</span>' : '') + '</div>';
+    }).join('');
   }
   // Undo one sub on the loaded results (after Remove), so the page shows what the site will.
   function sbRevert(row) {
@@ -1858,7 +1886,7 @@
       return '<td><b>' + esc(r.sub) + '</b></td><td>' + esc(p ? p.name : r.player) + ' <span class="who">' + esc(p ? p.team : '') + '</span></td>' +
         '<td>' + esc(sbWeekLabel(b)) + '<br><span class="who">' + esc(sbStatus(b)) + '</span></td>' +
         '<td>' + (where.length ? esc(where.map(sbSeries).join(', ')) : '<span class="who">No series</span>') + '</td>' +
-        '<td class="who">' + esc(sbDay(r.created_at)) + (NAMES[r.created_by] ? ' · ' + esc(NAMES[r.created_by]) : '') + '</td>';
+        '<td class="who">' + esc(sbDay(r.created_at)) + (r.source === 'auto' ? ' · Auto' : NAMES[r.created_by] ? ' · ' + esc(NAMES[r.created_by]) : '') + '</td>';
     };
     var live = SUBS.filter(function (r) { return !sbPaid(sbWk(r)); }).reverse(), past = SUBS.filter(function (r) { return sbPaid(sbWk(r)); }).reverse();
     $('sb-rows').innerHTML = live.map(function (r) {
@@ -1869,7 +1897,22 @@
     $('sb-past-n').textContent = past.length ? '(' + past.length + ')' : '';
     $('sb-past-rows').innerHTML = past.map(function (r) { return '<tr>' + cells(r) + '</tr>'; }).join('');
     $('sb-badge').textContent = live.length ? '(' + live.length + ')' : '';
+    drawSubPicks();
   }
+  $('sb-pick-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sb-pick]'); if (!b || sbBusy) return;
+    var s = b.getAttribute('data-sb-pick'), id = b.getAttribute('data-sb-player'), wk = b.getAttribute('data-sb-week'), p = BY_ID[id];
+    sbBusy = true; drawSubs();
+    L.api('/rest/v1/player_subs', { method: 'POST', headers: { Prefer: 'return=representation' }, body: { sub: s, player: id, week: wk, created_by: L.myId } }).then(function (rows) {
+      var row = (rows || [])[0] || { id: Date.now(), sub: s, player: id, week: wk, created_at: new Date().toISOString(), created_by: L.myId };
+      SUBS.push(row); L.applySubs([row]); sbBusy = false;
+      $('sb-msg').className = 'msg ok'; $('sb-msg').textContent = 'Saved: ' + s + ' played for ' + (p ? p.name : id) + ', gameweek ' + sbWeekLabel(Date.parse(wk)) + '.';
+      drawSubs();
+    }, function (err) {
+      sbBusy = false; drawSubs();
+      $('sb-msg').className = 'msg err'; $('sb-msg').textContent = (err && err.message) || 'That didn\'t save. Try again.';
+    });
+  });
   $('sb-game').addEventListener('change', function () {
     sbPick.game = sbGames().filter(function (g) { return g.key === $('sb-game').value; })[0] || null;
     // a player picked for another game's teams is cleared
