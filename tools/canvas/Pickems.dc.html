@@ -42,6 +42,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pk-lb-back{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(6,10,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pk-lb{position:relative;width:100%;max-width:980px;max-height:min(88vh,900px);overflow:auto;box-sizing:border-box;padding:26px 24px 28px;border-radius:16px;background:#0d1416;border:1px solid #2a3a3e;box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:18px}
 @media (max-width:640px){.pk-lb-back{padding:0}.pk-lb{max-height:none;height:100%;border-radius:0;border:0}}
+.pk-fan{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:44px 28px 64px;margin:-14px 0 -24px;scrollbar-width:thin}
+.pk-fan-card{flex:0 0 262px;position:relative;transform-origin:50% 120%;transform:translateY(var(--y)) rotate(var(--r));transition:transform .28s cubic-bezier(.2,.9,.3,1.1),box-shadow .28s ease;box-shadow:-10px 8px 24px rgba(0,0,0,.45)}
+.pk-fan-card+.pk-fan-card{margin-left:-142px}
+.pk-fan-card:first-child{margin-left:auto}
+.pk-fan-card:last-child{margin-right:auto}
+.pk-fan-card:hover,.pk-fan-card:focus-within{transform:translateY(-30px) rotate(0deg) scale(1.05);z-index:60!important;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+.pk-fan-team{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;cursor:pointer;font-size:15px}
+.pk-fan-team:hover{filter:brightness(1.12)}
+.pk-fan-team:focus-visible{outline:2px solid #a5dcdd;outline-offset:-2px}
+@media (max-width:640px){.pk-fan{padding:30px 16px 56px;margin-top:0}.pk-fan-card:hover,.pk-fan-card:focus-within{transform:translateY(-14px) rotate(0deg) scale(1.03)}.pk-fan-card{flex-basis:236px}.pk-fan-card+.pk-fan-card{margin-left:-158px}}
+@media (prefers-reduced-motion:reduce){.pk-fan-card{transition:none}}
 </style>
 </helmet>
 <div data-pcmt-root="Pickems" style="position: relative; min-height: 100vh; background: #0d1416; color: #eaf4f4; font-family: 'National Park', system-ui, sans-serif">
@@ -157,6 +168,33 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <sc-for list="{{gameGroups}}" as="gg" hint-placeholder-count="2">
 <div style="display: flex; flex-direction: column; gap: 12px">
 <h3 style="margin: 0; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #a5dcdd">{{gg.title}}</h3>
+<sc-if value="{{gg.fan}}" hint-placeholder-val="{{ false }}">
+<p style="margin: -4px 0 0; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">Hover or tap a result to raise it. Click or tap a team for its players in that game.</p>
+<div class="pk-fan" data-pcmt-click="1" role="list" aria-label="Results, oldest to newest">
+<sc-for list="{{gg.games}}" as="gm" hint-placeholder-count="5">
+<div class="pk-fan-card" role="listitem" aria-label="{{gm.aria}}" data-pcmt-series="{{gm.series}}" style="--r: {{gm.rot}}deg; --y: {{gm.lift}}px; z-index: {{gm.z}}; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; border: 1px solid #2a3a3e; border-radius: 12px; background: #172124; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">
+<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{gm.round}} · Bo{{gm.bo}}</span>
+<span style="flex: none; padding: 3px 9px; border-radius: 999px; background: {{gm.pillBg}}; color: {{gm.pillFg}}; font-weight: 600; letter-spacing: 0.04em">{{gm.pill}}</span>
+</div>
+<div style="display: flex; flex-direction: column; border: 2px solid #3a4f53; border-radius: 8px; overflow: hidden">
+<sc-for list="{{gm.rows}}" as="t" hint-placeholder-count="2">
+<button type="button" class="pk-fan-team" aria-label="{{t.full}}: show their players in this game" title="{{t.full}}" data-pcmt-team="{{t.code}}" style="border-top: {{t.divider}}; background: {{t.bg}}; color: {{t.color}}; font-weight: {{t.weight}}">
+<sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{t.logo}}" alt="" style="width: 26px; height: 26px; flex: 0 0 26px; object-fit: contain; opacity: {{t.logoOpacity}}"></sc-if>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span>{{t.label}}</span><span style="font-family: 'National Park', system-ui, sans-serif; font-size: 11px; font-weight: 400; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{t.name}}</span></span>
+<sc-if value="{{t.hasScore}}" hint-placeholder-val="{{ false }}"><span style="font-family: 'National Park', system-ui, sans-serif; font-size: 16px; font-weight: 700">{{t.score}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">
+<span>{{gm.when}}</span>
+<sc-if value="{{gm.url}}" hint-placeholder-val="{{ true }}"><a href="{{gm.url}}" target="_blank" rel="noopener" aria-label="{{gm.aria}} on pcmt.gg">pcmt.gg</a></sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{gg.grid}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px">
 <sc-for list="{{gg.games}}" as="gm" hint-placeholder-count="3">
 <div role="group" aria-label="{{gm.aria}}" data-pcmt-series="{{gm.series}}" style="display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; border: 1px solid {{gm.border}}; border-radius: 12px; background: #172124; min-width: 0">
@@ -188,6 +226,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </div>
 </sc-for>
 </div>
+</sc-if>
 </div>
 </sc-for>
 </section>
@@ -570,8 +609,18 @@ class Component extends DCLogic {
     try { window.localStorage.setItem('pcmt-pickems-view', id); } catch (e) {}
     this.setState({ view: id, search: '' });
   }
+  // The results hand opens scrolled to its newest card (the right end), again whenever it changes size (a new result, NA/EMEA).
+  componentDidUpdate() { this._fanEnd(); }
+  _fanEnd() {
+    var f = document.querySelector('.pk-fan'); if (!f) return;
+    var key = f.children.length + ':' + f.scrollWidth;
+    if (f.getAttribute('data-end') !== key) { f.setAttribute('data-end', key); f.scrollLeft = f.scrollWidth; }
+  }
   componentDidMount() {
     var self = this, start = Date.now();
+    [0, 400, 1500].forEach(function (ms) { setTimeout(function () { self._fanEnd(); }, ms); });   // again once logos have loaded
+    // the page can draw the hand again from scratch (data arriving): scroll each new one to its newest card too
+    if (window.MutationObserver) { this._fanObs = new MutationObserver(function () { if (document.querySelector('.pk-fan:not([data-end])')) self._fanEnd(); }); this._fanObs.observe(document.body, { childList: true, subtree: true }); }
     if (this._pageDidMount) this._pageDidMount();
     this._navClick = function (e) {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -617,6 +666,7 @@ class Component extends DCLogic {
   }
 
   componentWillUnmount() {
+    if (this._fanObs) this._fanObs.disconnect();
     clearTimeout(this._loaderCap); clearTimeout(this._loaderMin); clearTimeout(this._loaderFade); clearTimeout(this._loaderBuf); clearTimeout(this._loaderNav); clearTimeout(this._navHide);
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
@@ -811,8 +861,14 @@ class Component extends DCLogic {
       });
       var up = cards.filter(function (c) { return !c.done; }).sort(function (x, y) { return x.t - y.t || x.s.n - y.s.n; });
       var res = cards.filter(function (c) { return c.done; }).sort(function (x, y) { return y.t - x.t || y.s.n - x.s.n; });
-      if (up.length) gameGroups.push({ title: 'UPCOMING', games: up.map(function (c) { return c.card; }) });
-      if (res.length) gameGroups.push({ title: 'RESULTS', games: res.map(function (c) { return c.card; }) });
+      if (up.length) gameGroups.push({ title: 'UPCOMING', grid: true, fan: false, games: up.map(function (c) { return c.card; }) });
+      // Results (Dec 2026): one fanned hand of cards, oldest on the left and the newest on top at the right (the hand opens
+      // scrolled to it), each older card showing its logos and team codes; the arc flattens as the hand grows.
+      var rn = res.length, step = Math.min(4, 26 / Math.max(1, rn - 1));
+      if (rn) gameGroups.push({ title: 'RESULTS', grid: false, fan: true, games: res.slice().reverse().map(function (c, i) {
+        var off = i - (rn - 1) / 2;
+        return Object.assign({}, c.card, { rot: Math.round(off * step * 10) / 10, lift: Math.round(Math.abs(off) * step * 1.6), z: i + 1 });
+      }) });
     }
     var dirty = JSON.stringify(pcmtPickMap(myPicks)) !== this.state.savedBy[b.id];
     var left = bracketLocked ? 0 : totals.left, ready = !bracketLocked && left === 0 && dirty;

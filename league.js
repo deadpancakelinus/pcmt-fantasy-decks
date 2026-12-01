@@ -1834,16 +1834,26 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
       if (cur.hasAttribute('data-pcmt-title')) { cur.title = cur.getAttribute('data-pcmt-title'); cur.removeAttribute('data-pcmt-title'); }
       cur.removeAttribute('aria-describedby');
     }
-    cur = null;
+    cur = null; pinned = false;
     if (box) box.classList.remove('on');
   }
+  // Teams inside [data-pcmt-click] (the fanned results, Dec 2026) open the window on a click instead of on hover, so
+  // moving across the hand only raises the cards; a second click, a click elsewhere, Esc or scrolling closes it.
+  var pinned = false;
   function team(e) { return e.target && e.target.closest ? e.target.closest('[data-pcmt-team]') : null; }
+  function onClick(el) { return !!(el && el.closest('[data-pcmt-click]')); }
   document.addEventListener('mouseover', function (e) {
-    var el = team(e);
+    if (pinned) return;
+    var el = team(e); if (onClick(el)) el = null;
     if (el && el !== cur) { hide(); show(el); } else if (!el && cur && !cur.contains(e.target)) hide();
   });
-  document.addEventListener('focusin', function (e) { var el = team(e); if (el && el !== cur) { hide(); show(el); } });
-  document.addEventListener('focusout', function (e) { var el = team(e); if (el) hide(el); });
+  document.addEventListener('focusin', function (e) { var el = team(e); if (el && el !== cur && !onClick(el)) { hide(); show(el); } });
+  document.addEventListener('focusout', function (e) { var el = team(e); if (el && !(pinned && el === cur)) hide(el); });
+  document.addEventListener('click', function (e) {
+    var el = team(e);
+    if (onClick(el)) { if (el === cur) { hide(); return; } hide(); show(el); pinned = true; return; }
+    if (pinned && !(box && box.contains(e.target))) hide();
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
   window.addEventListener('scroll', function () { if (cur) hide(); }, { passive: true });
   document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && cur) hide(); }, true);
