@@ -855,7 +855,10 @@
   function teamOf(code) { var t = null; teamList().forEach(function (x) { if (x.code === code) t = x; }); return t; }
   function retiredTeam(code) { var t = teamOf(code); return t ? !!t.retired : !!RETIRED_TEAMS[code]; }
   // A retired NA Season 3 code used again in Season 4 (FNC): only the Season 4 players (ids ending -s4, or added here) count.
-  function retiredPlayer(p) { return retiredTeam(p.team) || (!!RETIRED_TEAMS[p.team] && !/-s4$/.test(p.id) && !DECK_ROWS[p.id]); }
+  // Any season: a code with a retired team, whose current players' ids end in the active team's season (-s4, -s5, ...).
+  function usedBefore(code) { return !!RETIRED_TEAMS[code] || (window.PCMT_SITE_TEAMS || []).some(function (x) { return x.code === code && x.retired; }); }
+  function currentId(p) { var t = teamOf(p.team), want = String((t && t.season) || '').toLowerCase(), m = /-(s\d+)$/i.exec(p.id); return !!m && (!want || m[1].toLowerCase() === want); }
+  function retiredPlayer(p) { return retiredTeam(p.team) || (usedBefore(p.team) && !currentId(p) && !DECK_ROWS[p.id]); }
   function PLAYERS_NOW() { return ALL_PLAYERS.filter(function (p) { return !retiredPlayer(p); }); }
   function regionOf(p) { var d = DECK_ROWS[p.id], t = teamOf(p.team); return (d && d.region) || (p.regions && p.regions[0]) || (t && t.region) || REGION[p.id] || 'NA'; }
   var BASE = {};   // starting prices from players.js (filled once league.js has loaded)

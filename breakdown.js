@@ -36,8 +36,14 @@
   function inStore(p) {
     var t = TEAMS[p.team];
     if (!t || ui.removed[p.id]) return false;
-    var retired = (window.PCMT_SITE_TEAMS || []).some(function (x) { return x.code === p.team && x.retired; });
-    return !(retired && (!t.active || !/-s4$/.test(p.id)));
+    var all = (window.PCMT_SITE_TEAMS || []).filter(function (x) { return x.code === p.team; });
+    var retired = all.some(function (x) { return x.retired; });
+    if (!retired) return true;
+    if (!t.active) return false;
+    // A code used again: only the active team's players, whose ids end in its season (-s4, -s5, ...).
+    var act = all.filter(function (x) { return !x.retired; }).pop() || {};
+    var want = String(t.season || act.season || '').toLowerCase(), m = /-(s\d+)$/i.exec(p.id);
+    return !!m && (!want || m[1].toLowerCase() === want);
   }
   function regionOf(p) { return (p.regions && p.regions[0]) || (TEAMS[p.team] || {}).region || 'NA'; }
   function roleOf(p) { var r = String(p.role || '').split('/')[0]; return r === 'yoru' ? 'duelist' : r; }

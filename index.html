@@ -485,10 +485,17 @@ var PCMT_TWIN = { 'night': 'night-emea', 'night-emea': 'night-s4', 'night-s4': '
 var PCMT_TEAMS = {};
 var PCMT_TEAM_REGION = {};
 var PCMT_ACTIVE_TEAM = {};
-PCMT_TEAM_LIST.forEach(function (t) { PCMT_TEAM_REGION[t.code] = t.region || 'NA'; if (t.retired) PCMT_RETIRED_TEAM[t.code] = true; else PCMT_ACTIVE_TEAM[t.code] = true; });
+var PCMT_ACTIVE_SEASON = {};   // code -> the active team's season ('s4'), for codes used again
+PCMT_TEAM_LIST.forEach(function (t) { PCMT_TEAM_REGION[t.code] = t.region || 'NA'; if (t.retired) PCMT_RETIRED_TEAM[t.code] = true; else { PCMT_ACTIVE_TEAM[t.code] = true; PCMT_ACTIVE_SEASON[t.code] = String(t.season || '').toLowerCase(); } });
 // A player is retired when their team is retired. When a retired code is used again by a current team (FNC), only
-// that team's current players stay: NA Season 4 ids end in -s4.
-function pcmtRetired(p) { return !!PCMT_RETIRED_TEAM[p.team] && (!PCMT_ACTIVE_TEAM[p.team] || !/-s4$/.test(p.id)); }
+// that team's current players stay: their ids end in the active team's season (-s4, -s5, ...).
+function pcmtSeasonOf(id) { var m = /-(s\d+)$/i.exec(id || ''); return m ? m[1].toLowerCase() : ''; }
+function pcmtRetired(p) {
+  if (!PCMT_RETIRED_TEAM[p.team]) return false;
+  if (!PCMT_ACTIVE_TEAM[p.team]) return true;
+  var s = pcmtSeasonOf(p.id), want = PCMT_ACTIVE_SEASON[p.team];
+  return !(s && (!want || s === want));
+}
 function pcmtRegions(p) { return p.regions || [PCMT_TEAM_REGION[p.team] || 'NA']; }
 function pcmtRegionLabel(p) { return pcmtRegions(p).join(' · '); }
 // Patch 2.0 (Nov 17 2026): a deck is NA or EMEA, never both. A deck's region is its first player's.
