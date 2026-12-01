@@ -32,7 +32,10 @@ def logic(board, js):
         js = js[:e] + r"""
 (function () {   // teams edited or added on the backend (Teams tab)
   (window.PCMT_DECK_TEAMS || []).forEach(function (d) {
-    var t = PCMT_TEAM_LIST.find(function (x) { return x.code === d.code; });
+    // A code used again (FNC: NA Season 3's retired team and the Season 4 one): the edit is for the team of its season,
+    // else the active one, never the retired one (which keeps its old players out of the store).
+    var same = PCMT_TEAM_LIST.filter(function (x) { return x.code === d.code; });
+    var t = same.filter(function (x) { return d.season ? x.season === d.season : !x.retired; })[0] || same.filter(function (x) { return !x.retired; })[0] || same[0];
     if (!t) { t = { code: d.code }; PCMT_TEAM_LIST.push(t); }
     t.name = d.name; t.color = d.color; t.retired = !!d.retired;
     if (d.region === 'EMEA') t.region = 'EMEA'; else delete t.region;
