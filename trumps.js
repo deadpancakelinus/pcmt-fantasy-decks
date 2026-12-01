@@ -175,11 +175,19 @@
     writeSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_at: Date.now() + (+q.get('expires_in') || 3600) * 1000 });
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // One login shared by every tab: take a login another tab already refreshed rather than refresh with a retired token.
   function refreshIfNeeded() {
+    var st = readSession();
+    if (st && st.access_token && (!session || (st.refresh_token !== session.refresh_token && st.expires_at > session.expires_at))) session = st;
     if (!session || session.expires_at - Date.now() > 120000) return Promise.resolve();
-    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) })
+    var used = session.refresh_token;
+    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: used }) })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { writeSession(d && d.access_token ? { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 } : null); })
+      .then(function (d) {
+        if (d && d.access_token) return writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 });
+        var now = readSession();
+        if (now && now.access_token && now.refresh_token !== used) session = now; else writeSession(null);
+      })
       .catch(function () {});
   }
   function api(path, opts) {
