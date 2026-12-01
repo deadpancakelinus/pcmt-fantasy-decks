@@ -2,31 +2,31 @@
 var PCMT_POWER = {
   "s2-emea": {
     "event": "s2-emea",
-    "updated": "2026-11-15T15:00:00Z",
+    "updated": "2026-11-29T16:00:00Z",
     "teams": [
       {
         "rank": 1,
         "code": "XTC",
         "name": "Xually Terribly Cursed",
-        "rating": 1585,
-        "change": 22,
+        "rating": 1608,
+        "change": 23,
         "last": 1,
-        "w": 5,
+        "w": 6,
         "l": 1,
-        "streak": "5W",
-        "lastPlayed": "2026-11-15T15:00:00Z"
+        "streak": "6W",
+        "lastPlayed": "2026-11-29T14:00:00Z"
       },
       {
         "rank": 2,
         "code": "NIP",
         "name": "Name in Progress",
-        "rating": 1554,
-        "change": 0,
+        "rating": 1531,
+        "change": -23,
         "last": 2,
         "w": 4,
-        "l": 1,
-        "streak": "2W",
-        "lastPlayed": "2026-11-05T21:30:00Z"
+        "l": 2,
+        "streak": "1L",
+        "lastPlayed": "2026-11-29T14:00:00Z"
       },
       {
         "rank": 3,
@@ -34,7 +34,7 @@ var PCMT_POWER = {
         "name": "Never Available To Scrim",
         "rating": 1525,
         "change": 0,
-        "last": 4,
+        "last": 3,
         "w": 4,
         "l": 2,
         "streak": "1L",
@@ -45,8 +45,8 @@ var PCMT_POWER = {
         "code": "SOG",
         "name": "The SOG",
         "rating": 1507,
-        "change": -23,
-        "last": 3,
+        "change": 0,
+        "last": 4,
         "w": 3,
         "l": 2,
         "streak": "2L",
@@ -54,6 +54,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 5,
+        "code": "HOT",
+        "name": "Honestly Outrageous Temperatures",
+        "rating": 1490,
+        "change": 26,
+        "last": 9,
+        "w": 2,
+        "l": 4,
+        "streak": "2W",
+        "lastPlayed": "2026-11-29T16:00:00Z"
+      },
+      {
+        "rank": 6,
         "code": "SEAL",
         "name": "Stay Seally",
         "rating": 1482,
@@ -65,7 +77,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-01T19:00:00Z"
       },
       {
-        "rank": 6,
+        "rank": 7,
         "code": "FaZe",
         "name": "Fabulous and Zesty",
         "rating": 1478,
@@ -75,18 +87,6 @@ var PCMT_POWER = {
         "l": 3,
         "streak": "1L",
         "lastPlayed": "2026-10-11T18:00:00Z"
-      },
-      {
-        "rank": 7,
-        "code": "ATLC",
-        "name": "ATLNTIC Esports",
-        "rating": 1474,
-        "change": 0,
-        "last": 7,
-        "w": 2,
-        "l": 3,
-        "streak": "3L",
-        "lastPlayed": "2026-10-24T17:00:00Z"
       },
       {
         "rank": 8,
@@ -102,18 +102,6 @@ var PCMT_POWER = {
       },
       {
         "rank": 9,
-        "code": "HOT",
-        "name": "Honestly Outrageous Temperatures",
-        "rating": 1464,
-        "change": 0,
-        "last": 9,
-        "w": 1,
-        "l": 4,
-        "streak": "1W",
-        "lastPlayed": "2026-10-18T18:00:00Z"
-      },
-      {
-        "rank": 10,
         "code": "NOOT",
         "name": "Penguin Patrol",
         "rating": 1457,
@@ -123,6 +111,18 @@ var PCMT_POWER = {
         "l": 4,
         "streak": "3L",
         "lastPlayed": "2026-11-01T19:00:00Z"
+      },
+      {
+        "rank": 10,
+        "code": "ATLC",
+        "name": "ATLNTIC Esports",
+        "rating": 1448,
+        "change": -26,
+        "last": 7,
+        "w": 2,
+        "l": 4,
+        "streak": "4L",
+        "lastPlayed": "2026-11-29T16:00:00Z"
       }
     ]
   },
@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-11-28T00:00:00Z",
+    "updated": "2026-11-29T22:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -394,7 +394,7 @@ var PCMT_POWER = {
         "name": "Namebrand Ramyeon",
         "rating": 1516,
         "change": 0,
-        "last": null,
+        "last": 3,
         "w": 1,
         "l": 0,
         "streak": "1W",
@@ -402,42 +402,66 @@ var PCMT_POWER = {
       },
       {
         "rank": 7,
+        "code": "NRG",
+        "name": "Not Really Good",
+        "rating": 1516,
+        "change": 0,
+        "last": null,
+        "w": 1,
+        "l": 0,
+        "streak": "1W",
+        "lastPlayed": "2026-11-29T22:00:00Z"
+      },
+      {
+        "rank": 8,
         "code": "PRX",
         "name": "Perfect RetaXe",
         "rating": 1484,
         "change": 0,
-        "last": null,
+        "last": 4,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-22T02:00:00Z"
       },
       {
-        "rank": 8,
+        "rank": 9,
+        "code": "DRX",
+        "name": "Doing Rails of X",
+        "rating": 1484,
+        "change": 0,
+        "last": null,
+        "w": 0,
+        "l": 1,
+        "streak": "1L",
+        "lastPlayed": "2026-11-29T22:00:00Z"
+      },
+      {
+        "rank": 10,
         "code": "WBG",
         "name": "We Been Gaming",
         "rating": 1480,
         "change": 0,
-        "last": 3,
+        "last": 5,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-18T03:00:00Z"
       },
       {
-        "rank": 9,
+        "rank": 11,
         "code": "CR",
         "name": "CRazy Zigzagoon",
         "rating": 1480,
         "change": 0,
-        "last": 4,
+        "last": 6,
         "w": 0,
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-20T01:00:00Z"
       },
       {
-        "rank": 10,
+        "rank": 12,
         "code": "BLG",
         "name": "Bartho Lomew Gaming",
         "rating": 1480,
@@ -449,7 +473,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-23T02:00:00Z"
       },
       {
-        "rank": 11,
+        "rank": 13,
         "code": "LOUD",
         "name": "Leading Ourselves Under Delusion",
         "rating": 1480,
@@ -461,7 +485,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-26T03:00:00Z"
       },
       {
-        "rank": 12,
+        "rank": 14,
         "code": "EDG",
         "name": "EggheaD Gaming",
         "rating": 1480,

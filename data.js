@@ -6,15 +6,6 @@
 
 var PCMT_MATCHES = [
   {
-    "region": "EMEA",
-    "start": "2026-11-15T15:00:00Z",
-    "a": "SOG",
-    "b": "XTC",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s2-emea/sog-vs-xtc-s2-playoffs-2026-11-15-2"
-  },
-  {
     "region": "NA",
     "start": "2026-11-18T03:00:00Z",
     "a": "FNC",
@@ -103,6 +94,60 @@ var PCMT_MATCHES = [
     "bo": 3,
     "hours": 3,
     "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29"
+  },
+  {
+    "region": "EMEA",
+    "start": "2026-12-02T20:00:00Z",
+    "a": "HOT",
+    "b": "SOG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s2-emea/hot-vs-sog-s2-playoffs-2026-12-02"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-02T23:30:00Z",
+    "a": "PRX",
+    "b": "DRX",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-03T02:00:00Z",
+    "a": "WBG",
+    "b": "LOUD",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/wbg-vs-loud-s4-group-a-2026-12-03"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-03T21:00:00Z",
+    "a": "GENG",
+    "b": "XLG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-04T02:00:00Z",
+    "a": "CR",
+    "b": "EDG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-06T01:00:00Z",
+    "a": "EDM",
+    "b": "DEI",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
   },
   {
     "region": "NA",
@@ -3104,6 +3149,755 @@ var PCMT_RESULTS = [
           ],
           "neckolas-s4": [
             2,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "EMEA",
+    "start": "2026-11-29T16:00:00Z",
+    "a": "HOT",
+    "b": "ATLC",
+    "winner": "HOT",
+    "url": "https://pcmt.gg/events/s2-emea/hot-vs-atlc-s2-playoffs-2026-11-29",
+    "stats": {
+      "shipty": [
+        54,
+        28,
+        13,
+        12,
+        360,
+        81,
+        231.6,
+        1.603
+      ],
+      "tonnoman": [
+        38,
+        24,
+        24,
+        2,
+        228,
+        72,
+        146.3,
+        1.256
+      ],
+      "duck": [
+        29,
+        27,
+        11,
+        5,
+        211,
+        77,
+        151.4,
+        1.069
+      ],
+      "bi0": [
+        27,
+        24,
+        17,
+        1,
+        177,
+        81,
+        119.7,
+        1.041
+      ],
+      "hioz": [
+        28,
+        25,
+        13,
+        5,
+        184,
+        79,
+        118.5,
+        1.012
+      ],
+      "night-emea": [
+        40,
+        37,
+        7,
+        8,
+        250,
+        74,
+        159.6,
+        1.1
+      ],
+      "optimus": [
+        31,
+        33,
+        12,
+        4,
+        213,
+        65,
+        145.1,
+        0.987
+      ],
+      "bonkashi": [
+        24,
+        37,
+        14,
+        1,
+        168,
+        61,
+        102.8,
+        0.748
+      ],
+      "angel-emea": [
+        16,
+        32,
+        11,
+        2,
+        110,
+        63,
+        71.2,
+        0.609
+      ],
+      "sky": [
+        17,
+        37,
+        6,
+        3,
+        123,
+        49,
+        78,
+        0.518
+      ]
+    },
+    "maps": [
+      {
+        "map": "Abyss",
+        "a": 13,
+        "b": 10,
+        "k": {
+          "shipty": 29,
+          "bi0": 16,
+          "duck": 16,
+          "hioz": 10,
+          "tonnoman": 15,
+          "night-emea": 25,
+          "optimus": 16,
+          "sky": 12,
+          "bonkashi": 10,
+          "angel-emea": 7
+        },
+        "s": {
+          "shipty": [
+            6,
+            6
+          ],
+          "bi0": [
+            7,
+            1
+          ],
+          "duck": [
+            2,
+            1
+          ],
+          "hioz": [
+            11,
+            2
+          ],
+          "tonnoman": [
+            5,
+            1
+          ],
+          "night-emea": [
+            3,
+            6
+          ],
+          "optimus": [
+            5,
+            1
+          ],
+          "sky": [
+            3,
+            2
+          ],
+          "bonkashi": [
+            9,
+            1
+          ],
+          "angel-emea": [
+            5,
+            2
+          ]
+        }
+      },
+      {
+        "map": "Ascent",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "tonnoman": 23,
+          "shipty": 25,
+          "duck": 13,
+          "hioz": 18,
+          "bi0": 11,
+          "optimus": 15,
+          "night-emea": 15,
+          "bonkashi": 14,
+          "angel-emea": 9,
+          "sky": 5
+        },
+        "s": {
+          "tonnoman": [
+            19,
+            1
+          ],
+          "shipty": [
+            7,
+            6
+          ],
+          "duck": [
+            9,
+            4
+          ],
+          "hioz": [
+            2,
+            3
+          ],
+          "bi0": [
+            10,
+            0
+          ],
+          "optimus": [
+            7,
+            3
+          ],
+          "night-emea": [
+            4,
+            2
+          ],
+          "bonkashi": [
+            5,
+            0
+          ],
+          "angel-emea": [
+            6,
+            0
+          ],
+          "sky": [
+            3,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "EMEA",
+    "start": "2026-11-29T14:00:00Z",
+    "a": "XTC",
+    "b": "NIP",
+    "winner": "XTC",
+    "url": "https://pcmt.gg/events/s2-emea/xtc-vs-nip-s2-playoffs-2026-11-29",
+    "stats": {
+      "~k 9": [
+        36,
+        21,
+        16,
+        7,
+        270,
+        87,
+        186.3,
+        1.417
+      ],
+      "zidin": [
+        37,
+        17,
+        18,
+        1,
+        246,
+        81,
+        147.9,
+        1.378
+      ],
+      "sinderinho": [
+        30,
+        24,
+        14,
+        9,
+        232,
+        81,
+        168.9,
+        1.22
+      ],
+      "riyako": [
+        28,
+        22,
+        9,
+        2,
+        190,
+        76,
+        122.2,
+        1.05
+      ],
+      "yessi": [
+        26,
+        28,
+        14,
+        5,
+        208,
+        81,
+        140.3,
+        1.043
+      ],
+      "kai": [
+        36,
+        32,
+        10,
+        7,
+        292,
+        81,
+        196.7,
+        1.26
+      ],
+      "pandyro": [
+        25,
+        34,
+        6,
+        4,
+        195,
+        65,
+        126.8,
+        0.824
+      ],
+      "sb": [
+        21,
+        32,
+        11,
+        0,
+        174,
+        65,
+        118.4,
+        0.798
+      ],
+      "jinno": [
+        13,
+        29,
+        11,
+        2,
+        128,
+        57,
+        97.3,
+        0.636
+      ],
+      "goofy": [
+        17,
+        30,
+        7,
+        0,
+        122,
+        54,
+        89.2,
+        0.63
+      ]
+    },
+    "maps": [
+      {
+        "map": "Summit",
+        "a": 13,
+        "b": 4,
+        "k": {
+          "~k 9": 18,
+          "sinderinho": 15,
+          "zidin": 13,
+          "yessi": 12,
+          "riyako": 14,
+          "kai": 20,
+          "sb": 10,
+          "pandyro": 10,
+          "goofy": 7,
+          "jinno": 4
+        },
+        "s": {
+          "~k 9": [
+            9,
+            4
+          ],
+          "sinderinho": [
+            6,
+            3
+          ],
+          "zidin": [
+            9,
+            1
+          ],
+          "yessi": [
+            6,
+            3
+          ],
+          "riyako": [
+            3,
+            0
+          ],
+          "kai": [
+            4,
+            5
+          ],
+          "sb": [
+            7,
+            0
+          ],
+          "pandyro": [
+            1,
+            1
+          ],
+          "goofy": [
+            4,
+            0
+          ],
+          "jinno": [
+            6,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Haven",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "zidin": 24,
+          "~k 9": 18,
+          "sinderinho": 15,
+          "riyako": 14,
+          "yessi": 14,
+          "kai": 16,
+          "pandyro": 15,
+          "jinno": 9,
+          "sb": 11,
+          "goofy": 10
+        },
+        "s": {
+          "zidin": [
+            9,
+            0
+          ],
+          "~k 9": [
+            7,
+            3
+          ],
+          "sinderinho": [
+            8,
+            6
+          ],
+          "riyako": [
+            6,
+            2
+          ],
+          "yessi": [
+            8,
+            2
+          ],
+          "kai": [
+            6,
+            2
+          ],
+          "pandyro": [
+            5,
+            3
+          ],
+          "jinno": [
+            5,
+            2
+          ],
+          "sb": [
+            4,
+            0
+          ],
+          "goofy": [
+            3,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-11-29T22:00:00Z",
+    "a": "DRX",
+    "b": "NRG",
+    "winner": "NRG",
+    "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29",
+    "stats": {
+      "cooleo-s4": [
+        50,
+        49,
+        12,
+        8,
+        243,
+        64,
+        159.7,
+        1.046
+      ],
+      "woup-s4": [
+        39,
+        46,
+        24,
+        7,
+        201,
+        64,
+        137,
+        0.956
+      ],
+      "twon-s4": [
+        38,
+        44,
+        17,
+        4,
+        194,
+        70,
+        125.9,
+        0.922
+      ],
+      "derpina-s4": [
+        34,
+        47,
+        13,
+        11,
+        163,
+        70,
+        109.2,
+        0.806
+      ],
+      "rudra-s4": [
+        30,
+        46,
+        15,
+        4,
+        145,
+        63,
+        89.7,
+        0.714
+      ],
+      "blitz-s4": [
+        69,
+        34,
+        14,
+        8,
+        310,
+        80,
+        199.3,
+        1.488
+      ],
+      "~karitodorito": [
+        49,
+        43,
+        20,
+        7,
+        244,
+        73,
+        163,
+        1.147
+      ],
+      "darshan-s4": [
+        43,
+        39,
+        22,
+        1,
+        213,
+        80,
+        130.7,
+        1.068
+      ],
+      "valentia-s4": [
+        36,
+        34,
+        18,
+        3,
+        166,
+        66,
+        116,
+        0.946
+      ],
+      "~calloushades": [
+        35,
+        41,
+        21,
+        6,
+        162,
+        68,
+        100,
+        0.862
+      ]
+    },
+    "maps": [
+      {
+        "map": "Corrode",
+        "a": 4,
+        "b": 13,
+        "k": {
+          "woup-s4": 11,
+          "cooleo-s4": 13,
+          "twon-s4": 10,
+          "rudra-s4": 10,
+          "derpina-s4": 8,
+          "valentia-s4": 19,
+          "blitz-s4": 18,
+          "~karitodorito": 13,
+          "darshan-s4": 11,
+          "~calloushades": 11
+        },
+        "s": {
+          "woup-s4": [
+            10,
+            3
+          ],
+          "cooleo-s4": [
+            5,
+            2
+          ],
+          "twon-s4": [
+            5,
+            2
+          ],
+          "rudra-s4": [
+            2,
+            0
+          ],
+          "derpina-s4": [
+            5,
+            1
+          ],
+          "valentia-s4": [
+            6,
+            2
+          ],
+          "blitz-s4": [
+            5,
+            4
+          ],
+          "~karitodorito": [
+            6,
+            1
+          ],
+          "darshan-s4": [
+            7,
+            0
+          ],
+          "~calloushades": [
+            9,
+            2
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 10,
+        "k": {
+          "woup-s4": 21,
+          "twon-s4": 18,
+          "derpina-s4": 18,
+          "cooleo-s4": 19,
+          "rudra-s4": 16,
+          "darshan-s4": 26,
+          "blitz-s4": 24,
+          "~karitodorito": 17,
+          "valentia-s4": 8,
+          "~calloushades": 6
+        },
+        "s": {
+          "woup-s4": [
+            9,
+            3
+          ],
+          "twon-s4": [
+            9,
+            1
+          ],
+          "derpina-s4": [
+            7,
+            7
+          ],
+          "cooleo-s4": [
+            5,
+            2
+          ],
+          "rudra-s4": [
+            10,
+            3
+          ],
+          "darshan-s4": [
+            7,
+            0
+          ],
+          "blitz-s4": [
+            2,
+            3
+          ],
+          "~karitodorito": [
+            11,
+            2
+          ],
+          "valentia-s4": [
+            5,
+            0
+          ],
+          "~calloushades": [
+            4,
+            2
+          ]
+        }
+      },
+      {
+        "map": "Bind",
+        "a": 6,
+        "b": 13,
+        "k": {
+          "cooleo-s4": 18,
+          "twon-s4": 10,
+          "woup-s4": 7,
+          "derpina-s4": 8,
+          "rudra-s4": 4,
+          "blitz-s4": 27,
+          "~calloushades": 18,
+          "~karitodorito": 19,
+          "valentia-s4": 9,
+          "darshan-s4": 6
+        },
+        "s": {
+          "cooleo-s4": [
+            2,
+            4
+          ],
+          "twon-s4": [
+            3,
+            1
+          ],
+          "woup-s4": [
+            5,
+            1
+          ],
+          "derpina-s4": [
+            1,
+            3
+          ],
+          "rudra-s4": [
+            3,
+            1
+          ],
+          "blitz-s4": [
+            7,
+            1
+          ],
+          "~calloushades": [
+            8,
+            2
+          ],
+          "~karitodorito": [
+            3,
+            4
+          ],
+          "valentia-s4": [
+            7,
+            1
+          ],
+          "darshan-s4": [
+            8,
             1
           ]
         }

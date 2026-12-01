@@ -526,7 +526,11 @@
       .then(function (res) {
         return res.text().then(function (txt) {
           var data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-          if (!res.ok) { var err = new Error((data && (data.message || data.msg || data.error_description)) || ('Request failed (' + res.status + ')')); err.status = res.status; throw err; }
+          if (!res.ok) {
+            var msg = (data && (data.message || data.msg || data.error_description)) || ('Request failed (' + res.status + ')');
+            if (!session && opts.method && opts.method !== 'GET' && (res.status === 401 || res.status === 403)) msg = 'Your login ran out. Log in again, then try once more.';
+            var err = new Error(msg); err.status = res.status; throw err;
+          }
           return data;
         });
       });
@@ -550,12 +554,25 @@
     writeSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_at: Date.now() + (+q.get('expires_in') || 3600) * 1000 });
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // Every open tab shares one login. A refresh gives a new refresh token and retires the old one, so a tab that has been
+  // open a while takes the login another tab already refreshed instead of refreshing with the retired one (which fails
+  // and used to log every tab out).
+  function newerStored() {
+    var s = readSession();
+    return s && s.access_token && (!session || (s.refresh_token !== session.refresh_token && s.expires_at > session.expires_at)) ? s : null;
+  }
   function refreshIfNeeded() {
+    var s = newerStored(); if (s) session = s;
     if (!session) return Promise.resolve();
     if (session.expires_at - Date.now() > 120000) return Promise.resolve();
-    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) })
+    var used = session.refresh_token;
+    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: used }) })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.access_token) writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }); else writeSession(null); })
+      .then(function (d) {
+        if (d && d.access_token) return writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 });
+        var now = readSession();
+        if (now && now.access_token && now.refresh_token !== used) session = now; else writeSession(null);
+      })
       .catch(function () {});
   }
 
@@ -1716,10 +1733,32 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
       .map(function (p) { return { name: p.name, acs: null }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     return list.length ? list : null;
   }
+  // PCMT.gg's stats page files a player under their own team, so a sub's numbers show on their team, not the one they
+  // played for, and players who haven't played yet aren't listed. A team the site has in that season therefore always
+  // lists its own players: PCMT.gg's numbers for those who have played, a dash for the rest.
+  function sameName(a, b) {
+    a = String(a).toLowerCase().replace(/[^a-z0-9]/g, ''); b = String(b).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (a === b) return true;
+    var s = a.length < b.length ? a : b, l = s === a ? b : a;
+    return s.length >= 4 && (l.indexOf(s) === 0 || (s.length >= 5 && l.indexOf(s) >= 0));
+  }
   function roster(code, season) {
     var R = window.PCMT_ROSTERS || {};
-    if (season && R[season] && R[season][code]) return R[season][code];
-    var own = siteRoster(code, season);
+    var own = siteRoster(code, season), stats = season && R[season] && R[season][code];
+    if (stats && own) {
+      var used = {}, list = own.map(function (p) {
+        var hit = stats.filter(function (x, i) { return !used[i] && sameName(x.name, p.name); })[0];
+        if (!hit) return p;
+        used[stats.indexOf(hit)] = true;
+        return { name: hit.name, acs: hit.acs };
+      });
+      // A player PCMT.gg knows by another name (pants is paul there): one name left on each side is the same player.
+      var left = stats.filter(function (x, i) { return !used[i]; }), blank = list.filter(function (p) { return p.acs == null; });
+      if (left.length === 1 && blank.length === 1) { blank[0].acs = left[0].acs; }
+      else left.forEach(function (x) { list.push({ name: x.name, acs: x.acs }); });
+      return list.sort(function (a, b) { return (b.acs == null ? -1 : b.acs) - (a.acs == null ? -1 : a.acs) || a.name.localeCompare(b.name); });
+    }
+    if (stats) return stats;
     if (own) return own;
     var best = null;
     Object.keys(R).forEach(function (s) {
@@ -1783,7 +1822,7 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
           var role = roleOf(p.name);
           return '<li>' + (ROLE_ICONS[role] ? '<img src="assets/' + ROLE_ICONS[role] + '" alt="">' : '<i></i>') + '<span>' + esc(p.name) +
             (game ? ' <small class="kda">' + p.kills + '/' + p.deaths + '/' + p.assists + '</small>' : '') + '</span><em>' + (p.acs == null ? '\u2014' : Math.round(Number(p.acs) || 0)) + '</em></li>';
-        }).join('') + '</ol>' + (list.some(function (p) { return p.acs == null; }) ? '<p class="rf">ACS shows once PCMT.gg posts this season\'s stats.</p>' : '') : '<p class="rf">No players for this team on PCMT.gg yet.</p>');
+        }).join('') + '</ol>' + (list.some(function (p) { return p.acs == null; }) ? '<p class="rf">\u2014 hasn\'t played for them yet this season.</p>' : '') : '<p class="rf">No players for this team on PCMT.gg yet.</p>');
       el.setAttribute('aria-describedby', 'pcmt-roster');
       place(el);
       box.classList.add('on');
@@ -1795,16 +1834,26 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
       if (cur.hasAttribute('data-pcmt-title')) { cur.title = cur.getAttribute('data-pcmt-title'); cur.removeAttribute('data-pcmt-title'); }
       cur.removeAttribute('aria-describedby');
     }
-    cur = null;
+    cur = null; pinned = false;
     if (box) box.classList.remove('on');
   }
+  // Teams inside [data-pcmt-click] (the fanned results, Dec 2026) open the window on a click instead of on hover, so
+  // moving across the hand only raises the cards; a second click, a click elsewhere, Esc or scrolling closes it.
+  var pinned = false;
   function team(e) { return e.target && e.target.closest ? e.target.closest('[data-pcmt-team]') : null; }
+  function onClick(el) { return !!(el && el.closest('[data-pcmt-click]')); }
   document.addEventListener('mouseover', function (e) {
-    var el = team(e);
+    if (pinned) return;
+    var el = team(e); if (onClick(el)) el = null;
     if (el && el !== cur) { hide(); show(el); } else if (!el && cur && !cur.contains(e.target)) hide();
   });
-  document.addEventListener('focusin', function (e) { var el = team(e); if (el && el !== cur) { hide(); show(el); } });
-  document.addEventListener('focusout', function (e) { var el = team(e); if (el) hide(el); });
+  document.addEventListener('focusin', function (e) { var el = team(e); if (el && el !== cur && !onClick(el)) { hide(); show(el); } });
+  document.addEventListener('focusout', function (e) { var el = team(e); if (el && !(pinned && el === cur)) hide(el); });
+  document.addEventListener('click', function (e) {
+    var el = team(e);
+    if (onClick(el)) { if (el === cur) { hide(); return; } hide(); show(el); pinned = true; return; }
+    if (pinned && !(box && box.contains(e.target))) hide();
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
   window.addEventListener('scroll', function () { if (cur) hide(); }, { passive: true });
   document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && cur) hide(); }, true);
