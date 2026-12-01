@@ -158,9 +158,9 @@ var PCMT_PICKEMS = [
         "a": "L3",
         "b": "W9",
         "bo": 3,
-        "start": null,
+        "start": "2026-12-02T20:00:00Z",
         "score": null,
-        "url": null
+        "url": "https://pcmt.gg/events/s2-emea/hot-vs-sog-s2-playoffs-2026-12-02"
       },
       {
         "n": 12,

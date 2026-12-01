@@ -96,6 +96,15 @@ var PCMT_MATCHES = [
     "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29"
   },
   {
+    "region": "EMEA",
+    "start": "2026-12-02T20:00:00Z",
+    "a": "HOT",
+    "b": "SOG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s2-emea/hot-vs-sog-s2-playoffs-2026-12-02"
+  },
+  {
     "region": "NA",
     "start": "2026-12-02T23:30:00Z",
     "a": "PRX",
