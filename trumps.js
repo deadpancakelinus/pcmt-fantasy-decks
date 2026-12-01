@@ -247,7 +247,7 @@
         return '<button type="button" data-stat-pick="' + k + '" aria-pressed="' + on + '"' + ((on ? ks.length <= MIN_STATS : ks.length >= MAX_STATS) ? ' aria-disabled="true"' : '') + dis + (st.tip ? ' title="' + esc(st.tip) + '"' : '') + '>' + st.label + '</button>';
       }).join('') + '</div>';
       html += '<p class="tt-mode-note">' + (mode === 'greed'
-        ? '<b>GREED:</b> ' + GREED_ROUNDS + ' rounds per player. At the end the best <b>average card</b> wins, not the most cards: every card scores 0 to 100 on how it ranks in its season on the stats in play.'
+        ? '<b>GREED:</b> the same ' + MIN_STATS + ' to ' + MAX_STATS + ' stats as Ultimate (' + ks.length + ' picked). ' + GREED_ROUNDS + ' rounds per player. At the end the best <b>average card</b> wins, not the most cards: every card scores 0 to 100 on how it ranks in its season on the stats in play.'
         : '<b>MVP VS Ultimate:</b> pick ' + MIN_STATS + ' to ' + MAX_STATS + ' stats for the cards (' + ks.length + ' picked' + (ks.length >= MAX_STATS ? ': untick one to trade it for another' : '') + '). Spontaneous Splot is a random 1 to 50 for every card, new each game.') + '</p>';
     }
     return html + '</div>';
