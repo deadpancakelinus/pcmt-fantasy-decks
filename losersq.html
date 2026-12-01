@@ -29,6 +29,7 @@
   h1 { font: 700 clamp(40px, 7vw, 64px)/1 'Cabin Sketch', cursive; margin: 0; display: flex; align-items: center; gap: 14px; }
   .lq-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
   .lq-sub { color: var(--dim); margin: 10px 0 0; max-width: 620px; }
+  html.lq-live .lq-staff { display: none; }
   .lq-staff { font: 600 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; color: var(--q); border: 1px solid var(--q); border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
   .lq-kicker { display: block; font-size: 11px; letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
   .lq-dim { color: var(--dim); }
@@ -298,7 +299,7 @@
     var live = {};
     (rows || []).forEach(function (r) { if (r.launched) live[r.id] = true; });
     Object.keys(PAGES).forEach(function (id) { if (live[id]) d.classList.remove('pcmt-hide-' + id); });
-    if (live.losersq) open(); else staffCheck();
+    if (live.losersq) { d.classList.add('lq-live'); open(); } else staffCheck();   // launched: no Staff preview tag
   });
 })();
 </script>
@@ -314,6 +315,7 @@
 <a href="pickems.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Pick'ems</a>
 <a href="index.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">The Deck</a>
 <a href="mvp-vs.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">MVP VS</a>
+<a href="losersq.html" aria-current="page" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #000; background: #a5dcdd; font-weight: 600">LosersQ</a>
 <a href="customization.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
 <a href="guide.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
 <a href="deck-breakdown.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>
