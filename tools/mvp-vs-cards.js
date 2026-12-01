@@ -72,7 +72,7 @@ for (const tr of fs.readFileSync(statsPath, 'utf8').match(/<tr class="group[\s\S
   const logo = unhtml((td[2].match(/<img src="([^"]+)"/) || td[1].match(/<img src="([^"]+)"/) || [])[1] || '');
   rows.push({ name: text(td[1]), slug: norm(href.split('/').pop()), team: text(td[2]), season, n: +m[1], region: m[2].toLowerCase(), event,
     logo: logo ? (/^https?:/.test(logo) ? logo : A.BASE + logo) : '',
-    toxic: n[0], acs: n[2], maps: n[3], rounds: n[4], d: n[6], kast: n[13], hs: n[20] });
+    toxic: n[0], angus: n[1], acs: n[2], maps: n[3], rounds: n[4], d: n[6], a: n[7], kast: n[13], hs: n[20] });
 }
 if (rows.length < 100) fail('pcmt.gg/stats has only ' + rows.length + ' player rows');
 
@@ -118,9 +118,11 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
     if (last) champion = last.score1 > last.score2 ? last.team1 : last.team2;
   }
 
-  // Roles from every map: maps per role, per player (name and team).
-  const played = {};
+  // Roles from every map: maps per role, per player (name and team). onTeam: maps per player per team they played for
+  // (MVP VS Ultimate's Stamina counts only the maps for their own team, so a game subbing for another team adds nothing).
+  const played = {}, onTeam = {};
   matches.forEach(m => (m.mapDetails || []).forEach(md => (md.stats || []).forEach(t => (t.players || []).forEach(p => {
+    const tk = t.team + '|' + norm(p.Player); onTeam[tk] = (onTeam[tk] || 0) + 1;
     const role = ROLE_OF[low(p.Agent)];
     if (!role) return;
     [t.team + '|' + norm(p.Player), '*|' + norm(p.Player)].forEach(k => {
@@ -146,6 +148,16 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
       if (fits.length === 1) counts = played[fits[0]];
     }
     counts = counts || {};
+    // Stamina: maps for their own team, found the same way as the roles (a sub with no team: 0).
+    let stamina = 0;
+    if (team) {
+      const keys = [team + '|' + slug, team + '|' + norm(main.name)];
+      const k = norm(main.name), hit = keys.filter(x => onTeam[x])[0] || (Object.keys(onTeam).filter(x => x.indexOf(team + '|') === 0 && x.length > team.length + 2 &&
+        (x.slice(team.length + 1).indexOf(k) === 0 || k.indexOf(x.slice(team.length + 1)) === 0)).length === 1 ?
+        Object.keys(onTeam).filter(x => x.indexOf(team + '|') === 0 && x.length > team.length + 2 && (x.slice(team.length + 1).indexOf(k) === 0 || k.indexOf(x.slice(team.length + 1)) === 0))[0] : null);
+      stamina = hit ? onTeam[hit] : 0;
+    }
+    const assists = list.reduce((t, r) => t + (r.a || 0), 0);
     let roles = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).map(r => ({ role: r, maps: counts[r] }));
     // The site's player (for The Deck id, a listed role and the champion trophy).
     const inSeason = p => (!team || p.team === team) && (s.region === 'na' ? (/-s\d+$/.test(p.id) ? new RegExp('-s' + s.n + '$').test(p.id) : s.n === 3) : true);
@@ -164,7 +176,8 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
       id: id + '-' + slug, deck: deck ? deck.id : '', name: SHOW_NAMES[slug] || main.name, team,
       teamName: sub ? 'Sub' : info.name, color: sub ? '#93a9aa' : info.color, logo: sub ? '' : (info.logo || ''),
       role: roles.length ? roles[0].role : '', roles, champ, sub, maps,
-      toxic: r2(w('toxic')), acs: Math.round(w('acs')), kast: Math.round(w('kast')), hs: Math.round(w('hs')),
+      toxic: r2(w('toxic')), angus: r2(w('angus')), assists: maps ? Math.round(assists / maps * 10) / 10 : 0, stamina,
+      acs: Math.round(w('acs')), kast: Math.round(w('kast')), hs: Math.round(w('hs')),
       deaths: maps ? Math.round(deaths / maps * 10) / 10 : 0, dpr: rounds ? r2(deaths / rounds) : 0
     };
   }).filter(c => c.maps > 0).sort((a, b) => b.toxic - a.toxic || a.name.localeCompare(b.name));

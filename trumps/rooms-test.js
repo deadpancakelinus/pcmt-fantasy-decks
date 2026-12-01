@@ -22,11 +22,13 @@ const fns = {
   trumps_settings(u, p) {
     if (room.players[0] !== u) err('Only the host can change the room.'); if (room.started) err('The game has already started.');
     if (room.version !== p.p_version) err('The room changed just now. Try again.');
-    room.region = p.p_region; room.state = Object.assign({}, room.state, { region: p.p_region, limit: p.p_limit, lobby: true }); return ++room.version;
+    room.region = p.p_region; room.state = Object.assign({}, room.state, { region: p.p_region, limit: p.p_limit, lobby: true });
+    if (p.p_mode === 'classic') { delete room.state.mode; delete room.state.stats; } else if (p.p_mode) Object.assign(room.state, { mode: p.p_mode, stats: p.p_stats });
+    return ++room.version;
   },
   trumps_start(u, p) { if (room.players[0] !== u) err('host only'); if (room.version !== p.p_version) err('Someone joined or left just now. Try again.'); room.state = p.p_state; room.started = true; return ++room.version; },
   trumps_move(u, p) { if (room.version !== p.p_version) err('The game moved on. Refreshing.'); room.state = p.p_state; return ++room.version; },
-  trumps_reset(u) { if (room.started && room.state.over) { room.started = false; room.state = { region: room.region, limit: room.state.limit || 60, lobby: true }; room.version++; } return room; },
+  trumps_reset(u) { if (room.started && room.state.over) { room.started = false; room.state = Object.assign({ region: room.region, limit: room.state.limit || 60, lobby: true }, room.state.mode ? { mode: room.state.mode, stats: room.state.stats } : {}); room.version++; } return room; },
   trumps_leave() { return null; },
   trumps_wins() { return []; },
   trumps_ladder() { return []; }
@@ -90,6 +92,13 @@ async function playOut(P) {
   check(/NA S4 \+ EMEA S2 cards .* 5 rounds/.test(await B.pg.textContent('.tt-wait')), 'guest sees the new packs and rounds');
   await A.pg.click('[data-room-pack="emeas2"]'); await sleep(400); await A.pg.click('[data-room-pack="nas4"]'); await sleep(400);
   check(room.region === 'nas4', 'packs toggle off, and the last one stays: ' + room.region);
+  // MVP VS Ultimate: the host picks the mode and stats; the guest sees them
+  await A.pg.click('[data-mode-pick="ultimate"]'); await sleep(400);
+  for (const k of ['hs', 'deaths', 'assists']) { await A.pg.click(`[data-stat-pick="${k}"]`); await sleep(400); }
+  check(room.state.mode === 'ultimate' && room.state.stats.join() === 'acs,kast,angus,maps,splot,stamina', 'host set Ultimate: ' + (room.state.stats || []).join());
+  await sleep(1800);
+  check(/MVP VS Ultimate .*Angus rating, Maps played, Spontaneous Splot, Stamina/.test(await B.pg.textContent('.tt-wait')), 'guest sees Ultimate and its stats');
+  check(!(await B.pg.$('[data-mode-pick]')), 'guest can\'t change the mode');
   await A.pg.screenshot({ path: SHOTS + '/room-host.png' }); await B.pg.screenshot({ path: SHOTS + '/room-guest.png' });
   await A.pg.click('[data-act="start"]'); await sleep(1800);
   // backs on the table: the host's own deck is the FNC S4 deck, the guest's is Cotton
@@ -101,6 +110,10 @@ async function playOut(P) {
   const stamp = await A.pg.evaluate(id => window.PCMT_TRUMPS.cardHTML(id, { deck: 'S4-FNC' }).includes('tt-auth'), fncCard);
   const noStamp = await A.pg.evaluate(id => window.PCMT_TRUMPS.cardHTML(id, { deck: 'S4-DEI' }).includes('tt-auth') || window.PCMT_TRUMPS.cardHTML(id, { deck: 'FNC' }).includes('tt-auth'), fncCard);
   check(stamp && !noStamp, 'AUTHENTIC only for the deck\'s own team and season');
+  check(room.state.mode === 'ultimate' && room.state.stats.length === 6, 'the deal carries the mode and stats');
+  await sleep(1500);
+  const guestRows = await B.pg.$$eval('.tt-card:not(.tt-back) .tt-stat-l', a => a.map(x => x.textContent));
+  check(guestRows.length === 6 && guestRows.some(t => /Splot/.test(t)) && !guestRows.some(t => /Toxic/.test(t)), 'guest\'s card shows the 6 Ultimate stats: ' + guestRows.join(' | '));
   await playOut([A, B]);
   check(!!room.state.over, 'game finished (' + room.state.over.reason + ')');
   try { await A.pg.waitForSelector('[data-act="back"]', { timeout: 8000 }); } catch (e) { await A.pg.screenshot({ path: SHOTS + '/stuck-a.png' }); await B.pg.screenshot({ path: SHOTS + '/stuck-b.png' }); console.log(await A.pg.textContent('#tt-app')); throw e; } try { await B.pg.waitForSelector('[data-act="back"]', { timeout: 8000 }); } catch (e) { await B.pg.screenshot({ path: SHOTS + '/stuck-b.png' }); console.log(await B.pg.textContent('#tt-app')); throw e; }
@@ -112,8 +125,12 @@ async function playOut(P) {
   check(!!(await A.pg.$('[data-act="back"]')) && !(await A.pg.$('.tt-wait')), 'the other player keeps their results until they go back');
   await A.pg.click('[data-act="back"]'); await A.pg.waitForSelector('[data-act="start"]', { timeout: 5000 });
   check(room.players.length === 2, 'both still in the room');
+  check(room.state.mode === 'ultimate' && room.state.stats.length === 6, 'Back to room keeps Ultimate and its stats');
+  await A.pg.click('[data-mode-pick="greed"]'); await sleep(500);
+  check(room.state.mode === 'greed' && !(await A.pg.$('#tt-room-rounds')), 'host switched to GREED (no rounds box)');
   await A.pg.click('[data-act="start"]'); await sleep(2200);
   check(room.started && !room.state.over && room.state.round === 1, 'dealt again in the same room');
+  check(room.state.mode === 'greed' && room.state.limit === 20, 'GREED deal with 2 players is 20 rounds (' + room.state.limit + ')');
   check(!!(await B.pg.$('.tt-tabletop')) && !(await B.pg.$('[data-act="back"]')), 'guest is in the new game');
   check(!A.errs.length && !B.errs.length, 'no page errors ' + A.errs.concat(B.errs).join('; '));
   await b.close();

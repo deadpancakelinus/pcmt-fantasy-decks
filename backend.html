@@ -2598,7 +2598,7 @@
 
   // ---------- Users: everyone who has logged in, one row each (setup/users-page.sql: fb_users, staff only) ----------
   // Name, username and picture (profiles); when they joined and last logged in (their Discord sign-ins); deck saves and
-  // their latest deck; Pick'ems picks; MVP VS wins and tier. No emails.
+  // their latest deck; Pick'ems picks; MVP VS points and tier. No emails.
   var US = { rows: [], loaded: false, err: '', sort: { key: 'joined', dir: -1 } };
   function loadUsers() {
     $('us-msg').className = 'msg'; $('us-msg').textContent = 'Loading users…';
@@ -2624,7 +2624,7 @@
         '<td class="who">' + (u.joined ? esc(etWhen(Date.parse(u.joined))) : '—') + '</td><td class="who">' + (u.last_seen ? esc(ago(u.last_seen)) : '—') + '</td>' +
         '<td class="num">' + (u.deck_saves || 0) + '</td><td>' + esc(u.latest_deck || '—') + (u.latest_region ? ' <span class="who">' + esc(u.latest_region) + '</span>' : '') + '</td>' +
         '<td class="num">' + (u.pickem_picks || 0) + '</td>' +
-        '<td>' + (t ? '<span style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap"><img src="' + t.img + '" alt="" width="22" height="22" style="width: 22px; height: 22px; object-fit: contain">' + esc(t.name) + ' <span class="who">' + (T.fmt ? T.fmt(u.mvp_wins) : u.mvp_wins) + 'W / ' + u.mvp_games + '</span></span>' : '<span class="who">—</span>') + '</td></tr>';
+        '<td>' + (t ? '<span style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap"><img src="' + t.img + '" alt="" width="22" height="22" style="width: 22px; height: 22px; object-fit: contain">' + esc(t.name) + ' <span class="who">' + (T.fmt ? T.fmt(u.mvp_wins) : u.mvp_wins) + ' pts / ' + u.mvp_games + '</span></span>' : '<span class="who">—</span>') + '</td></tr>';
     }).join('') || '<tr><td colspan="7" class="who">' + (US.err ? '' : q ? 'No users match that search.' : 'No users yet.') + '</td></tr>';
     markSort($('us-table'), US.sort);
   }

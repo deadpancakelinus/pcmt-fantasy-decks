@@ -11,24 +11,46 @@
   // One deck per season (PCMT_TRUMPS_SEASONS, current seasons first): label "NA S4", season "S4 NA", the region's logo.
   var REGIONS = {}, SEASON_LIST = (window.PCMT_TRUMPS_SEASONS || []).filter(function (x) { return CARDS[x.id] && CARDS[x.id].length; });
   SEASON_LIST.forEach(function (x) { REGIONS[x.id] = { label: x.label, season: x.season, logo: x.logo, past: !x.current, region: x.region }; });
-  var STATS = [
+  // Every stat a card can show. Classic MVP VS plays the first five; MVP VS Ultimate swaps Toxic rating for Angus rating
+  // and the host picks which of the Ultimate stats are on the cards (at least 3). Spontaneous Splot isn't a PCMT.gg stat:
+  // every card gets a random 1 to 50 for each game, from the game's seed, so every player sees the same number.
+  var ALL_STATS = [
     { k: 'acs', label: 'ACS', fmt: String },
     { k: 'kast', label: 'KAST', fmt: function (v) { return v + '%'; } },
     { k: 'hs', label: 'HS%', fmt: function (v) { return v + '%'; } },
     { k: 'deaths', label: 'Deaths', low: true, fmt: function (v) { return v.toFixed(1); }, tip: 'Deaths per map' },
-    { k: 'toxic', label: 'Toxic rating', fmt: function (v) { return v.toFixed(2); } }
+    { k: 'toxic', label: 'Toxic rating', fmt: function (v) { return v.toFixed(2); } },
+    { k: 'angus', label: 'Angus rating', fmt: function (v) { return (+v || 0).toFixed(2); } },
+    { k: 'maps', label: 'Maps played', fmt: String },
+    { k: 'splot', label: 'Spontaneous Splot', short: 'Splot', fmt: String, tip: 'Random 1 to 50, new every game' },
+    { k: 'assists', label: 'Assists', fmt: function (v) { return (+v || 0).toFixed(1); }, tip: 'Assists per map' },
+    { k: 'stamina', label: 'Stamina', fmt: String, tip: 'Maps played for their own team this season' }
   ];
   var STAT_BY_KEY = {};
-  STATS.forEach(function (s) { STAT_BY_KEY[s.k] = s; });
+  ALL_STATS.forEach(function (s) { STAT_BY_KEY[s.k] = s; });
+  var CLASSIC_STATS = ['acs', 'kast', 'hs', 'deaths', 'toxic'];
+  var ULTIMATE_STATS = ['acs', 'kast', 'hs', 'deaths', 'angus', 'maps', 'splot', 'assists', 'stamina'];
+  var MIN_STATS = 3, GREED_ROUNDS = 10;   // GREED: 10 rounds for every player in the game
+  var STATS = CLASSIC_STATS.map(function (k) { return STAT_BY_KEY[k]; });
+  var MODES = { classic: 'Classic', ultimate: 'MVP VS Ultimate', greed: 'Ultimate · GREED' };
+  function isUltimate(mode) { return mode === 'ultimate' || mode === 'greed'; }
+  // The stats a game plays: Classic's five, or the Ultimate stats the host picked (in the order above).
+  function statKeys(mode, picked) {
+    if (!isUltimate(mode)) return CLASSIC_STATS.slice();
+    var on = ULTIMATE_STATS.filter(function (k) { return (picked || []).indexOf(k) >= 0; });
+    return on.length >= MIN_STATS ? on : ULTIMATE_STATS.slice();
+  }
+  function statsOf(s) { return statKeys(s && s.mode, s && s.stats); }
   // ---------- rules engine (pure; both online players run the same code) ----------
   var BY_ID = {}, RANK = {};
   Object.keys(CARDS).forEach(function (r) {
     CARDS[r].forEach(function (c) { BY_ID[c.id] = c; });
-    STATS.forEach(function (s) {
-      var vals = CARDS[r].map(function (c) { return c[s.k]; }).sort(function (a, b) { return a - b; });
+    ALL_STATS.forEach(function (s) {
+      if (s.k === 'splot') return;   // random each game: ranked from its value (rankOf)
+      var vals = CARDS[r].map(function (c) { return +c[s.k] || 0; }).sort(function (a, b) { return a - b; });
       CARDS[r].forEach(function (c) {
         RANK[c.id] = RANK[c.id] || {};
-        var p = vals.length > 1 ? vals.indexOf(c[s.k]) / (vals.length - 1) : 0.5;
+        var p = vals.length > 1 ? vals.indexOf(+c[s.k] || 0) / (vals.length - 1) : 0.5;
         RANK[c.id][s.k] = s.low ? 1 - p : p;
       });
     });
@@ -42,14 +64,29 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  // Spontaneous Splot: 1 to 50 for a card in one game (the same for every player, since it comes from the seed).
+  function splotOf(seed, id) {
+    var h = seed >>> 0;
+    for (var i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 2654435761) >>> 0;
+    return 1 + Math.floor(rng(h)() * 50);
+  }
+  function valueOf(s, id, k) { return k === 'splot' ? splotOf(s.seed, id) : (+BY_ID[id][k] || 0); }
+  // How a card ranks on a stat, 0 (worst in its season) to 1 (best); Deaths is turned round so 1 is always best.
+  function rankOf(s, id, k) { return k === 'splot' ? (valueOf(s, id, k) - 1) / 49 : RANK[id][k]; }
+  // GREED: a card's strength is its average rank over the stats in the game, 0 to 100.
+  function strengthOf(s, id) { var ks = statsOf(s); return ks.reduce(function (t, k) { return t + rankOf(s, id, k); }, 0) / ks.length * 100; }
+  function deckStrength(s, hand) { return hand.length ? hand.reduce(function (t, id) { return t + strengthOf(s, id); }, 0) / hand.length : -1; }
+
   // A deck is one or more seasons: their ids joined by "+" (e.g. "nas4+emeas2"), in the order the seasons are listed.
   function deckSeasons(deck) { return String(deck || '').split('+').filter(function (id) { return CARDS[id]; }); }
   function deckCards(deck) { var out = []; deckSeasons(deck).forEach(function (id) { out = out.concat(CARDS[id]); }); return out; }
   function roundsOk(n) { n = Math.floor(+n); return n >= 1 && n <= MAX_ROUNDS ? n : ROUND_LIMIT; }
   // players: 2 to 4 hands (2 if left out). firstSeat: the seat that picks first (vs the bot the player always does);
   // leave it out for a random seat. rounds: how many rounds before the most cards wins (60 if left out).
-  function newGame(region, seed, firstSeat, rounds, players) {
+  // opts: { mode: 'classic' | 'ultimate' | 'greed', stats: the Ultimate stats picked }. GREED plays 10 rounds per player.
+  function newGame(region, seed, firstSeat, rounds, players, opts) {
     var n = players >= 2 && players <= 4 ? Math.floor(players) : 2;
+    var mode = opts && MODES[opts.mode] ? opts.mode : 'classic';
     var r = rng(seed), ids = deckCards(region).map(function (c) { return c.id; });
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
     // Every card is dealt, one at a time starting with the seat after the first picker, so the first picker never gets
@@ -59,14 +96,16 @@
     else first = firstSeat >= 0 && firstSeat < n ? firstSeat : Math.floor(r() * n);
     var hands = []; for (var h = 0; h < n; h++) hands.push([]);
     for (var k = 0; k < ids.length; k++) hands[(first + 1 + k) % n].push(ids[k]);
-    return { region: region, seed: seed, limit: roundsOk(rounds), hands: hands, turn: first, round: 1, last: null, over: null };
+    var g = { region: region, seed: seed, limit: mode === 'greed' ? GREED_ROUNDS * n : roundsOk(rounds), hands: hands, turn: first, round: 1, last: null, over: null };
+    if (mode !== 'classic') { g.mode = mode; g.stats = statKeys(mode, opts.stats); }
+    return g;
   }
   // The seats whose card is best on the stat (one seat, or several on a tie). cards: one id per seat, null if out.
-  function bestSeats(cards, stat) {
+  function bestSeats(cards, stat, s) {
     var best = null, top = [];
     cards.forEach(function (id, i) {
       if (!id) return;
-      var v = BY_ID[id][stat]; if (STAT_BY_KEY[stat].low) v = -v;   // Deaths: fewer wins
+      var v = valueOf(s, id, stat); if (STAT_BY_KEY[stat].low) v = -v;   // Deaths: fewer wins
       if (best === null || v > best) { best = v; top = [i]; } else if (v === best) top.push(i);
     });
     return top;
@@ -79,7 +118,8 @@
     if (s.over) return s;
     s = JSON.parse(JSON.stringify(s));
     var n = s.hands.length, picker = s.turn, cards = s.hands.map(function (h) { return h.length ? h.shift() : null; });
-    var top = bestSeats(cards, stat), w = top.length === 1 ? top[0] : -1;
+    if (statsOf(s).indexOf(stat) < 0) return s;   // not a stat in this game
+    var top = bestSeats(cards, stat, s), w = top.length === 1 ? top[0] : -1;
     if (w < 0) cards.forEach(function (id, i) { if (id) s.hands[i].push(id); });
     else {
       s.hands[w].push(cards[w]);   // the winner's own card first, then the others in seat order
@@ -94,12 +134,22 @@
       if (h.length > most) { most = h.length; mostAt = [i]; } else if (h.length === most) mostAt.push(i);
     });
     if (left.length <= 1) s.over = { winner: left.length ? left[0] : -1, reason: 'cards' };
-    else if (s.round > (s.limit || ROUND_LIMIT)) s.over = { winner: mostAt.length === 1 ? mostAt[0] : -1, reason: 'limit' };
+    else if (s.round > (s.limit || ROUND_LIMIT)) {
+      if (s.mode === 'greed') {
+        // GREED: the best average card strength wins, however many cards; second is the next best (3 or 4 players).
+        var avg = s.hands.map(function (h) { return Math.round(deckStrength(s, h) * 10) / 10; });
+        var order = s.hands.map(function (h, i) { return i; }).filter(function (i) { return s.hands[i].length; }).sort(function (a, b) { return avg[b] - avg[a]; });
+        var w1 = order.length > 1 && avg[order[0]] === avg[order[1]] ? -1 : order[0];
+        var w2 = w1 >= 0 && n >= 3 && order.length > 1 && !(order.length > 2 && avg[order[1]] === avg[order[2]]) ? order[1] : -1;
+        s.over = { winner: w1, second: w2, reason: 'greed', avg: avg };
+      } else s.over = { winner: mostAt.length === 1 ? mostAt[0] : -1, reason: 'limit' };
+    }
     return s;
   }
+  // The bot plays the stat its top card ranks best on (of the stats in the game).
   function botPick(s, seat) {
-    var id = s.hands[seat][0], best = STATS[0].k;
-    STATS.forEach(function (st) { if (RANK[id][st.k] > RANK[id][best]) best = st.k; });
+    var id = s.hands[seat][0], ks = statsOf(s), best = ks[0];
+    ks.forEach(function (k) { if (rankOf(s, id, k) > rankOf(s, id, best)) best = k; });
     return best;
   }
 
@@ -161,17 +211,45 @@
   var ui = {
     region: (SEASON_LIST[0] || {}).id || '', rounds: ROUND_LIMIT, mode: 'lobby', state: null, me: 0, seen: 0, busy: false, error: '',
     names: ['You', 'Bot'], room: null, version: 0, poll: null, tester: null, joinCode: '',
-    final: null, seed: null, seats: [], backs: {}   // final: a finished online game still on screen (until Back to room)
+    final: null, seed: null, seats: [], backs: {},   // final: a finished online game still on screen (until Back to room)
+    gmode: 'classic', gstats: ULTIMATE_STATS.slice()   // the bot game's mode and Ultimate stats (rooms keep their own)
   };
   // The seasons picked last time (one or more) and the round count.
   try {
     var picked = deckSeasons(localStorage.getItem('pcmt-trumps-region'));
     if (picked.length) ui.region = picked.join('+');
     var savedRounds = localStorage.getItem('pcmt-trumps-rounds'); if (savedRounds) ui.rounds = roundsOk(savedRounds);
+    var savedMode = localStorage.getItem('pcmt-trumps-mode'); if (MODES[savedMode]) ui.gmode = savedMode;
+    var savedStats = JSON.parse(localStorage.getItem('pcmt-trumps-stats') || 'null'); if (savedStats) ui.gstats = statKeys('ultimate', savedStats);
   } catch (e) {}
   function deckLabel(deck) { return deckSeasons(deck).map(function (id) { return REGIONS[id].label; }).join(' + '); }
   function deckLogo(deck) { var x = deckSeasons(deck); return x.length ? REGIONS[x[0]].logo : ''; }
   function limitOf(s) { return (s && s.limit) || ROUND_LIMIT; }
+  function modeOf(s) { return s && MODES[s.mode] ? s.mode : 'classic'; }
+  // Rounds as the setup shows them: GREED is 10 per player, set when the cards are dealt.
+  function roundsText(s, players) {
+    if (modeOf(s) === 'greed') return GREED_ROUNDS + ' rounds per player' + (players ? ' (' + GREED_ROUNDS * players + ')' : '');
+    return limitOf(s) + ' rounds';
+  }
+  // The mode picker (Classic, Ultimate, GREED) and, for Ultimate, the stats to play. scope: 'lobby' (the bot game) or
+  // 'room' (the host's room settings).
+  function modeHTML(scope, mode, picked, off) {
+    var ks = statKeys(mode, picked), dis = off ? ' disabled' : '';
+    var html = '<div class="tt-modes" data-scope="' + scope + '"><div class="tt-mode-row" role="group" aria-label="Game mode">' +
+      ['classic', 'ultimate', 'greed'].map(function (m) {
+        return '<button type="button" data-mode-pick="' + m + '" aria-pressed="' + (mode === m) + '"' + dis + '>' + (m === 'classic' ? 'Classic' : m === 'ultimate' ? 'Ultimate' : 'GREED') + '</button>';
+      }).join('') + '</div>';
+    if (isUltimate(mode)) {
+      html += '<div class="tt-stat-picks" role="group" aria-label="Stats on the cards (pick at least ' + MIN_STATS + ')">' + ULTIMATE_STATS.map(function (k) {
+        var on = ks.indexOf(k) >= 0, st = STAT_BY_KEY[k];
+        return '<button type="button" data-stat-pick="' + k + '" aria-pressed="' + on + '"' + (on && ks.length <= MIN_STATS ? ' aria-disabled="true"' : '') + dis + (st.tip ? ' title="' + esc(st.tip) + '"' : '') + '>' + st.label + '</button>';
+      }).join('') + '</div>';
+      html += '<p class="tt-mode-note">' + (mode === 'greed'
+        ? '<b>GREED:</b> ' + GREED_ROUNDS + ' rounds per player. At the end the best <b>average card</b> wins, not the most cards: every card scores 0 to 100 on how it ranks in its season on the stats in play.'
+        : '<b>MVP VS Ultimate:</b> pick the stats on the cards (at least ' + MIN_STATS + '). Spontaneous Splot is a random 1 to 50 for every card, new each game.') + '</p>';
+    }
+    return html + '</div>';
+  }
   var $ = function (id) { return document.getElementById(id); };
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -179,6 +257,13 @@
   var ROLE_ICONS = { duelist: '3911a104cbddaf481d7a7bf070a2e696.png', initiator: '8f7fb7ffa93c48ba09a00fcd223c7f7c.png',
                     sentinel: '006daf34642009c6f6749139f80a613e.png', controller: '783fdcc50fe04d2622938ee185d4ed32.png' };
   var CHAMP_ICON = 'assets/7dd283457b69773e4aa58012ed89ad9a.png', EMBLEM = 'assets/3bf9d529cabff94109b561693539029f.png';
+
+  // The game whose stats the cards show: the one on the table, or in the lobby the mode and stats picked there.
+  function shownGame() {
+    if (ui.mode === 'online' && ui.room && !ui.final && !ui.room.started) return ui.state;
+    if (ui.mode !== 'lobby') return ui.final || ui.state;
+    return { mode: ui.gmode, stats: ui.gstats, seed: 1 };
+  }
 
   // Team-colour edges, the region logo (top left), name, full team name, an icon for every role the player played that
   // season (most played first), and the team logo as a faint watermark behind everything (a sub: the region's).
@@ -188,15 +273,18 @@
       '<i class="tt-gem t"></i><i class="tt-gem b"></i><i class="tt-gem l"></i><i class="tt-gem r"></i>' +
       '<span class="tt-back-emblem"><img src="' + EMBLEM + '" alt=""></span></div>';
     var c = BY_ID[id], region = id.split('-')[0], R = REGIONS[region], logo = c.logo || '';
-    var rows = STATS.map(function (s) {
+    var g = o.game || shownGame(), keys = statsOf(g);
+    var rows = keys.map(function (k) { return STAT_BY_KEY[k]; }).map(function (s) {
       var cls = 'tt-stat' + (o.stat === s.k ? ' is-picked ' + (o.result || '') : '');
       var star = s.low ? '<i title="Lower wins on this stat">lower wins</i>' : '';
       if (s.tip) star = '<span class="tt-sr"> (' + s.tip.toLowerCase() + ')</span>' + star;
-      var inner = '<span class="tt-stat-l">' + s.label + star + '</span><span class="tt-stat-v">' + s.fmt(c[s.k]) + '</span>';
+      var v = s.k === 'splot' ? splotOf((g && g.seed) || 1, id) : (c[s.k] == null ? 0 : c[s.k]);
+      var name = s.short ? '<span class="tt-lbl-full">' + s.label + '</span><span class="tt-lbl-short">' + s.short + '</span>' : s.label;
+      var inner = '<span class="tt-stat-l">' + name + star + '</span><span class="tt-stat-v">' + s.fmt(v) + '</span>';
       return o.pick ? '<button type="button" class="' + cls + '" data-stat="' + s.k + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
     }).join('');
     var nameSize = Math.max(18, Math.min(34, Math.floor(230 / Math.max(4, c.name.length * 0.62))));
-    return '<div class="tt-card' + (o.result ? ' ' + o.result : '') + '" style="--team:' + c.color + '">' +
+    return '<div class="tt-card' + (o.result ? ' ' + o.result : '') + (keys.length > 5 ? ' tt-many' : '') + '" style="--team:' + c.color + '">' +
       '<span class="tt-wm' + (logo ? ' tt-team-wm' : '') + '" aria-hidden="true"><img src="' + esc(logo || R.logo) + '" alt=""></span>' +
       '<span class="tt-edge"></span><div class="tt-card-body">' +
       '<div class="tt-card-top"><img class="tt-region-logo" src="' + R.logo + '" alt="' + R.label.split(' ')[0] + '" title="' + esc(R.season) + (c.sub ? ' sub' : '') + '">' +
@@ -356,11 +444,12 @@
     if (ui.mode === 'online' && !ui.final && !ui.room.started) return renderWaiting(root);
     var s = ui.mode === 'online' && ui.final ? ui.final : ui.state, html = '', n = seatsOf(s);
     var last = s.last, showReveal = last && last.round > ui.seen, phase;
-    var round = '<span class="tt-round">Round ' + Math.min(showReveal ? last.round : s.round, limitOf(s)) + '<small>/' + limitOf(s) + '</small></span>';
+    var round = '<span class="tt-round">Round ' + Math.min(showReveal ? last.round : s.round, limitOf(s)) + '<small>/' + limitOf(s) + '</small>' +
+      (isUltimate(modeOf(s)) ? '<em class="tt-mode-tag">' + (modeOf(s) === 'greed' ? 'GREED' : 'ULTIMATE') + '</em>' : '') + '</span>';
     var slots = [];
     if (showReveal) {
       phase = 'reveal';
-      var st = STAT_BY_KEY[last.stat], played = last.cards.filter(Boolean).length, top = bestSeats(last.cards, last.stat);
+      var st = STAT_BY_KEY[last.stat], played = last.cards.filter(Boolean).length, top = bestSeats(last.cards, last.stat, s);
       var res = last.winner < 0 ? (top.indexOf(ui.me) >= 0 ? 'tie' : last.cards[ui.me] ? 'lose' : 'tie') : last.winner === ui.me ? 'win' : 'lose';
       var who = last.picker === ui.me ? 'You' : esc(nameOf(last.picker));
       var msg = last.winner < 0 ? (n === 2 ? 'Tie on ' + st.label + '. Both cards go back to their decks.' : 'Tie for the best ' + st.label + '. Every card goes back to its deck.') :
@@ -385,7 +474,8 @@
       html += '<div class="tt-status">' + round + '<div class="tt-result ' + (w < 0 ? 'tie' : w === ui.me ? 'win' : 'lose') + '"><span>Game over</span><strong>' + title + '</strong></div></div>';
       html += tableHTML(s, s.hands.map(function (h) { return h.length; }), [],
         '<div class="tt-over"><div class="tt-kicker">GAME OVER</div><div class="tt-big">' + title + '</div><p>' +
-        (s.over.reason === 'limit' ? 'Round ' + limitOf(s) + ' reached, so the most cards wins: ' + tally + '.' : 'Every card ended up in one deck.') +
+        (s.over.reason === 'greed' ? 'Round ' + limitOf(s) + ' reached. In GREED the best average card wins: ' + greedTally(s) + '.' :
+          s.over.reason === 'limit' ? 'Round ' + limitOf(s) + ' reached, so the most cards wins: ' + tally + '.' : 'Every card ended up in one deck.') +
         '</p>' + secondLine(s) + overTier(s) + '<div class="tt-actions">' + (ui.mode === 'bot' ? '<button type="button" class="tt-btn" data-act="again">Play again</button>' +
         '<button type="button" class="tt-btn ghost" data-act="leave">Back to lobby</button>' :
         '<button type="button" class="tt-btn" data-act="back"' + (ui.busy ? ' disabled' : '') + '>Back to room</button><button type="button" class="tt-btn ghost" data-act="leave">Leave room</button>') + '</div></div>');
@@ -424,7 +514,8 @@
       '<p class="tt-copied" id="tt-copied" role="status" aria-live="polite"></p>' +
       '<p>Send the code or the invite link to your friends. Up to ' + MAX_PLAYERS + ' players can join.</p>' +
       (host ? roomSettingsHTML(s) : '') +
-      '<p class="tt-dim">' + esc(deckLabel(s.region)) + ' cards · ' + deckCards(s.region).length + ' players · ' + limitOf(s) + ' rounds' + (host ? '' : ' (the host picks these)') + '</p>' +
+      '<p class="tt-dim">' + esc(MODES[modeOf(s)]) + ' · ' + esc(deckLabel(s.region)) + ' cards · ' + deckCards(s.region).length + ' players · ' + roundsText(s, players.length) +
+      (isUltimate(modeOf(s)) ? ' · ' + statsOf(s).map(function (k) { return STAT_BY_KEY[k].label; }).join(', ') : '') + (host ? '' : ' (the host picks these)') + '</p>' +
       '<ul class="tt-seats" aria-label="Players in the room">' + seats + '</ul>' +
       '<div class="tt-actions">' + (host ? '<button type="button" class="tt-btn" data-act="start"' + (players.length < 2 || ui.busy ? ' disabled' : '') + '>Start game (' + players.length + ' players)</button>' :
         '<p class="tt-dim tt-wait-host">Waiting for ' + esc((R.names || [])[0] || 'the host') + ' to start the game.</p>') +
@@ -432,20 +523,23 @@
       (ui.error ? '<p class="tt-error" role="alert">' + esc(ui.error) + '</p>' : '') + '</div>';
   }
 
-  // The host's room settings before the deal (setup/trumps-rooms.sql): the card packs (one or more) and the rounds.
+  // The host's room settings before the deal (setup/trumps-rooms.sql, setup/trumps-ultimate.sql): the mode and its
+  // stats, the card packs (one or more) and the rounds (not in GREED: 10 per player).
   function roomSettingsHTML(s) {
-    var on = deckSeasons(s.region);
-    return '<div class="tt-room-set"><div class="tt-room-packs" role="group" aria-label="Card packs">' + SEASON_LIST.map(function (x) {
+    var on = deckSeasons(s.region), mode = modeOf(s);
+    return '<div class="tt-room-set">' + modeHTML('room', mode, s.stats, ui.busy) + '<div class="tt-room-packs" role="group" aria-label="Card packs">' + SEASON_LIST.map(function (x) {
       return '<button type="button" data-room-pack="' + x.id + '" aria-pressed="' + (on.indexOf(x.id) >= 0) + '"' + (ui.busy ? ' disabled' : '') + '><img src="' + x.logo + '" alt="">' + esc(x.label) + '</button>';
-    }).join('') + '</div><label class="tt-rounds" for="tt-room-rounds">Rounds <input id="tt-room-rounds" type="number" inputmode="numeric" min="1" max="' + MAX_ROUNDS +
-      '" step="1" value="' + limitOf(s) + '"' + (ui.busy ? ' disabled' : '') + ' title="After this many rounds, whoever holds the most cards wins"></label></div>';
+    }).join('') + '</div>' + (mode === 'greed' ? '' : '<label class="tt-rounds" for="tt-room-rounds">Rounds <input id="tt-room-rounds" type="number" inputmode="numeric" min="1" max="' + MAX_ROUNDS +
+      '" step="1" value="' + limitOf(s) + '"' + (ui.busy ? ' disabled' : '') + ' title="After this many rounds, whoever holds the most cards wins"></label>') + '</div>';
   }
-  function setRoom(region, limit) {
+  // Any setting left out keeps the room's current one.
+  function setRoom(region, limit, mode, stats) {
     var R = ui.room; if (!R || ui.busy || R.started) return;
+    mode = mode || modeOf(ui.state); stats = statKeys('ultimate', stats || ui.state.stats);
     ui.busy = true; ui.error = ''; render();
-    rpc('trumps_settings', { p_code: R.code, p_version: ui.version, p_region: region, p_limit: limit }).then(function (v) {
+    rpc('trumps_settings', { p_code: R.code, p_version: ui.version, p_region: region, p_limit: limit, p_mode: mode, p_stats: stats }).then(function (v) {
       ui.busy = false; ui.version = v; R.version = v; R.region = region;
-      ui.state = R.state = Object.assign({}, ui.state, { region: region, limit: limit }); render();
+      ui.state = R.state = Object.assign({}, ui.state, { region: region, limit: limit, mode: mode, stats: stats }); render();
     }).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
   }
 
@@ -587,14 +681,26 @@
     }).then(function () { land(w, s.hands[w].length); finish(); });
   }
 
-  // Online games of 3 or 4: a clear second place gets half a win (setup/trumps-second.sql works it out the same way).
-  function secondLine(s) {
+  // Online: the winner gets 2 points; in a game of 3 or 4 a clear second place gets 1 (setup/trumps-ultimate.sql works it
+  // out the same way: most cards, or in GREED the next best average).
+  function greedTally(s) {
+    return [ui.me].concat(others(s)).map(function (x) { return esc(nameOf(x)) + ' ' + (s.hands[x].length ? (s.over.avg[x]).toFixed(1) + ' (' + s.hands[x].length + (s.hands[x].length === 1 ? ' card)' : ' cards)') : 'out'); }).join(' · ');
+  }
+  function secondOf(s) {
     var n = seatsOf(s), w = s.over && s.over.winner;
-    if (ui.mode !== 'online' || n < 3 || !(w >= 0)) return '';
+    if (n < 3 || !(w >= 0)) return -1;
+    if (s.over.reason === 'greed') return s.over.second >= 0 ? s.over.second : -2;
     var best = -1, who = [];
     for (var i = 0; i < n; i++) { if (i === w) continue; var c = s.hands[i].length; if (c > best) { best = c; who = [i]; } else if (c === best) who.push(i); }
-    if (who.length !== 1) return '<p class="tt-second">Tie for second place, so no half win this time.</p>';
-    return '<p class="tt-second"><b>' + esc(nameOf(who[0])) + '</b> ' + (who[0] === ui.me ? 'finish' : 'finishes') + ' second: <b>+0.5 win</b></p>';
+    return who.length === 1 ? who[0] : -2;
+  }
+  function secondLine(s) {
+    var w = s.over && s.over.winner;
+    if (ui.mode !== 'online' || !(w >= 0)) return '';
+    var sec = secondOf(s), line = '<b>' + esc(nameOf(w)) + '</b> ' + (w === ui.me ? 'get' : 'gets') + ' <b>+2 points</b>';
+    if (sec >= 0) line += ' · <b>' + esc(nameOf(sec)) + '</b> ' + (sec === ui.me ? 'finish' : 'finishes') + ' second: <b>+1 point</b>';
+    else if (sec === -2) line += ' · tie for second, so no point for second';
+    return '<p class="tt-second">' + line + '</p>';
   }
 
   // Under the game-over line: online, your tier (a win counts toward it); against the bot, a reminder that it doesn't.
@@ -602,7 +708,7 @@
     if (ui.mode !== 'online') return '<p class="tt-dim">Games against the bot don\'t count toward your MVP VS tier.</p>';
     var me = myId(); if (WINS[me] == null) return '';
     var t = tierOf(WINS[me]);
-    return '<div class="tt-tier-line">' + tierImg(t, 40) + '<span><b>' + t.name + '</b> · ' + fmtW(t.wins) + (t.wins === 1 ? ' win' : ' wins') +
+    return '<div class="tt-tier-line">' + tierImg(t, 40) + '<span><b>' + t.name + '</b> · ' + fmtW(t.wins) + (t.wins === 1 ? ' point' : ' points') +
       (t.next ? ' · ' + fmtW(t.left) + ' more to ' + t.next : '') + '</span></div>';
   }
   function tierPanel() {
@@ -610,19 +716,19 @@
     if (w == null) { loadWins([me]); return ''; }
     var t = tierOf(w), into = t.next ? (WINS_PER_TIER - t.left) : WINS_PER_TIER;
     return '<div class="tt-tier"><div class="tt-tier-badge">' + tierImg(t, 64) + '</div><div class="tt-tier-text"><span class="tt-kicker">YOUR TIER</span><b>' + t.name + '</b>' +
-      '<span>' + fmtW(t.wins) + (t.wins === 1 ? ' online win' : ' online wins') + (t.next ? ' · ' + fmtW(t.left) + ' more to ' + t.next : ' · the top tier') + '</span>' +
-      '<span class="tt-tier-bar" role="img" aria-label="' + fmtW(into) + ' of ' + WINS_PER_TIER + ' wins to the next tier"><i style="width:' + (into / WINS_PER_TIER * 100) + '%"></i></span></div></div>';
+      '<span>' + fmtW(t.wins) + (t.wins === 1 ? ' point' : ' points') + (t.next ? ' · ' + fmtW(t.left) + ' more to ' + t.next : ' · the top tier') + '</span>' +
+      '<span class="tt-tier-bar" role="img" aria-label="' + fmtW(into) + ' of ' + WINS_PER_TIER + ' points to the next tier"><i style="width:' + (into / WINS_PER_TIER * 100) + '%"></i></span></div></div>';
   }
 
   // ---------- MVP VS leaderboard (a window over the page) ----------
-  // Everyone who has finished a counted online game, most wins first (then fewest games), with their tier.
+  // Everyone who has finished a counted online game, most points first (then fewest games), with their tier.
   function pictureUrl(uid, at) { var t = at ? Date.parse(at) : NaN; return uid && !isNaN(t) ? SB_URL + '/storage/v1/object/public/avatars/' + uid + '.webp?v=' + t : ''; }
   function openLadder() {
     if ($('tt-ladder')) return;
     var back = document.createElement('div'), prev = document.activeElement, me = session ? myId() : null;
     back.className = 'tt-ladder-back'; back.id = 'tt-ladder';
-    back.innerHTML = '<div class="tt-ladder" role="dialog" aria-modal="true" aria-labelledby="tt-ladder-h"><div class="tt-ladder-head"><div><span class="tt-kicker">ONLINE WINS</span>' +
-      '<h2 id="tt-ladder-h">MVP VS leaderboard</h2><p>Every ' + WINS_PER_TIER + ' online wins is the next tier, Iron 1 to Radiant.</p></div>' +
+    back.innerHTML = '<div class="tt-ladder" role="dialog" aria-modal="true" aria-labelledby="tt-ladder-h"><div class="tt-ladder-head"><div><span class="tt-kicker">ONLINE POINTS</span>' +
+      '<h2 id="tt-ladder-h">MVP VS leaderboard</h2><p>A win is 2 points and second place in a game of 3 or 4 is 1. Every ' + WINS_PER_TIER + ' points is the next tier, Iron 1 to Radiant.</p></div>' +
       '<button type="button" class="tt-ladder-x" data-ladder-close aria-label="Close">×</button></div><div class="tt-ladder-body" id="tt-ladder-body"><p class="tt-ladder-empty">Loading…</p></div></div>';
     function close() { back.remove(); document.removeEventListener('keydown', key, true); try { if (prev && prev.focus) prev.focus(); } catch (e) {} }
     function key(e) { if (e.key === 'Escape') { e.preventDefault(); close(); } }
@@ -642,7 +748,7 @@
           '<td><span class="tier">' + tierImg(t, 28) + t.name + '</span></td><td class="num"><b>' + fmtW(r.wins) + '</b></td><td class="num">' + r.games + '</td></tr>';
       }).join('');
       $('tt-ladder-body').innerHTML = rows.length
-        ? '<table><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Tier</th><th scope="col" class="num">Wins</th><th scope="col" class="num">Games</th></tr></thead><tbody>' + html + '</tbody></table>'
+        ? '<table><thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Tier</th><th scope="col" class="num">Points</th><th scope="col" class="num">Games</th></tr></thead><tbody>' + html + '</tbody></table>'
         : '<p class="tt-ladder-empty">No online games have been played yet. Win one to get on the board.</p>';
     }).catch(function () { var b = $('tt-ladder-body'); if (b) b.innerHTML = '<p class="tt-ladder-empty">The leaderboard couldn\'t load. Try again in a bit.</p>'; });
   }
@@ -659,13 +765,14 @@
     root.innerHTML =
       '<div class="tt-setup"><span class="tt-setup-deck"><b>' + esc(label) + '</b> · ' + n + ' cards</span></div>' +
       '<div class="tt-lobby">' +
-      '<div class="tt-panel"><div class="tt-kicker">VS THE BOT</div><h2>Practice game</h2><p id="tt-bot-line">Deal the ' + esc(label) + ' cards (' + n + ') between you and the bot, ' + ui.rounds + ' rounds.</p>' +
+      '<div class="tt-panel"><div class="tt-kicker">VS THE BOT</div><h2>Practice game</h2>' + modeHTML('lobby', ui.gmode, ui.gstats, false) +
+      '<p id="tt-bot-line">Deal the ' + esc(label) + ' cards (' + n + ') between you and the bot, ' + (ui.gmode === 'greed' ? roundsText({ mode: 'greed' }, 2) + '.' : ui.rounds + ' rounds.') + '</p>' +
       '<div class="tt-deal"><button type="button" class="tt-btn" data-act="bot">Deal</button>' +
-      '<label class="tt-rounds" for="tt-rounds">Rounds <input id="tt-rounds" type="number" inputmode="numeric" min="1" max="' + MAX_ROUNDS + '" step="1" value="' + ui.rounds + '" title="After this many rounds, whoever holds more cards wins"></label></div></div>' +
-      '<div class="tt-panel"><div class="tt-kicker">ONLINE · 2 TO 4 PLAYERS</div><h2>Play friends</h2><p class="tt-dim">Up to 4 players in a room. Online wins climb the MVP VS tiers, Iron to Radiant: every ' + WINS_PER_TIER + ' wins is the next tier.</p>' + online + '</div>' +
+      (ui.gmode === 'greed' ? '' : '<label class="tt-rounds" for="tt-rounds">Rounds <input id="tt-rounds" type="number" inputmode="numeric" min="1" max="' + MAX_ROUNDS + '" step="1" value="' + ui.rounds + '" title="After this many rounds, whoever holds more cards wins"></label>') + '</div></div>' +
+      '<div class="tt-panel"><div class="tt-kicker">ONLINE · 2 TO 4 PLAYERS</div><h2>Play friends</h2><p class="tt-dim">Up to 4 players in a room. A win is 2 points, and second place in a game of 3 or 4 is 1. Every ' + WINS_PER_TIER + ' points is the next MVP VS tier, Iron to Radiant.</p>' + online + '</div>' +
       '</div>' + (ui.error ? '<p class="tt-error" role="alert">' + esc(ui.error) + '</p>' : '') +
-      '<div class="tt-preview"><div class="tt-kicker">' + esc(deckSeasons(ui.region).map(function (id) { return REGIONS[id].season; }).join(' + ')) + ' · TOP 3 BY TOXIC RATING</div><div class="tt-preview-row">' +
-      pool.slice().sort(function (a, b) { return b.toxic - a.toxic; }).slice(0, 3).map(function (c) { return cardHTML(c.id, { deck: myDeck() }); }).join('') + '</div></div>';
+      '<div class="tt-preview"><div class="tt-kicker">' + esc(deckSeasons(ui.region).map(function (id) { return REGIONS[id].season; }).join(' + ')) + ' · TOP 3 BY ' + (isUltimate(ui.gmode) ? 'ANGUS' : 'TOXIC') + ' RATING</div><div class="tt-preview-row">' +
+      pool.slice().sort(function (a, b) { var k = isUltimate(ui.gmode) ? 'angus' : 'toxic'; return (+b[k] || 0) - (+a[k] || 0); }).slice(0, 3).map(function (c) { return cardHTML(c.id, { deck: myDeck() }); }).join('') + '</div></div>';
   }
 
   // Copy to the clipboard (with a fallback for browsers without the clipboard API).
@@ -744,6 +851,19 @@
       try { localStorage.setItem('pcmt-trumps-region', ui.region); } catch (x) {}
       ui.error = ''; return render();
     }
+    var mp = e.target.closest('[data-mode-pick], [data-stat-pick]');
+    if (mp && !mp.disabled) {
+      var scope = mp.closest('[data-scope]').getAttribute('data-scope'), roomSet = scope === 'room';
+      if (roomSet && !(ui.mode === 'online' && ui.room && !ui.room.started && !ui.final)) return;
+      var curMode = roomSet ? modeOf(ui.state) : ui.gmode, curStats = statKeys('ultimate', roomSet ? ui.state.stats : ui.gstats);
+      var nm = mp.getAttribute('data-mode-pick') || curMode, ns = curStats.slice(), sk = mp.getAttribute('data-stat-pick');
+      if (sk) { var at2 = ns.indexOf(sk); if (at2 >= 0) { if (ns.length <= MIN_STATS) return; ns.splice(at2, 1); } else ns.push(sk); ns = statKeys('ultimate', ns); }
+      if (nm === curMode && ns.join() === curStats.join()) return;
+      if (roomSet) return setRoom(ui.room.region, limitOf(ui.state), nm, ns);
+      ui.gmode = nm; ui.gstats = ns;
+      try { localStorage.setItem('pcmt-trumps-mode', nm); localStorage.setItem('pcmt-trumps-stats', JSON.stringify(ns)); } catch (x) {}
+      return render();
+    }
     var pack = e.target.closest('[data-room-pack]');
     if (pack && ui.mode === 'online' && ui.room && !ui.room.started && !ui.final) {   // the host toggles a pack; at least one stays
       var pid = pack.getAttribute('data-room-pack'), packs = deckSeasons(ui.room.region), pat = packs.indexOf(pid);
@@ -774,7 +894,8 @@
     if (a === 'bot' || a === 'again') {
       var region = a === 'again' ? ui.state.region : ui.region;
       ui.mode = 'bot'; ui.me = 0; ui.names = ['You', 'Bot']; ui.seen = 0; ui.error = ''; ui.dealt = 0; ui.revealed = 0; ui.collecting = false;
-      ui.state = newGame(region, (Math.random() * 4294967296) >>> 0, 0, a === 'again' ? limitOf(ui.state) : ui.rounds); render(); // you always pick first against the bot
+      var opts = a === 'again' ? { mode: modeOf(ui.state), stats: ui.state.stats } : { mode: ui.gmode, stats: ui.gstats };
+      ui.state = newGame(region, (Math.random() * 4294967296) >>> 0, 0, a === 'again' ? (ui.state.mode === 'greed' ? ui.rounds : limitOf(ui.state)) : ui.rounds, 2, opts); render(); // you always pick first against the bot
     } else if (a === 'next') {
       if (!ui.collecting) collect();
     } else if (a === 'back') {
@@ -791,7 +912,7 @@
     } else if (a === 'start') {
       var R = ui.room; if (!R || ui.busy) return;
       ui.busy = true; ui.error = ''; render();
-      var dealt = newGame(R.region, (Math.random() * 4294967296) >>> 0, undefined, limitOf(R.state), (R.players || []).length);
+      var dealt = newGame(R.region, (Math.random() * 4294967296) >>> 0, undefined, limitOf(R.state), (R.players || []).length, { mode: modeOf(R.state), stats: R.state.stats });
       rpc('trumps_start', { p_code: R.code, p_version: ui.version, p_state: dealt }).then(function (v) {
         ui.busy = false; ui.version = v; ui.room.started = true; ui.room.state = ui.state = dealt; ui.seed = dealt.seed; ui.final = null; ui.seen = 0; ui.dealt = 0; ui.revealed = 0; render();
       }).catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
@@ -799,7 +920,9 @@
       signIn();
     } else if (a === 'create') {
       ui.busy = true; ui.error = ''; render();
-      rpc('trumps_create', { p_region: ui.region, p_state: { region: ui.region, limit: ui.rounds, lobby: true } })
+      var made = { region: ui.region, limit: ui.rounds, lobby: true };
+      if (ui.gmode !== 'classic') { made.mode = ui.gmode; made.stats = statKeys(ui.gmode, ui.gstats); }
+      rpc('trumps_create', { p_region: ui.region, p_state: made })
         .then(function (code) { return api('/rest/v1/trumps_rooms?code=eq.' + encodeURIComponent(code) + '&select=*'); })
         .then(function (rows) { ui.busy = false; enterRoom(rows[0]); })
         .catch(function (err) { ui.busy = false; ui.error = err.message; render(); });
@@ -837,7 +960,7 @@
 
   // ---------- start ----------
   // cardHTML: the backend's View cards window draws cards exactly as they look here.
-  window.PCMT_TRUMPS = { newGame: newGame, play: play, botPick: botPick, STATS: STATS, ROUND_LIMIT: ROUND_LIMIT, cards: CARDS, cardHTML: cardHTML, deckCards: deckCards, tierOf: tierOf, TIERS: TIERS };
+  window.PCMT_TRUMPS = { newGame: newGame, play: play, botPick: botPick, STATS: STATS, ALL_STATS: ALL_STATS, MODES: MODES, statsOf: statsOf, splotOf: splotOf, deckStrength: deckStrength, ROUND_LIMIT: ROUND_LIMIT, cards: CARDS, cardHTML: cardHTML, deckCards: deckCards, tierOf: tierOf, TIERS: TIERS };
   function start() {
     if (!$('tt-app')) return;   // loaded on a page without the game (backend.html, for cardHTML): nothing to start
     takeRedirectTokens();
