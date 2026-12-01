@@ -94,7 +94,7 @@ async function playOut(P) {
   check(room.region === 'nas4', 'packs toggle off, and the last one stays: ' + room.region);
   // MVP VS Ultimate: the host picks the mode and stats; the guest sees them
   await A.pg.click('[data-mode-pick="ultimate"]'); await sleep(400);
-  for (const k of ['hs', 'deaths', 'assists']) { await A.pg.click(`[data-stat-pick="${k}"]`); await sleep(400); }
+  for (const k of ['hs', 'deaths', 'toxic', 'assists']) { await A.pg.click(`[data-stat-pick="${k}"]`); await sleep(400); }
   check(room.state.mode === 'ultimate' && room.state.stats.join() === 'acs,kast,angus,maps,splot,stamina', 'host set Ultimate: ' + (room.state.stats || []).join());
   await sleep(1800);
   check(/MVP VS Ultimate .*Angus rating, Maps played, Spontaneous Splot, Stamina/.test(await B.pg.textContent('.tt-wait')), 'guest sees Ultimate and its stats');

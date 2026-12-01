@@ -23,9 +23,10 @@ const mock = r => r.fulfill({ status: 200, contentType: 'application/json', body
       const T = window.PCMT_TRUMPS, out = {};
       const g = T.newGame('nas4', 7, 0, 60, 2, { mode: 'ultimate', stats: ['stamina', 'acs', 'splot'] });
       out.stats = g.stats.join();
-      out.wrongStat = T.play(g, 'toxic').round === g.round;              // Toxic isn't in Ultimate
+      out.wrongStat = T.play(g, 'toxic').round === g.round;              // not one of the picked stats
+      out.toxicPick = T.newGame('nas4', 7, 0, 60, 2, { mode: 'ultimate', stats: ['toxic', 'angus', 'acs'] }).stats.join();
       out.classic = T.statsOf(T.newGame('nas4', 7)).join();
-      out.tooFew = T.newGame('nas4', 7, 0, 60, 2, { mode: 'ultimate', stats: ['acs'] }).stats.length;   // fewer than 3: all 9
+      out.tooFew = T.newGame('nas4', 7, 0, 60, 2, { mode: 'ultimate', stats: ['acs'] }).stats.length;   // fewer than 3: all 10
       // Splot: 1 to 50, the same for a card in the same game, different across games
       const ids = T.cards.nas4.map(c => c.id), vals = [];
       for (let seed = 1; seed <= 300; seed++) ids.forEach(id => vals.push(T.splotOf(seed, id)));
@@ -61,7 +62,8 @@ const mock = r => r.fulfill({ status: 200, contentType: 'application/json', body
     check(r.stats === 'acs,splot,stamina', 'Ultimate plays the picked stats in card order (' + r.stats + ')');
     check(r.wrongStat, 'a stat not in the game does nothing');
     check(r.classic === 'acs,kast,hs,deaths,toxic', 'Classic keeps its five stats');
-    check(r.tooFew === 9, 'fewer than 3 picked falls back to all 9');
+    check(r.tooFew === 10, 'fewer than 3 picked falls back to all 10');
+    check(r.toxicPick === 'acs,toxic,angus', 'Toxic and Angus rating can both be picked (' + r.toxicPick + ')');
     check(r.splotRange === '1-50' && r.splotSpread === 50, 'Spontaneous Splot covers 1 to 50 (' + r.splotRange + ')');
     check(r.splotSame && r.splotVaries, 'Splot is fixed per card per game and differs between cards');
     check(r.splotRound, 'a Splot round goes to the higher number');
@@ -81,8 +83,8 @@ const mock = r => r.fulfill({ status: 200, contentType: 'application/json', body
     await pg.goto(`${BASE}/mvp-vs.html`); await pg.waitForTimeout(800);
     await pg.click('[data-mode-pick="ultimate"]');
     const picks = await pg.$$eval('[data-stat-pick]', a => a.map(x => x.getAttribute('aria-pressed')));
-    check(picks.length === 9 && picks.every(x => x === 'true'), w + 'px: Ultimate shows 9 stats, all on');
-    for (const k of ["acs", "kast", "hs", "deaths", "maps", "assists", "stamina"]) await pg.click(`[data-stat-pick="${k}"]`, { force: true });   // the last ones stay
+    check(picks.length === 10 && picks.every(x => x === 'true'), w + 'px: Ultimate shows 10 stats, all on');
+    for (const k of ["acs", "kast", "hs", "deaths", "toxic", "maps", "assists", "stamina"]) await pg.click(`[data-stat-pick="${k}"]`, { force: true });   // the last ones stay
     const on = await pg.$$eval('[data-stat-pick][aria-pressed="true"]', a => a.map(x => x.getAttribute('data-stat-pick')));
     check(on.length === 3, w + 'px: can\'t go below 3 stats (' + on.join(',') + ')');
     const rows = await pg.$$eval('.tt-preview .tt-card:first-child .tt-stat-l', a => a.map(x => x.textContent));

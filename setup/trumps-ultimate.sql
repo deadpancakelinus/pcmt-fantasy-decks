@@ -27,13 +27,13 @@ begin
   if p_region !~ '^(na|emea)(s[0-9]{1,2})?(\+(na|emea)s[0-9]{1,2}){0,15}$' then raise exception 'Unknown deck.'; end if;
   if p_limit is null or p_limit < 1 or p_limit > 999 then raise exception 'Rounds go from 1 to 999.'; end if;
   if p_mode is not null and p_mode not in ('classic', 'ultimate', 'greed') then raise exception 'Unknown mode.'; end if;
-  if p_stats is not null and (cardinality(p_stats) < 3 or cardinality(p_stats) > 9 or exists (select 1 from unnest(p_stats) k
-      where k not in ('acs', 'kast', 'hs', 'deaths', 'angus', 'maps', 'splot', 'assists', 'stamina'))) then
+  if p_stats is not null and (cardinality(p_stats) < 3 or cardinality(p_stats) > 10 or exists (select 1 from unnest(p_stats) k
+      where k not in ('acs', 'kast', 'hs', 'deaths', 'toxic', 'angus', 'maps', 'splot', 'assists', 'stamina'))) then
     raise exception 'Pick at least 3 of the Ultimate stats.';
   end if;
   extra := case when p_mode is null then '{}'::jsonb
                 when p_mode = 'classic' then '{}'::jsonb
-                else jsonb_build_object('mode', p_mode, 'stats', to_jsonb(coalesce(p_stats, array['acs','kast','hs','deaths','angus','maps','splot','assists','stamina']))) end;
+                else jsonb_build_object('mode', p_mode, 'stats', to_jsonb(coalesce(p_stats, array['acs','kast','hs','deaths','toxic','angus','maps','splot','assists','stamina']))) end;
   update public.trumps_rooms
      set region = p_region,
          state = (case when p_mode is null then coalesce(state, '{}'::jsonb) else coalesce(state, '{}'::jsonb) - 'mode' - 'stats' end)

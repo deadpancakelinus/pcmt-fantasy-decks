@@ -11,8 +11,8 @@
   // One deck per season (PCMT_TRUMPS_SEASONS, current seasons first): label "NA S4", season "S4 NA", the region's logo.
   var REGIONS = {}, SEASON_LIST = (window.PCMT_TRUMPS_SEASONS || []).filter(function (x) { return CARDS[x.id] && CARDS[x.id].length; });
   SEASON_LIST.forEach(function (x) { REGIONS[x.id] = { label: x.label, season: x.season, logo: x.logo, past: !x.current, region: x.region }; });
-  // Every stat a card can show. Classic MVP VS plays the first five; MVP VS Ultimate swaps Toxic rating for Angus rating
-  // and the host picks which of the Ultimate stats are on the cards (at least 3). Spontaneous Splot isn't a PCMT.gg stat:
+  // Every stat a card can show. Classic MVP VS plays the first five; in MVP VS Ultimate the host picks which of all ten
+  // are on the cards (at least 3), Toxic and Angus rating included. Spontaneous Splot isn't a PCMT.gg stat:
   // every card gets a random 1 to 50 for each game, from the game's seed, so every player sees the same number.
   var ALL_STATS = [
     { k: 'acs', label: 'ACS', fmt: String },
@@ -29,7 +29,7 @@
   var STAT_BY_KEY = {};
   ALL_STATS.forEach(function (s) { STAT_BY_KEY[s.k] = s; });
   var CLASSIC_STATS = ['acs', 'kast', 'hs', 'deaths', 'toxic'];
-  var ULTIMATE_STATS = ['acs', 'kast', 'hs', 'deaths', 'angus', 'maps', 'splot', 'assists', 'stamina'];
+  var ULTIMATE_STATS = ['acs', 'kast', 'hs', 'deaths', 'toxic', 'angus', 'maps', 'splot', 'assists', 'stamina'];
   var MIN_STATS = 3, GREED_ROUNDS = 10;   // GREED: 10 rounds for every player in the game
   var STATS = CLASSIC_STATS.map(function (k) { return STAT_BY_KEY[k]; });
   var MODES = { classic: 'Classic', ultimate: 'MVP VS Ultimate', greed: 'Ultimate · GREED' };
