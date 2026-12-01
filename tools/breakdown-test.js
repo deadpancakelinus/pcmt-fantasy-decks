@@ -31,7 +31,7 @@ let bad = 0; const check = (ok, msg) => { if (!ok) { bad++; console.log('FAIL ' 
   check(await pg.$$eval('.bd-row', e => e.length) > 20, 'the store\'s players should be listed');
   await pg.click('.bd-row .bd-chip-game >> nth=0');
   check(await pg.isVisible('#bd-win') && /vs/.test(await pg.textContent('#bd-win-title')), 'a game should open its table');
-  check(await pg.$$eval('.bd-table tbody tr', e => e.length) === 21, 'the table should have every scoring event');
+  check(await pg.$$eval('.bd-table tbody tr', e => e.length) === 25, 'the table should have every scoring event');
   await pg.keyboard.press('Escape');
   check(await pg.isHidden('#bd-win'), 'Escape should close the window');
   await pg.click('.bd-row .bd-chip-map >> nth=0');

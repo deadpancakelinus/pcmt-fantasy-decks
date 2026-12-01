@@ -94,9 +94,15 @@
   var ROLES = ['duelist', 'controller', 'initiator', 'sentinel'];
   // Scoring (same as the Guide and setup/vp-setup.sql vp_series_points). toxic = places 1-3 by PCMT.gg's Toxic rating (RT).
   var SCORING = { kill: 1, per5MapKills: 1, assist: 0.5, firstBlood: 0.5, toxic: [3, 2, 1], topKast: 1, topAcs: 2, seriesScore: { '2-0': 2, '3-0': 3, '3-1': 1 }, mapWin: 1,
-                  fourK: 1, fiveK: 3, flawless: 7, shutout: -5, zeroKillMap: -5, winBy4: 1, winBy10: 2, per50Adr: 1 };
+                  fourK: 1, fiveK: 3, flawless: 7, shutout: -5, zeroKillMap: -5, winBy4: 1, winBy10: 2, per50Adr: 1,
+                  clutch: [1, 2, 6, 12] };   // clutch: 1v2, 1v3, 1v4, 1v5
   // 4Ks and 5Ks (entered on the backend) count from this gameweek on.
   var MULTI_FROM = Date.parse('2026-10-19T09:00:00Z');
+  // Clutches (setup/clutches.sql, from Riot's match data) count for NA from Season 4 on.
+  var CLUTCH_FROM = Date.parse('2026-11-18T00:00:00Z');
+  // A series' clutches: { <player id>: [1v2s, 1v3s, 1v4s, 1v5s] }, or {} where they don't count.
+  function clutchesOf(r) { return (r.clutch && String(r.region || 'NA').toUpperCase() === 'NA' && Date.parse(r.start) >= CLUTCH_FROM && r.clutch) || {}; }
+  function clutchPts(c, S) { var t = 0; for (var i = 0; i < 4; i++) t += (+(c && c[i]) || 0) * S.clutch[i]; return t; }
   var DAY = 86400000;
 
   // ---------- defaults so pages always have something to read ----------
@@ -174,7 +180,7 @@
 
   // One series: { <player id>: points }. r.stats[id] = [K, D, A, FK, ACS, KAST, ADR, RT] (series totals),
   // r.maps = [{ map, a: rounds won by team a, b: rounds won by team b, k: { <player id>: kills on that map } }],
-  // r.multi[id] = [4Ks, 5Ks].
+  // r.multi[id] = [4Ks, 5Ks], r.clutch[id] = [1v2s, 1v3s, 1v4s, 1v5s].
   function seriesPoints(r) {
     var out = {}, S = SCORING, st = r.stats || {}, ids = Object.keys(st), maps = r.maps || [];
     var num = function (x) { return +x || 0; }, has = function (x) { return x != null && x !== ''; };
@@ -208,6 +214,7 @@
       if (side && p.team === r.winner) pts += seriesBonus;
       var c = mk[k];
       if (c) pts += num(c[0]) * S.fourK + num(c[1]) * S.fiveK;
+      pts += clutchPts(clutchesOf(r)[k], S);
       out[k] = pts;
     });
     return out;
@@ -799,7 +806,11 @@
     { key: 's30', label: 'Series won 3-0 (Bo5)', per: 'series', pts: function (S) { return S.seriesScore['3-0'] || 0; } },
     { key: 's31', label: 'Series won 3-1 (Bo5)', per: 'series', pts: function (S) { return S.seriesScore['3-1'] || 0; } },
     { key: 'k4', label: '4K', per: 'each', pts: function (S) { return S.fourK; } },
-    { key: 'k5', label: '5K (ace)', per: 'each', pts: function (S) { return S.fiveK; } }
+    { key: 'k5', label: '5K (ace)', per: 'each', pts: function (S) { return S.fiveK; } },
+    { key: 'c2', label: 'Clutch 1v2', per: 'each', pts: function (S) { return S.clutch[0]; } },
+    { key: 'c3', label: 'Clutch 1v3', per: 'each', pts: function (S) { return S.clutch[1]; } },
+    { key: 'c4', label: 'Clutch 1v4', per: 'each', pts: function (S) { return S.clutch[2]; } },
+    { key: 'c5', label: 'Clutch 1v5', per: 'each', pts: function (S) { return S.clutch[3]; } }
   ];
   function seriesBreakdown(r, id) {
     var S = SCORING, st = r.stats || {}, x = st[id], p = BY_ID[id], ids = Object.keys(st), maps = r.maps || [];
@@ -836,6 +847,7 @@
       if (S.seriesScore[sc]) add(game, sc === '2-0' ? 's20' : sc === '3-0' ? 's30' : 's31', 1);
     }
     var c = mk[id]; if (c) { add(game, 'k4', num(c[0])); add(game, 'k5', num(c[1])); }
+    var cc = clutchesOf(r)[id]; if (cc) ['c2', 'c3', 'c4', 'c5'].forEach(function (k, i) { add(game, k, num(cc[i])); });
     var val = {}; BD_EVENTS.forEach(function (e) { val[e.key] = e.pts(S); });
     var sum = function (rows) { var t = 0; Object.keys(rows).forEach(function (k) { t += rows[k] * val[k]; }); return Math.round(t * 10) / 10; };
     outMaps.forEach(function (m) { m.pts = sum(m.rows); });
@@ -850,13 +862,25 @@
 
   // Series key used by the multikills table: start|a|b, exactly as in data.js.
   function seriesKey(m) { return m.start + '|' + m.a + '|' + m.b; }
-  function attachMulti(rows) {
+  // 4Ks/5Ks (multikills) and clutches (clutches) per series. Rows keyed to a sub (~name) move to the player the sub
+  // stood in for (r.subs, from applySubs), like the sub's kills.
+  function bySeries(rows, cols) {
     var by = {};
     (rows || []).forEach(function (x) {
-      var v = [x.k4 || 0, x.k5 || 0];
+      var v = cols.map(function (c) { return +x[c] || 0; });
       if (v.some(Boolean)) (by[x.series] = by[x.series] || {})[x.player] = v;
     });
-    (window.PCMT_RESULTS || []).forEach(function (r) { r.multi = by[seriesKey(r)] || {}; });
+    return by;
+  }
+  function forPlayers(r, rows) {
+    var o = {};
+    Object.keys(rows || {}).forEach(function (k) { o[k] = rows[k]; });
+    Object.keys(r.subs || {}).forEach(function (id) { var k = '~' + r.subs[id]; if (o[k] && !o[id]) { o[id] = o[k]; delete o[k]; } });
+    return o;
+  }
+  function attachMulti(rows, clutchRows) {
+    var mk = bySeries(rows, ['k4', 'k5']), cl = bySeries(clutchRows, ['c2', 'c3', 'c4', 'c5']);
+    (window.PCMT_RESULTS || []).forEach(function (r) { var k = seriesKey(r); r.multi = forPlayers(r, mk[k]); r.clutch = forPlayers(r, cl[k]); });
   }
   window.PCMT_SERIES_KEY = seriesKey;
 
@@ -930,6 +954,8 @@
       var unlocks = me ? api('/rest/v1/user_unlocks?select=unlock').catch(function () { return []; }) : Promise.resolve([]);
       // 4Ks and 5Ks per series (public; empty until setup/vp-setup.sql has been run)
       var multi = !needDecks && !/(^|\/)deck-breakdown(\.html)?$/.test(location.pathname) ? Promise.resolve([]) : apiAll('/rest/v1/multikills?select=series,player,k4,k5&order=series,player').catch(function () { return []; });
+      // Clutches per series (public; empty until setup/clutches.sql has been run)
+      var clutch = !needDecks && !/(^|\/)deck-breakdown(\.html)?$/.test(location.pathname) ? Promise.resolve([]) : apiAll('/rest/v1/clutches?select=series,player,c2,c3,c4,c5&order=series,player').catch(function () { return []; });
       var prices = apiAll('/rest/v1/player_price_changes?select=player,price,changed_at&order=changed_at.asc,id.asc').catch(function () { return []; });
       var admin = me ? api('/rest/v1/pcmt_admins?select=user_id&user_id=eq.' + me.id).catch(function () { return []; }) : Promise.resolve([]);
       // Pick'ems page: who may see it while it's closed, your picks, the standings and each bracket's settings
@@ -964,7 +990,7 @@
       // New users' own NA locks (setup/new-users.sql; empty until it's run)
       var late = !needDecks ? Promise.resolve([]) : api('/rest/v1/rpc/pcmt_late_locks', { method: 'POST', body: {} }).catch(function () { return []; });
       return Promise.all([decks, profiles, unlocks, null, multi, admin, null, null, null, prices, null, staff,   // (3, 6-8, 10: Credits and cards, removed Nov 23 2026)
-        picks, pkEvents, pkBoard, removed, subs, note, niche, dTeams, dPlayers, myProfile, season, extraGames, late, ladder]);
+        picks, pkEvents, pkBoard, removed, subs, note, niche, dTeams, dPlayers, myProfile, season, extraGames, late, ladder, clutch]);
     }).then(function (res) {
       applyDeckEdits(res[19], res[20]);
       useUsername((res[21] || [])[0]);
@@ -983,7 +1009,7 @@
       window.PCMT_NICHE = {};
       (res[18] || []).forEach(function (x) { window.PCMT_NICHE[x[0]] = x[1].map(function (r) { return { id: r.user_id, name: r.name, avatar: pk[r.user_id] || '', points: r.points, picked: r.picked, me: !!me && r.user_id === me.id }; }); });
       applySubs(window.PCMT_SUBS);
-      attachMulti(res[4] || []);
+      attachMulti(res[4] || [], res[26] || []);
       PRICE_LOG = (res[9] || []).map(function (c) { return { player: c.player, price: c.price == null ? null : +c.price, t: Date.parse(c.changed_at) }; });
       // Today's prices everywhere on the site (The Deck, packs, budget): window.PCMT_PRICES = { <player id>: price }
       window.PCMT_PRICES = {};

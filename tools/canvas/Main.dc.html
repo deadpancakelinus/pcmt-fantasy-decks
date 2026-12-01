@@ -1755,8 +1755,11 @@ var PCMT_RESULTS = [
 // Scoring (same as the Guide). toxic = places 1-3 by RT in the series.
 // 4Ks and 5Ks are entered on the backend (r.multi = { <player id>: [4Ks, 5Ks] }), counted from the Oct 19 2026 gameweek on.
 var PCMT_SCORING = { kill: 1, per5MapKills: 1, assist: 0.5, firstBlood: 0.5, toxic: [3, 2, 1], topKast: 1, topAcs: 2, seriesScore: { '2-0': 2, '3-0': 3, '3-1': 1 }, mapWin: 1,
-                        fourK: 1, fiveK: 3, flawless: 7, shutout: -5, zeroKillMap: -5, winBy4: 1, winBy10: 2, per50Adr: 1 };
+                        fourK: 1, fiveK: 3, flawless: 7, shutout: -5, zeroKillMap: -5, winBy4: 1, winBy10: 2, per50Adr: 1,
+                        clutch: [1, 2, 6, 12] };   // clutch: 1v2, 1v3, 1v4, 1v5
 var PCMT_MULTI_FROM = Date.parse('2026-10-19T09:00:00Z');
+// Clutches (r.clutch = { <player id>: [1v2s, 1v3s, 1v4s, 1v5s] }, from Riot's match data) count for NA from Season 4 on.
+var PCMT_CLUTCH_FROM = Date.parse('2026-11-18T00:00:00Z');
 // One series: { <player id>: points }. r.stats[id] = [K, D, A, FK, ACS, KAST, ADR, RT] (series totals),
 // r.maps = [{ map, a: rounds won by team a, b: rounds won by team b, k: { <player id>: kills on that map } }],
 // r.multi[id] = [4Ks, 5Ks].
@@ -1795,6 +1798,8 @@ function pcmtSeriesPoints(r) {
     if (side && p.team === r.winner) pts += seriesBonus;
     var c = mk[k];
     if (c) pts += num(c[0]) * S.fourK + num(c[1]) * S.fiveK;
+    var cc = r.clutch && String(r.region || 'NA').toUpperCase() === 'NA' && Date.parse(r.start) >= PCMT_CLUTCH_FROM ? r.clutch[k] : null;
+    if (cc) for (var ci = 0; ci < 4; ci++) pts += num(cc[ci]) * S.clutch[ci];
     out[k] = pts;
   });
   return out;

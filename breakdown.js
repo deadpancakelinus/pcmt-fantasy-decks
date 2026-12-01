@@ -149,10 +149,10 @@
       x.p.team + ' vs ' + b.opp + ' · ' + (won ? 'won' : 'lost') + (score ? ' (' + score + ')' : '')) + ' · ' + when(r) + (x.g.stage ? ' · NA Stage 1' : '')) +
       (r.url ? ' · <a href="' + esc(r.url) + '" target="_blank" rel="noopener">PCMT.gg</a>' : '');
     $('bd-win-body').innerHTML = tableHTML(b, mapIdx) +
-      (m ? '<p class="bd-foot">Toxic rating, top ACS and KAST, ADR, the series score and 4Ks/5Ks count for the whole game.' + (b.mapStats ? '' : ' Assists and first bloods for each map aren’t in yet: they show in the game’s table.') + '</p>' +
+      (m ? '<p class="bd-foot">Toxic rating, top ACS and KAST, ADR, the series score, 4Ks/5Ks and clutches count for the whole game.' + (b.mapStats ? '' : ' Assists and first bloods for each map aren’t in yet: they show in the game’s table.') + '</p>' +
         '<div class="bd-win-actions"><button type="button" class="bd-btn" data-game="' + esc(key) + '">Open the whole game</button></div>' :
         '<p class="bd-foot">Kills, assists and first bloods are scored from the game’s totals on PCMT.gg' + (b.mapStats ? '; a map’s own numbers can differ by one when PCMT.gg’s map and game totals don’t match.' : '.') +
-        ' Game: the count for the whole game. 4Ks and 5Ks are entered by the PCMT Team after each game.</p>' +
+        ' Game: the count for the whole game. 4Ks, 5Ks and clutches come in after each game.</p>' +
         '<div class="bd-win-actions">' + b.maps.map(function (z, i) { return '<button type="button" class="bd-btn ghost" data-map="' + esc(key + '|' + i) + '">' + esc(z.map) + '</button>'; }).join('') + '</div>');
     var win = $('bd-win');
     if (win.hidden) { lastFocus = document.activeElement; win.hidden = false; document.body.classList.add('bd-modal'); }
