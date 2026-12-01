@@ -1,7 +1,7 @@
 -- MVP VS Ultimate and points (Dec 2026). Run after trumps-rooms.sql and trumps-second.sql. Safe to run again.
 --
--- Modes: a room's state can carry mode ('ultimate' or 'greed'; none = Classic) and stats (the Ultimate stats the host
--- picked). The host sets them with trumps_settings before the deal; Back to room and leaving keep them.
+-- Modes: a room's state can carry mode ('ultimate' or 'greed'; none = Classic) and stats (the 5 to 7 Ultimate stats
+-- the host picked). The host sets them with trumps_settings before the deal; Back to room and leaving keep them.
 -- GREED ends after 10 rounds per player with the best average card winning, not the most cards, so for a GREED game the
 -- move that ends it records the winner and second the game worked out (over.winner, over.second).
 -- Points: a win is 2 points and a clear second in a game of 3 or 4 is 1 (a 1v1's second gets nothing). Every game
@@ -11,7 +11,7 @@
 
 alter table public.trumps_results add column if not exists mode text;
 
--- The host's settings before the deal: packs, rounds, mode and the Ultimate stats (at least 3).
+-- The host's settings before the deal: packs, rounds, mode and the Ultimate stats (5 to 7).
 drop function if exists public.trumps_settings(text, int, text, int);
 create or replace function public.trumps_settings(p_code text, p_version int, p_region text, p_limit int,
   p_mode text default null, p_stats text[] default null) returns int
@@ -27,13 +27,13 @@ begin
   if p_region !~ '^(na|emea)(s[0-9]{1,2})?(\+(na|emea)s[0-9]{1,2}){0,15}$' then raise exception 'Unknown deck.'; end if;
   if p_limit is null or p_limit < 1 or p_limit > 999 then raise exception 'Rounds go from 1 to 999.'; end if;
   if p_mode is not null and p_mode not in ('classic', 'ultimate', 'greed') then raise exception 'Unknown mode.'; end if;
-  if p_stats is not null and (cardinality(p_stats) < 3 or cardinality(p_stats) > 10 or exists (select 1 from unnest(p_stats) k
+  if p_stats is not null and (cardinality(p_stats) < 5 or cardinality(p_stats) > 7 or exists (select 1 from unnest(p_stats) k
       where k not in ('acs', 'kast', 'hs', 'deaths', 'toxic', 'angus', 'maps', 'splot', 'assists', 'stamina'))) then
-    raise exception 'Pick at least 3 of the Ultimate stats.';
+    raise exception 'Pick 5 to 7 of the Ultimate stats.';
   end if;
   extra := case when p_mode is null then '{}'::jsonb
                 when p_mode = 'classic' then '{}'::jsonb
-                else jsonb_build_object('mode', p_mode, 'stats', to_jsonb(coalesce(p_stats, array['acs','kast','hs','deaths','toxic','angus','maps','splot','assists','stamina']))) end;
+                else jsonb_build_object('mode', p_mode, 'stats', to_jsonb(coalesce(p_stats, array['acs','kast','hs','deaths','toxic','angus','splot']))) end;
   update public.trumps_rooms
      set region = p_region,
          state = (case when p_mode is null then coalesce(state, '{}'::jsonb) else coalesce(state, '{}'::jsonb) - 'mode' - 'stats' end)

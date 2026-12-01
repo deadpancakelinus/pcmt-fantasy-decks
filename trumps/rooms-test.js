@@ -94,10 +94,10 @@ async function playOut(P) {
   check(room.region === 'nas4', 'packs toggle off, and the last one stays: ' + room.region);
   // MVP VS Ultimate: the host picks the mode and stats; the guest sees them
   await A.pg.click('[data-mode-pick="ultimate"]'); await sleep(400);
-  for (const k of ['hs', 'deaths', 'toxic', 'assists']) { await A.pg.click(`[data-stat-pick="${k}"]`); await sleep(400); }
-  check(room.state.mode === 'ultimate' && room.state.stats.join() === 'acs,kast,angus,maps,splot,stamina', 'host set Ultimate: ' + (room.state.stats || []).join());
+  for (const k of ['hs', 'deaths', 'stamina']) { await A.pg.click(`[data-stat-pick="${k}"]`); await sleep(400); }
+  check(room.state.mode === 'ultimate' && room.state.stats.join() === 'acs,kast,toxic,angus,splot,stamina', 'host set Ultimate: ' + (room.state.stats || []).join());
   await sleep(1800);
-  check(/MVP VS Ultimate .*Angus rating, Maps played, Spontaneous Splot, Stamina/.test(await B.pg.textContent('.tt-wait')), 'guest sees Ultimate and its stats');
+  check(/MVP VS Ultimate .*Toxic rating, Angus rating, Spontaneous Splot, Stamina/.test(await B.pg.textContent('.tt-wait')), 'guest sees Ultimate and its stats');
   check(!(await B.pg.$('[data-mode-pick]')), 'guest can\'t change the mode');
   await A.pg.screenshot({ path: SHOTS + '/room-host.png' }); await B.pg.screenshot({ path: SHOTS + '/room-guest.png' });
   await A.pg.click('[data-act="start"]'); await sleep(1800);
@@ -113,7 +113,7 @@ async function playOut(P) {
   check(room.state.mode === 'ultimate' && room.state.stats.length === 6, 'the deal carries the mode and stats');
   await sleep(1500);
   const guestRows = await B.pg.$$eval('.tt-card:not(.tt-back) .tt-stat-l', a => a.map(x => x.textContent));
-  check(guestRows.length === 6 && guestRows.some(t => /Splot/.test(t)) && !guestRows.some(t => /Toxic/.test(t)), 'guest\'s card shows the 6 Ultimate stats: ' + guestRows.join(' | '));
+  check(guestRows.length === 6 && guestRows.some(t => /Splot/.test(t)) && guestRows.some(t => /Toxic/.test(t)) && !guestRows.some(t => /HS%/.test(t)), 'guest\'s card shows the 6 Ultimate stats: ' + guestRows.join(' | '));
   await playOut([A, B]);
   check(!!room.state.over, 'game finished (' + room.state.over.reason + ')');
   try { await A.pg.waitForSelector('[data-act="back"]', { timeout: 8000 }); } catch (e) { await A.pg.screenshot({ path: SHOTS + '/stuck-a.png' }); await B.pg.screenshot({ path: SHOTS + '/stuck-b.png' }); console.log(await A.pg.textContent('#tt-app')); throw e; } try { await B.pg.waitForSelector('[data-act="back"]', { timeout: 8000 }); } catch (e) { await B.pg.screenshot({ path: SHOTS + '/stuck-b.png' }); console.log(await B.pg.textContent('#tt-app')); throw e; }

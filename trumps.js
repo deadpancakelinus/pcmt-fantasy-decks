@@ -12,7 +12,7 @@
   var REGIONS = {}, SEASON_LIST = (window.PCMT_TRUMPS_SEASONS || []).filter(function (x) { return CARDS[x.id] && CARDS[x.id].length; });
   SEASON_LIST.forEach(function (x) { REGIONS[x.id] = { label: x.label, season: x.season, logo: x.logo, past: !x.current, region: x.region }; });
   // Every stat a card can show. Classic MVP VS plays the first five; in MVP VS Ultimate the host picks which of all ten
-  // are on the cards (at least 3), Toxic and Angus rating included. Spontaneous Splot isn't a PCMT.gg stat:
+  // are on the cards: any 5 to 7, Toxic and Angus rating included (any stat can be traded for any other). Spontaneous Splot isn't a PCMT.gg stat:
   // every card gets a random 1 to 50 for each game, from the game's seed, so every player sees the same number.
   var ALL_STATS = [
     { k: 'acs', label: 'ACS', fmt: String },
@@ -30,7 +30,9 @@
   ALL_STATS.forEach(function (s) { STAT_BY_KEY[s.k] = s; });
   var CLASSIC_STATS = ['acs', 'kast', 'hs', 'deaths', 'toxic'];
   var ULTIMATE_STATS = ['acs', 'kast', 'hs', 'deaths', 'toxic', 'angus', 'maps', 'splot', 'assists', 'stamina'];
-  var MIN_STATS = 3, GREED_ROUNDS = 10;   // GREED: 10 rounds for every player in the game
+  var MIN_STATS = 5, MAX_STATS = 7, GREED_ROUNDS = 10;   // GREED: 10 rounds for every player in the game
+  // Ultimate starts with Classic's five plus Angus rating and Spontaneous Splot; trade any of them for any other.
+  var ULTIMATE_START = ['acs', 'kast', 'hs', 'deaths', 'toxic', 'angus', 'splot'];
   var STATS = CLASSIC_STATS.map(function (k) { return STAT_BY_KEY[k]; });
   var MODES = { classic: 'Classic', ultimate: 'MVP VS Ultimate', greed: 'Ultimate · GREED' };
   function isUltimate(mode) { return mode === 'ultimate' || mode === 'greed'; }
@@ -38,7 +40,7 @@
   function statKeys(mode, picked) {
     if (!isUltimate(mode)) return CLASSIC_STATS.slice();
     var on = ULTIMATE_STATS.filter(function (k) { return (picked || []).indexOf(k) >= 0; });
-    return on.length >= MIN_STATS ? on : ULTIMATE_STATS.slice();
+    return on.length >= MIN_STATS && on.length <= MAX_STATS ? on : ULTIMATE_START.slice();
   }
   function statsOf(s) { return statKeys(s && s.mode, s && s.stats); }
   // ---------- rules engine (pure; both online players run the same code) ----------
@@ -212,7 +214,7 @@
     region: (SEASON_LIST[0] || {}).id || '', rounds: ROUND_LIMIT, mode: 'lobby', state: null, me: 0, seen: 0, busy: false, error: '',
     names: ['You', 'Bot'], room: null, version: 0, poll: null, tester: null, joinCode: '',
     final: null, seed: null, seats: [], backs: {},   // final: a finished online game still on screen (until Back to room)
-    gmode: 'classic', gstats: ULTIMATE_STATS.slice()   // the bot game's mode and Ultimate stats (rooms keep their own)
+    gmode: 'classic', gstats: ULTIMATE_START.slice()   // the bot game's mode and Ultimate stats (rooms keep their own)
   };
   // The seasons picked last time (one or more) and the round count.
   try {
@@ -240,13 +242,13 @@
         return '<button type="button" data-mode-pick="' + m + '" aria-pressed="' + (mode === m) + '"' + dis + '>' + (m === 'classic' ? 'Classic' : m === 'ultimate' ? 'Ultimate' : 'GREED') + '</button>';
       }).join('') + '</div>';
     if (isUltimate(mode)) {
-      html += '<div class="tt-stat-picks" role="group" aria-label="Stats on the cards (pick at least ' + MIN_STATS + ')">' + ULTIMATE_STATS.map(function (k) {
+      html += '<div class="tt-stat-picks" role="group" aria-label="Stats on the cards (pick ' + MIN_STATS + ' to ' + MAX_STATS + ')">' + ULTIMATE_STATS.map(function (k) {
         var on = ks.indexOf(k) >= 0, st = STAT_BY_KEY[k];
-        return '<button type="button" data-stat-pick="' + k + '" aria-pressed="' + on + '"' + (on && ks.length <= MIN_STATS ? ' aria-disabled="true"' : '') + dis + (st.tip ? ' title="' + esc(st.tip) + '"' : '') + '>' + st.label + '</button>';
+        return '<button type="button" data-stat-pick="' + k + '" aria-pressed="' + on + '"' + ((on ? ks.length <= MIN_STATS : ks.length >= MAX_STATS) ? ' aria-disabled="true"' : '') + dis + (st.tip ? ' title="' + esc(st.tip) + '"' : '') + '>' + st.label + '</button>';
       }).join('') + '</div>';
       html += '<p class="tt-mode-note">' + (mode === 'greed'
         ? '<b>GREED:</b> ' + GREED_ROUNDS + ' rounds per player. At the end the best <b>average card</b> wins, not the most cards: every card scores 0 to 100 on how it ranks in its season on the stats in play.'
-        : '<b>MVP VS Ultimate:</b> pick the stats on the cards (at least ' + MIN_STATS + '). Spontaneous Splot is a random 1 to 50 for every card, new each game.') + '</p>';
+        : '<b>MVP VS Ultimate:</b> pick ' + MIN_STATS + ' to ' + MAX_STATS + ' stats for the cards (' + ks.length + ' picked' + (ks.length >= MAX_STATS ? ': untick one to trade it for another' : '') + '). Spontaneous Splot is a random 1 to 50 for every card, new each game.') + '</p>';
     }
     return html + '</div>';
   }
@@ -857,7 +859,7 @@
       if (roomSet && !(ui.mode === 'online' && ui.room && !ui.room.started && !ui.final)) return;
       var curMode = roomSet ? modeOf(ui.state) : ui.gmode, curStats = statKeys('ultimate', roomSet ? ui.state.stats : ui.gstats);
       var nm = mp.getAttribute('data-mode-pick') || curMode, ns = curStats.slice(), sk = mp.getAttribute('data-stat-pick');
-      if (sk) { var at2 = ns.indexOf(sk); if (at2 >= 0) { if (ns.length <= MIN_STATS) return; ns.splice(at2, 1); } else ns.push(sk); ns = statKeys('ultimate', ns); }
+      if (sk) { var at2 = ns.indexOf(sk); if (at2 >= 0) { if (ns.length <= MIN_STATS) return; ns.splice(at2, 1); } else { if (ns.length >= MAX_STATS) return; ns.push(sk); } ns = statKeys('ultimate', ns); }
       if (nm === curMode && ns.join() === curStats.join()) return;
       if (roomSet) return setRoom(ui.room.region, limitOf(ui.state), nm, ns);
       ui.gmode = nm; ui.gstats = ns;
