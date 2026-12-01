@@ -526,7 +526,11 @@
       .then(function (res) {
         return res.text().then(function (txt) {
           var data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-          if (!res.ok) { var err = new Error((data && (data.message || data.msg || data.error_description)) || ('Request failed (' + res.status + ')')); err.status = res.status; throw err; }
+          if (!res.ok) {
+            var msg = (data && (data.message || data.msg || data.error_description)) || ('Request failed (' + res.status + ')');
+            if (!session && opts.method && opts.method !== 'GET' && (res.status === 401 || res.status === 403)) msg = 'Your login ran out. Log in again, then try once more.';
+            var err = new Error(msg); err.status = res.status; throw err;
+          }
           return data;
         });
       });
@@ -550,12 +554,25 @@
     writeSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_at: Date.now() + (+q.get('expires_in') || 3600) * 1000 });
     history.replaceState(null, '', location.pathname + location.search);
   }
+  // Every open tab shares one login. A refresh gives a new refresh token and retires the old one, so a tab that has been
+  // open a while takes the login another tab already refreshed instead of refreshing with the retired one (which fails
+  // and used to log every tab out).
+  function newerStored() {
+    var s = readSession();
+    return s && s.access_token && (!session || (s.refresh_token !== session.refresh_token && s.expires_at > session.expires_at)) ? s : null;
+  }
   function refreshIfNeeded() {
+    var s = newerStored(); if (s) session = s;
     if (!session) return Promise.resolve();
     if (session.expires_at - Date.now() > 120000) return Promise.resolve();
-    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) })
+    var used = session.refresh_token;
+    return fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: used }) })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.access_token) writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 }); else writeSession(null); })
+      .then(function (d) {
+        if (d && d.access_token) return writeSession({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000 });
+        var now = readSession();
+        if (now && now.access_token && now.refresh_token !== used) session = now; else writeSession(null);
+      })
       .catch(function () {});
   }
 
