@@ -575,3 +575,4 @@ Two ways to save it:
 Also in update-3: the dashboard's site health list lost its Credits run line; a leftover reference to it broke the whole backend and was fixed Nov 25 2026.
 
 - Backend Database sheet (backend.html, `pane-db`): every PCMT player in every season, one row per name per region. Season numbers from trumps-cards.js (pcmt.gg/stats), K/D/A per game from series-stats.js, 4Ks/5Ks from `multikills`, clutches from `clutches`, Riot IDs from `riot_ids`, current rank from `riot_ranks` (setup/ranks.sql: fb_rank_fetch checks each player every 3 days, at most 2 a run once an hour, one HenrikDev rank call each). Select a player for their seasons and games.
+- Leftovers removed Dec 2 2026 (setup/remove-leftovers.sql): comp tracking, cards and packs, and Credits (vp_ledger) tables and their functions. Pick'ems no longer writes Credits; its points come from pickem_standings. Don't re-run setup/vp-setup.sql or the old card/comp files: they'd put those back.
