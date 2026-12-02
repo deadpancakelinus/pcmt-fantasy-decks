@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-11-18T03:00:00Z",
-    "a": "FNC",
-    "b": "WBG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/fnc-vs-wbg-s4-group-a-2026-11-18"
-  },
-  {
-    "region": "NA",
     "start": "2026-11-20T01:00:00Z",
     "a": "EDM",
     "b": "CR",
