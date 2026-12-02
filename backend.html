@@ -374,28 +374,39 @@
   html.pcmt-light .brand img { box-shadow: 0 0 0 1px var(--line); }
   @media (max-width: 900px) { html.pcmt-light #st-staff > .side { box-shadow: 12px 0 40px rgba(20, 33, 34, .18); } html.pcmt-light .pane .bar.sticky { box-shadow: 0 -6px 18px rgba(20, 33, 34, .12); } }
 
+  /* Deck tracker (Dashboard) */
+  .dt-sheet { max-height: 640px; }
+  .dt-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+  #dt-table td { vertical-align: top; }
+  #dt-table td:not(.dt-who) { white-space: nowrap; }
+  .dt-n { display: inline-block; min-width: 2ch; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dt-bar { display: inline-block; width: 70px; height: 6px; margin: 0 8px; border-radius: 3px; background: var(--line); vertical-align: 2px; overflow: hidden; }
+  .dt-bar span { display: block; height: 100%; background: var(--accent); }
+  .dt-pct { display: inline-block; min-width: 4ch; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .dt-who { min-width: 260px; max-width: 520px; line-height: 1.5; }
+  .dt-who details { display: inline; } .dt-who summary { display: inline; cursor: pointer; color: var(--accent); }
   /* Database sheet */
-  .db-grid tbody tr { cursor: pointer; }
-  .db-grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .db-grid .db-name { all: unset; cursor: pointer; font-weight: 600; color: var(--ink); }
-  .db-grid .db-name:hover { color: var(--accent); }
-  .db-grid .db-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
-  .db-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line2); font-size: 11px; color: var(--dim); vertical-align: 1px; }
-  .db-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
-  .db-up { color: var(--good); } .db-down { color: var(--bad); }
-  .db-win { width: min(1040px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 22px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--ink); }
-  .db-win[open] { display: flex; flex-direction: column; gap: 14px; overflow: auto; }
-  .db-win > * { flex: none; }
-  .db-grid td { white-space: nowrap; }
-  .db-win::backdrop { background: rgba(0, 0, 0, .7); }
-  .db-win-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-  .db-win h2 { margin: 0; font: 700 28px/1.1 var(--ui); }
-  .db-win h3 { margin: 6px 0 0; }
-  .db-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .db-tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
-  .db-tile b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .db-tile span { font-size: 12px; color: var(--dim); }
-  .db-win-sheet { max-height: 300px; }
+  .pdb-grid tbody tr { cursor: pointer; }
+  .pdb-grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pdb-grid .pdb-name { all: unset; cursor: pointer; font-weight: 600; color: var(--ink); }
+  .pdb-grid .pdb-name:hover { color: var(--accent); }
+  .pdb-grid .pdb-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .pdb-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line2); font-size: 11px; color: var(--dim); vertical-align: 1px; }
+  .pdb-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+  .pdb-up { color: var(--good); } .pdb-down { color: var(--bad); }
+  .pdb-win { width: min(1040px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 22px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--ink); }
+  .pdb-win[open] { display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  .pdb-win > * { flex: none; }
+  .pdb-grid td { white-space: nowrap; }
+  .pdb-win::backdrop { background: rgba(0, 0, 0, .7); }
+  .pdb-win-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .pdb-win h2 { margin: 0; font: 700 28px/1.1 var(--ui); }
+  .pdb-win h3 { margin: 6px 0 0; }
+  .pdb-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .pdb-tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+  .pdb-tile b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pdb-tile span { font-size: 12px; color: var(--dim); }
+  .pdb-win-sheet { max-height: 300px; }
 </style>
 </head>
 <body>
@@ -487,6 +498,26 @@
         <section class="panel"><h2 class="db-h">Site health</h2><ul class="db-list" id="db-health"></ul></section>
       </div>
       <section class="panel"><h2 class="db-h">Pick'ems</h2><div id="db-pickems"></div></section>
+      <section class="panel" aria-labelledby="dt-h">
+        <h2 class="db-h" id="dt-h">Deck tracker</h2>
+        <p class="who" id="dt-sum" style="margin: 4px 0 12px"></p>
+        <div class="toolbar">
+          <label class="field"><span class="kicker">Region</span><select id="dt-region"><option>NA</option><option>EMEA</option></select></label>
+          <label class="field"><span class="kicker">Search</span><input id="dt-search" type="search" placeholder="Player, team or manager" autocomplete="off"></label>
+        </div>
+        <div class="sheet dt-sheet"><table class="grid" id="dt-table">
+          <thead><tr>
+            <th scope="col"><button type="button" class="sort" data-k="name">Player</button></th>
+            <th scope="col"><button type="button" class="sort" data-k="team">Team</button></th>
+            <th scope="col"><button type="button" class="sort" data-k="role">Role</button></th>
+            <th scope="col" class="num"><button type="button" class="sort" data-k="price">Price</button></th>
+            <th scope="col" class="num"><button type="button" class="sort" data-k="n">In decks</button></th>
+            <th scope="col" class="num"><button type="button" class="sort" data-k="igl">IGL</button></th>
+            <th scope="col">Whose decks</th>
+          </tr></thead>
+          <tbody id="dt-rows"></tbody>
+        </table></div>
+      </section>
     </section>
 
     <!-- ===== Users (setup/users-page.sql) ===== -->
@@ -714,16 +745,16 @@
     <section class="pane" role="tabpanel" id="pane-db" aria-labelledby="tab-db" hidden>
       <p class="note">Every PCMT player in every season, from PCMT.gg's stats (synced hourly) and Riot's match data. Select a player for their seasons and games. Ranks are checked with Riot every 3 days per player.</p>
       <div class="toolbar">
-        <label class="field"><span class="kicker">Search</span><input type="search" id="db-search" placeholder="Player, team or Riot ID" autocomplete="off"></label>
-        <label class="field"><span class="kicker">Region</span><select id="db-region"><option value="">All</option><option>NA</option><option>EMEA</option></select></label>
-        <label class="field"><span class="kicker">Season</span><select id="db-season"><option value="">All seasons</option></select></label>
-        <label class="field"><span class="kicker">Role</span><select id="db-role"><option value="">All</option><option value="duelist">Duelist</option><option value="initiator">Initiator</option><option value="controller">Controller</option><option value="sentinel">Sentinel</option></select></label>
-        <label class="check"><input type="checkbox" id="db-current"> Only current players</label>
+        <label class="field"><span class="kicker">Search</span><input type="search" id="pdb-search" placeholder="Player, team or Riot ID" autocomplete="off"></label>
+        <label class="field"><span class="kicker">Region</span><select id="pdb-region"><option value="">All</option><option>NA</option><option>EMEA</option></select></label>
+        <label class="field"><span class="kicker">Season</span><select id="pdb-season"><option value="">All seasons</option></select></label>
+        <label class="field"><span class="kicker">Role</span><select id="pdb-role"><option value="">All</option><option value="duelist">Duelist</option><option value="initiator">Initiator</option><option value="controller">Controller</option><option value="sentinel">Sentinel</option></select></label>
+        <label class="check"><input type="checkbox" id="pdb-current"> Only current players</label>
         <span class="spacer"></span>
-        <button class="btn ghost" id="db-csv" type="button">Download CSV</button>
+        <button class="btn ghost" id="pdb-csv" type="button">Download CSV</button>
       </div>
-      <p class="msg" id="db-msg" role="status" aria-live="polite"></p>
-      <div class="sheet"><table class="grid db-grid" id="db-table">
+      <p class="msg" id="pdb-msg" role="status" aria-live="polite"></p>
+      <div class="sheet"><table class="grid pdb-grid" id="pdb-table">
         <thead><tr>
           <th><button type="button" class="sort" data-k="name">Player</button></th>
           <th><button type="button" class="sort" data-k="team">Team</button></th>
@@ -740,19 +771,19 @@
           <th><button type="button" class="sort" data-k="elo">Rank</button></th>
           <th><button type="button" class="sort" data-k="peakId">Peak</button></th>
         </tr></thead>
-        <tbody id="db-rows"></tbody>
+        <tbody id="pdb-rows"></tbody>
       </table></div>
-      <dialog class="db-win" id="db-win" aria-labelledby="db-win-name">
-        <div class="db-win-head">
-          <div><h2 id="db-win-name"></h2><p class="note" id="db-win-sub"></p></div>
-          <button class="btn ghost" id="db-win-close" type="button" aria-label="Close">Close</button>
+      <dialog class="pdb-win" id="pdb-win" aria-labelledby="pdb-win-name">
+        <div class="pdb-win-head">
+          <div><h2 id="pdb-win-name"></h2><p class="note" id="pdb-win-sub"></p></div>
+          <button class="btn ghost" id="pdb-win-close" type="button" aria-label="Close">Close</button>
         </div>
-        <div class="db-tiles" id="db-win-tiles"></div>
+        <div class="pdb-tiles" id="pdb-win-tiles"></div>
         <h3 class="kicker">Seasons</h3>
-        <div class="sheet db-win-sheet"><table class="grid" id="db-win-seasons"></table></div>
+        <div class="sheet pdb-win-sheet"><table class="grid" id="pdb-win-seasons"></table></div>
         <h3 class="kicker">Games</h3>
-        <div class="sheet db-win-sheet"><table class="grid" id="db-win-games"></table></div>
-        <p class="note" id="db-win-foot"></p>
+        <div class="sheet pdb-win-sheet"><table class="grid" id="pdb-win-games"></table></div>
+        <p class="note" id="pdb-win-foot"></p>
       </dialog>
     </section>
 
@@ -1793,6 +1824,68 @@
     drawRiot();
   }
 
+  // ---------- Deck tracker (Dashboard) ----------
+  // Every player in the store, how many decks they're in and whose. A manager's deck is their latest save for the
+  // region, the same deck the leaderboard scores; a save from before regions counts for each region it has players from.
+  var DT = { saves: [], err: '' }, dtSort = { key: 'n', dir: -1 };
+  function loadTracker() {
+    return L.apiAll('/rest/v1/deck_history?select=user_id,slots,igl,region,created_at&order=created_at.asc,id.asc')
+      .then(function (r) { DT.saves = r || []; DT.err = ''; }, function (e) { DT.saves = []; DT.err = e.message; });
+  }
+  function dtDecks() {   // { NA: { user_id: save }, EMEA: { ... } }
+    var latest = { NA: {}, EMEA: {} };
+    DT.saves.forEach(function (d) {
+      var ids = Object.keys(d.slots || {}).map(function (k) { return d.slots[k]; }), rgs = d.region ? [d.region] : [];
+      if (!rgs.length) ['NA', 'EMEA'].forEach(function (rg) { if (ids.some(function (id) { return BY_ID[id] && regionOf(BY_ID[id]) === rg; })) rgs.push(rg); });
+      rgs.forEach(function (rg) { if (latest[rg]) latest[rg][d.user_id] = { ids: ids, igl: d.igl }; });
+    });
+    return latest;
+  }
+  function dtRows(rg) {
+    var decks = dtDecks()[rg] || {}, users = Object.keys(decks), held = {}, igl = {}, store = {};
+    users.forEach(function (u) {
+      decks[u].ids.forEach(function (id) { (held[id] = held[id] || []).push(u); });
+      if (decks[u].igl) igl[decks[u].igl] = (igl[decks[u].igl] || 0) + 1;
+    });
+    var rows = PLAYERS_NOW().filter(function (p) { return !REMOVED[p.id] && regionOf(p) === rg; }).map(function (p) {
+      store[p.id] = true;
+      var who = (held[p.id] || []).map(dkName).sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); }), t = teamOf(p.team);
+      return { id: p.id, name: p.name, team: p.team, color: t && t.color, role: role(p), price: current(p.id), n: who.length, pct: users.length ? who.length / users.length : 0, igl: igl[p.id] || 0, who: who };
+    });
+    // decks still holding someone who isn't in the store (removed, or on a retired team)
+    var stale = users.filter(function (u) { return decks[u].ids.some(function (id) { return id && !store[id]; }); }).length;
+    return { rows: rows, decks: users.length, stale: stale };
+  }
+  function drawTracker() {
+    var rg = $('dt-region').value, q = $('dt-search').value.trim().toLowerCase(), d = dtRows(rg);
+    var rows = sortBy(d.rows.filter(function (r) { return !q || (r.name + ' ' + r.team + ' ' + r.who.join(' ')).toLowerCase().indexOf(q) >= 0; }), dtSort.key, dtSort.dir);
+    var inNone = d.rows.filter(function (r) { return !r.n; }).length;
+    $('dt-sum').textContent = DT.err ? 'Couldn\'t load decks: ' + DT.err :
+      d.decks + ' ' + rg + (d.decks === 1 ? ' deck' : ' decks') + ' (each manager\'s latest) · ' + d.rows.length + ' players in the store · ' + inNone + ' in no deck' +
+      (d.stale ? ' · ' + d.stale + (d.stale === 1 ? ' deck still has' : ' decks still have') + ' a player no longer in the store' : '');
+    $('dt-rows').innerHTML = rows.map(function (r) {
+      var shown = r.who.slice(0, 8).map(esc).join(', '), more = r.who.slice(8);
+      return '<tr><td class="strong">' + esc(r.name) + '</td>' +
+        '<td><span class="dt-dot" style="background:' + esc(r.color || '#868686') + '"></span>' + esc(r.team) + '</td>' +
+        '<td>' + esc(cap(r.role)) + '</td><td class="num">' + (r.price == null ? '—' : (+r.price).toFixed(1)) + '</td>' +
+        '<td class="num"><span class="dt-n">' + r.n + '</span><span class="dt-bar" aria-hidden="true"><span style="width:' + Math.round(r.pct * 100) + '%"></span></span><span class="dt-pct">' + Math.round(r.pct * 100) + '%</span></td>' +
+        '<td class="num">' + (r.igl || '') + '</td>' +
+        '<td class="dt-who">' + (r.n ? shown + (more.length ? ' <details><summary>+' + more.length + ' more</summary>' + more.map(esc).join(', ') + '</details>' : '') : '<span class="dim">No decks</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7">No players match.</td></tr>';
+    markSort($('dt-table'), dtSort);
+  }
+  function setupTracker() {
+    $('dt-region').addEventListener('change', drawTracker);
+    $('dt-search').addEventListener('input', drawTracker);
+    $('dt-table').querySelectorAll('button.sort').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-k');
+        dtSort.dir = dtSort.key === k ? -dtSort.dir : (k === 'name' || k === 'team' || k === 'role' ? 1 : -1); dtSort.key = k; drawTracker();
+      });
+    });
+    drawTracker();
+  }
+
   // ---------- Database ----------
   // Every PCMT player in every season. Per-season stats come from the MVP VS cards (trumps-cards.js, read from
   // pcmt.gg/stats by the hourly sync: maps, ACS, KAST, HS%, deaths and assists per map, the Toxic rating, roles played);
@@ -1907,7 +2000,7 @@
     return r.tier ? r.tier + (r.rr != null && r.tier !== 'Unrated' ? ' · ' + r.rr + ' RR' : '') : '—';
   }
   function dbRows() {
-    var q = $('db-search').value.trim().toLowerCase(), reg = $('db-region').value, sid = $('db-season').value, role = $('db-role').value, cur = $('db-current').checked;
+    var q = $('pdb-search').value.trim().toLowerCase(), reg = $('pdb-region').value, sid = $('pdb-season').value, role = $('pdb-role').value, cur = $('pdb-current').checked;
     var people = dbPeople(), rows = [];
     Object.keys(people).forEach(function (k) {
       var pp = people[k];
@@ -1921,27 +2014,27 @@
   }
   function drawDb() {
     var rows = dbRows();
-    $('db-msg').textContent = rows.length + (rows.length === 1 ? ' player' : ' players') + (DB.err ? ' · ' + DB.err : '');
-    $('db-rows').innerHTML = rows.map(function (r) {
+    $('pdb-msg').textContent = rows.length + (rows.length === 1 ? ' player' : ' players') + (DB.err ? ' · ' + DB.err : '');
+    $('pdb-rows').innerHTML = rows.map(function (r) {
       return '<tr data-key="' + esc(r.key) + '">' +
-        '<td><button type="button" class="db-name">' + esc(r.name) + '</button>' + (r.region === 'EMEA' ? '<span class="db-tag">EMEA</span>' : '') + '</td>' +
-        '<td><span class="db-dot" style="background:' + esc(r.color || '#868686') + '"></span>' + esc(r.team) + '</td>' +
+        '<td><button type="button" class="pdb-name">' + esc(r.name) + '</button>' + (r.region === 'EMEA' ? '<span class="pdb-tag">EMEA</span>' : '') + '</td>' +
+        '<td><span class="pdb-dot" style="background:' + esc(r.color || '#868686') + '"></span>' + esc(r.team) + '</td>' +
         '<td class="dim">' + esc(r.seasons) + '</td>' +
         '<td class="num">' + r.maps + '</td><td class="num">' + dbFmt(r.acs) + '</td><td class="num">' + dbFmt(r.kd, 2) + '</td>' +
         '<td class="num">' + (r.kast == null ? '—' : dbFmt(r.kast) + '%') + '</td><td class="num">' + (r.hs == null ? '—' : dbFmt(r.hs) + '%') + '</td>' +
         '<td class="num">' + dbFmt(r.toxic, 2) + '</td><td class="num">' + (r.k4 || '') + '</td><td class="num">' + (r.k5 || '') + '</td><td class="num">' + (r.clutch || '') + '</td>' +
         '<td>' + esc(dbRankText(r.rank)) + '</td><td class="dim">' + esc(dbRankText(r.rank, true)) + '</td></tr>';
     }).join('') || '<tr><td colspan="14">No players match.</td></tr>';
-    markSort($('db-table'), dbSort);
+    markSort($('pdb-table'), dbSort);
   }
   function dbOpen(key) {
     var pp = dbPeople()[key]; if (!pp) return;
     var all = dbRow(pp, '', ''), rk = pp.rank;
-    $('db-win-name').textContent = pp.name;
-    $('db-win-sub').textContent = [pp.region, pp.current ? 'current player · ' + (all.team || '') : 'not on a current team', pp.riot || 'no Riot ID'].join(' · ');
-    var tile = function (v, l) { return '<div class="db-tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
+    $('pdb-win-name').textContent = pp.name;
+    $('pdb-win-sub').textContent = [pp.region, pp.current ? 'current player · ' + (all.team || '') : 'not on a current team', pp.riot || 'no Riot ID'].join(' · ');
+    var tile = function (v, l) { return '<div class="pdb-tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
     var change = rk && rk.last_change != null ? ' (' + (rk.last_change > 0 ? '+' : '') + rk.last_change + ')' : '';
-    $('db-win-tiles').innerHTML =
+    $('pdb-win-tiles').innerHTML =
       tile(dbRankText(rk) + change, 'Current rank' + (rk && rk.fetched_at ? ' · ' + day(rk.fetched_at) : '')) +
       tile(dbRankText(rk, true), 'Peak rank') +
       (rk && rk.act_games != null ? tile(rk.act_wins + '–' + (rk.act_games - rk.act_wins), 'This act W–L') : '') +
@@ -1949,12 +2042,12 @@
       tile(all.roles.map(function (r) { return cap(r.role); }).slice(0, 3).join(' / ') || '—', 'Roles played') +
       tile(all.k4 + ' / ' + all.k5, '4Ks / 5Ks') +
       tile(all.clutch + (all.clutch ? ' (' + all.cl.map(function (n, i) { return n ? n + '×1v' + (i + 2) : ''; }).filter(Boolean).join(', ') + ')' : ''), 'Clutches');
-    $('db-win-seasons').innerHTML = '<thead><tr>' + ['Season', 'Team', 'Roles (maps)', 'Maps', 'ACS', 'K/D/A', 'KAST', 'HS%', 'Deaths/map', 'Toxic', '4K', '5K', 'Clutch'].map(function (h, i) {
+    $('pdb-win-seasons').innerHTML = '<thead><tr>' + ['Season', 'Team', 'Roles (maps)', 'Maps', 'ACS', 'K/D/A', 'KAST', 'HS%', 'Deaths/map', 'Toxic', '4K', '5K', 'Clutch'].map(function (h, i) {
       return '<th class="plain' + (i > 2 ? ' num' : '') + '">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
       all.list.map(function (x) {
         var c = x.cl[0] + x.cl[1] + x.cl[2] + x.cl[3];
-        return '<tr><td class="strong">' + esc(x.label) + (x.champ ? ' <span class="db-tag">Champion</span>' : '') + '</td>' +
-          '<td><span class="db-dot" style="background:' + esc(x.color || '#868686') + '"></span>' + esc(x.teamName || x.team || '—') + (x.sub && x.teamName !== 'Sub' ? ' <span class="db-tag">Sub</span>' : '') + '</td>' +
+        return '<tr><td class="strong">' + esc(x.label) + (x.champ ? ' <span class="pdb-tag">Champion</span>' : '') + '</td>' +
+          '<td><span class="pdb-dot" style="background:' + esc(x.color || '#868686') + '"></span>' + esc(x.teamName || x.team || '—') + (x.sub && x.teamName !== 'Sub' ? ' <span class="pdb-tag">Sub</span>' : '') + '</td>' +
           '<td>' + esc((x.roles || []).map(function (r) { return cap(r.role) + ' ' + r.maps; }).join(', ') || '—') + '</td>' +
           '<td class="num">' + x.maps + '</td><td class="num">' + dbFmt(x.acs) + '</td>' +
           '<td class="num">' + (x.games ? x.k + '/' + x.d + '/' + x.a : '—') + '</td>' +
@@ -1962,35 +2055,35 @@
           '<td class="num">' + dbFmt(x.dpm, 1) + '</td><td class="num">' + dbFmt(x.toxic, 2) + '</td>' +
           '<td class="num">' + (x.k4 || '') + '</td><td class="num">' + (x.k5 || '') + '</td><td class="num">' + (c || '') + '</td></tr>';
       }).join('') + '</tbody>';
-    $('db-win-games').innerHTML = pp.games.length ? '<thead><tr>' + ['Date', 'Season', 'Team', 'Opponent', 'Result', 'K/D/A', 'ACS'].map(function (h, i) {
+    $('pdb-win-games').innerHTML = pp.games.length ? '<thead><tr>' + ['Date', 'Season', 'Team', 'Opponent', 'Result', 'K/D/A', 'ACS'].map(function (h, i) {
       return '<th class="plain' + (i > 4 ? ' num' : '') + '">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
       pp.games.map(function (g) {
         var res = g.us == null ? '—' : (g.us > g.them ? 'Won ' : g.us < g.them ? 'Lost ' : 'Drew ') + g.us + '–' + g.them;
         return '<tr><td>' + esc(g.date) + '</td><td>' + esc(g.season) + '</td><td>' + esc(g.team) + '</td><td>' + esc(g.opp) + '</td>' +
-          '<td class="' + (g.us > g.them ? 'db-up' : g.us < g.them ? 'db-down' : '') + '"><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(res) + '</a></td>' +
+          '<td class="' + (g.us > g.them ? 'pdb-up' : g.us < g.them ? 'pdb-down' : '') + '"><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(res) + '</a></td>' +
           '<td class="num">' + g.k + '/' + g.d + '/' + g.a + '</td><td class="num">' + esc(g.acs) + '</td></tr>';
       }).join('') + '</tbody>' : '<tbody><tr><td>No games on record. PCMT.gg game-by-game stats start with NA Season 3 and EMEA Season 2.</td></tr></tbody>';
-    $('db-win-foot').textContent = 'Season numbers are from pcmt.gg/stats; K/D/A from finished games on PCMT.gg (NA S3 on, EMEA S2 on); 4Ks/5Ks from Oct 19 2026 and clutches from NA S4, from Riot\'s match data.' +
+    $('pdb-win-foot').textContent = 'Season numbers are from pcmt.gg/stats; K/D/A from finished games on PCMT.gg (NA S3 on, EMEA S2 on); 4Ks/5Ks from Oct 19 2026 and clutches from NA S4, from Riot\'s match data.' +
       (rk && rk.ok === false ? ' The last rank check failed: ' + rk.error : '');
-    var w = $('db-win');
+    var w = $('pdb-win');
     if (w.showModal) { if (!w.open) w.showModal(); } else w.setAttribute('open', '');
-    $('db-win-close').focus();
+    $('pdb-win-close').focus();
   }
   function setupDb() {
-    var sel = $('db-season');
+    var sel = $('pdb-season');
     dbSeasons().forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name || s.label; sel.appendChild(o); });
-    ['db-search', 'db-region', 'db-season', 'db-role', 'db-current'].forEach(function (id) { $(id).addEventListener(id === 'db-search' ? 'input' : 'change', drawDb); });
+    ['pdb-search', 'pdb-region', 'pdb-season', 'pdb-role', 'pdb-current'].forEach(function (id) { $(id).addEventListener(id === 'pdb-search' ? 'input' : 'change', drawDb); });
     // numbers sort highest first on the first click, names A to Z
-    $('db-table').querySelectorAll('button.sort').forEach(function (b) {
+    $('pdb-table').querySelectorAll('button.sort').forEach(function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-k');
         dbSort.dir = dbSort.key === k ? -dbSort.dir : (k === 'name' || k === 'team' ? 1 : -1); dbSort.key = k; drawDb();
       });
     });
-    $('db-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-key]'); if (tr) dbOpen(tr.getAttribute('data-key')); });
-    $('db-win-close').addEventListener('click', function () { $('db-win').close ? $('db-win').close() : $('db-win').removeAttribute('open'); });
-    $('db-win').addEventListener('click', function (e) { if (e.target === $('db-win')) $('db-win').close(); });   // click outside closes
-    $('db-csv').addEventListener('click', function () {
+    $('pdb-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-key]'); if (tr) dbOpen(tr.getAttribute('data-key')); });
+    $('pdb-win-close').addEventListener('click', function () { $('pdb-win').close ? $('pdb-win').close() : $('pdb-win').removeAttribute('open'); });
+    $('pdb-win').addEventListener('click', function (e) { if (e.target === $('pdb-win')) $('pdb-win').close(); });   // click outside closes
+    $('pdb-csv').addEventListener('click', function () {
       csv('pcmt-database.csv', ['Player', 'Region', 'Team', 'Seasons', 'Maps', 'ACS', 'K', 'D', 'A', 'K/D', 'KAST', 'HS%', 'Toxic', '4K', '5K', 'Clutches', 'Roles', 'Riot ID', 'Rank', 'RR', 'Peak'],
         dbRows().map(function (r) {
           return [r.name, r.region, r.team, r.seasons, r.maps, dbFmt(r.acs), r.k, r.d, r.a, dbFmt(r.kd, 2), dbFmt(r.kast), dbFmt(r.hs), dbFmt(r.toxic, 2), r.k4, r.k5, r.clutch,
@@ -2623,7 +2716,7 @@
       return '<p class="db-ev">' + esc(e.event) + ' · ' + nfmt(e.pickers) + ' players · ' + nfmt(e.worth) + ' per right pick' + (e.open ? '' : ' · closed') + '</p>' + (rows ? '<div class="db-split">' + rows + '</div>' : '<p class="who">No picks yet.</p>');
     }).join('') || '<p class="who">' + (DASH ? 'No Pick\'ems events open.' : '') + '</p>';
   }
-  $('db-refresh').addEventListener('click', function () { var b = this; b.disabled = true; loadDash().then(drawDash).then(syncStatus).then(function () { b.disabled = false; }); });
+  $('db-refresh').addEventListener('click', function () { var b = this; b.disabled = true; Promise.all([loadDash(), loadTracker()]).then(function () { drawDash(); drawTracker(); }).then(syncStatus).then(function () { b.disabled = false; }); });
 
   // ---------- PCMT.gg sync button (setup/sync-button.sql; a GitHub token in Supabase Vault) ----------
   var SYNC_SQL = 'Needs setup/sync-button.sql in Supabase.', syncPoll = null;
@@ -3116,7 +3209,7 @@
       if (ok !== true) return show('st-nostaff');
       return Promise.all([
         L.apiAll('/rest/v1/profiles?select=id,name&order=id').then(function (r) { (r || []).forEach(function (p) { NAMES[p.id] = p.name; }); }).catch(function () {}),
-        loadPrices(), loadRemoved(), loadDeck(), loadComplaints(), loadPages(), loadSubs(), loadRiot(), loadDb(), loadNotes(), loadVersion(),
+        loadPrices(), loadRemoved(), loadDeck(), loadComplaints(), loadPages(), loadSubs(), loadRiot(), loadDb(), loadTracker(), loadNotes(), loadVersion(),
         loadDash(), loadSchedule(), loadSeason(), loadPickemEvents(), loadStaff(), loadDecks()
       ]).then(function () {
         show('st-staff');
@@ -3125,7 +3218,7 @@
         if (h === 'schedule' || h === 'season') { loadEvents(); drawActiveSeasons(); }
         if (h === 'users') loadUsers();
         drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); drawPickemEvents(); drawStaff();
-        drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); drawNotes(); drawComplaints();
+        drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); setupTracker(); drawNotes(); drawComplaints();
       });
     }).catch(function (e) { show('st-staff'); $('p-msg').textContent = 'Something went wrong loading the backend: ' + e.message; $('p-msg').className = 'msg err'; });
   }
