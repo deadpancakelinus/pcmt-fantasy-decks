@@ -573,3 +573,5 @@ Two ways to save it:
 `fb_deck_swap(p_deck, p_slot, p_in, p_new)` in `setup/deck-swaps.sql` does the change (staff only, `is_freshbatch()`), and every swap is kept in `deck_swaps` (staff can read it; the tab lists the last 50). The budget check uses `PCMT_LEAGUE.deckProblem` / `deckCost` in league.js, with the prices from when the deck was saved (or now, for a new deck). Test: `node tools/deck-swaps-test.js "psql -h /tmp/pg -p 5499 -U postgres"`.
 
 Also in update-3: the dashboard's site health list lost its Credits run line; a leftover reference to it broke the whole backend and was fixed Nov 25 2026.
+
+- Backend Database sheet (backend.html, `pane-db`): every PCMT player in every season, one row per name per region. Season numbers from trumps-cards.js (pcmt.gg/stats), K/D/A per game from series-stats.js, 4Ks/5Ks from `multikills`, clutches from `clutches`, Riot IDs from `riot_ids`, current rank from `riot_ranks` (setup/ranks.sql: fb_rank_fetch checks each player every 3 days, at most 2 a run once an hour, one HenrikDev rank call each). Select a player for their seasons and games.

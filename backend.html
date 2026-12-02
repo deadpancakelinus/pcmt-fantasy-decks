@@ -373,6 +373,29 @@
   html.pcmt-light .pn-live { color: #fff; }
   html.pcmt-light .brand img { box-shadow: 0 0 0 1px var(--line); }
   @media (max-width: 900px) { html.pcmt-light #st-staff > .side { box-shadow: 12px 0 40px rgba(20, 33, 34, .18); } html.pcmt-light .pane .bar.sticky { box-shadow: 0 -6px 18px rgba(20, 33, 34, .12); } }
+
+  /* Database sheet */
+  .db-grid tbody tr { cursor: pointer; }
+  .db-grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .db-grid .db-name { all: unset; cursor: pointer; font-weight: 600; color: var(--ink); }
+  .db-grid .db-name:hover { color: var(--accent); }
+  .db-grid .db-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .db-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line2); font-size: 11px; color: var(--dim); vertical-align: 1px; }
+  .db-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+  .db-up { color: var(--good); } .db-down { color: var(--bad); }
+  .db-win { width: min(1040px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 22px; border: 1px solid var(--line2); border-radius: 12px; background: var(--panel); color: var(--ink); }
+  .db-win[open] { display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  .db-win > * { flex: none; }
+  .db-grid td { white-space: nowrap; }
+  .db-win::backdrop { background: rgba(0, 0, 0, .7); }
+  .db-win-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .db-win h2 { margin: 0; font: 700 28px/1.1 var(--ui); }
+  .db-win h3 { margin: 6px 0 0; }
+  .db-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .db-tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+  .db-tile b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .db-tile span { font-size: 12px; color: var(--dim); }
+  .db-win-sheet { max-height: 300px; }
 </style>
 </head>
 <body>
@@ -439,6 +462,7 @@
         <button type="button" role="tab" id="tab-subs" aria-controls="pane-subs" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span class="side-l">Subs</span><span class="count" id="sb-badge"></span></button>
         <button type="button" role="tab" id="tab-decks" aria-controls="pane-decks" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="16" rx="2"/><path d="M6 2h12a2 2 0 0 1 2 2v14"/></svg><span class="side-l">Decks</span></button>
         <button type="button" role="tab" id="tab-riot" aria-controls="pane-riot" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h5M14 14h3"/></svg><span class="side-l">Riot IDs</span><span class="count" id="ri-badge"></span></button>
+        <button type="button" role="tab" id="tab-db" aria-controls="pane-db" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V5.5"/><path d="M4.5 12v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12"/></svg><span class="side-l">Database</span></button>
       </div>
       <button type="button" class="side-h" id="sgh-team" aria-expanded="true" aria-controls="sg-team"><span class="side-hl">Team</span><span class="count side-hc" aria-hidden="true"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="side-g" id="sg-team" role="tablist" aria-labelledby="sgh-team" aria-orientation="vertical">
@@ -686,6 +710,52 @@
       </div>
     </section>
 
+    <!-- ===== Database ===== -->
+    <section class="pane" role="tabpanel" id="pane-db" aria-labelledby="tab-db" hidden>
+      <p class="note">Every PCMT player in every season, from PCMT.gg's stats (synced hourly) and Riot's match data. Select a player for their seasons and games. Ranks are checked with Riot every 3 days per player.</p>
+      <div class="toolbar">
+        <label class="field"><span class="kicker">Search</span><input type="search" id="db-search" placeholder="Player, team or Riot ID" autocomplete="off"></label>
+        <label class="field"><span class="kicker">Region</span><select id="db-region"><option value="">All</option><option>NA</option><option>EMEA</option></select></label>
+        <label class="field"><span class="kicker">Season</span><select id="db-season"><option value="">All seasons</option></select></label>
+        <label class="field"><span class="kicker">Role</span><select id="db-role"><option value="">All</option><option value="duelist">Duelist</option><option value="initiator">Initiator</option><option value="controller">Controller</option><option value="sentinel">Sentinel</option></select></label>
+        <label class="check"><input type="checkbox" id="db-current"> Only current players</label>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="db-csv" type="button">Download CSV</button>
+      </div>
+      <p class="msg" id="db-msg" role="status" aria-live="polite"></p>
+      <div class="sheet"><table class="grid db-grid" id="db-table">
+        <thead><tr>
+          <th><button type="button" class="sort" data-k="name">Player</button></th>
+          <th><button type="button" class="sort" data-k="team">Team</button></th>
+          <th><button type="button" class="sort" data-k="seasonsN">Seasons</button></th>
+          <th class="num"><button type="button" class="sort" data-k="maps">Maps</button></th>
+          <th class="num"><button type="button" class="sort" data-k="acs">ACS</button></th>
+          <th class="num"><button type="button" class="sort" data-k="kd">K/D</button></th>
+          <th class="num"><button type="button" class="sort" data-k="kast">KAST</button></th>
+          <th class="num"><button type="button" class="sort" data-k="hs">HS%</button></th>
+          <th class="num"><button type="button" class="sort" data-k="toxic">Toxic</button></th>
+          <th class="num"><button type="button" class="sort" data-k="k4">4K</button></th>
+          <th class="num"><button type="button" class="sort" data-k="k5">5K</button></th>
+          <th class="num"><button type="button" class="sort" data-k="clutch">Clutch</button></th>
+          <th><button type="button" class="sort" data-k="elo">Rank</button></th>
+          <th><button type="button" class="sort" data-k="peakId">Peak</button></th>
+        </tr></thead>
+        <tbody id="db-rows"></tbody>
+      </table></div>
+      <dialog class="db-win" id="db-win" aria-labelledby="db-win-name">
+        <div class="db-win-head">
+          <div><h2 id="db-win-name"></h2><p class="note" id="db-win-sub"></p></div>
+          <button class="btn ghost" id="db-win-close" type="button" aria-label="Close">Close</button>
+        </div>
+        <div class="db-tiles" id="db-win-tiles"></div>
+        <h3 class="kicker">Seasons</h3>
+        <div class="sheet db-win-sheet"><table class="grid" id="db-win-seasons"></table></div>
+        <h3 class="kicker">Games</h3>
+        <div class="sheet db-win-sheet"><table class="grid" id="db-win-games"></table></div>
+        <p class="note" id="db-win-foot"></p>
+      </dialog>
+    </section>
+
     <!-- ===== Subs ===== -->
     <section class="pane" role="tabpanel" id="pane-subs" aria-labelledby="tab-subs" hidden>
       <form class="panel" id="sb-form" autocomplete="off" novalidate>
@@ -833,6 +903,8 @@
 <script src="season-teams.js"></script>
 <script src="pickems-graphic.js"></script>
 <script src="players.js"></script>
+<script src="trumps-cards.js"></script>
+<script src="series-stats.js"></script>
 <script src="tiers.js"></script>
 <script src="league.js"></script>
 <script>
@@ -899,7 +971,7 @@
   var REGION = {}, NAMES = {};
 
   // ---------- tabs ----------
-  var TABS = ['dash', 'pages', 'users', 'season', 'schedule', 'pickems', 'prices', 'teams', 'subs', 'decks', 'riot', 'notes', 'complaints', 'staff'];   // sidebar order
+  var TABS = ['dash', 'pages', 'users', 'season', 'schedule', 'pickems', 'prices', 'teams', 'subs', 'decks', 'riot', 'db', 'notes', 'complaints', 'staff'];   // sidebar order
   // Sidebar groups (Site, Season, Players, Team) fold open and closed; folded groups are remembered in this browser.
   // A folded group shows its sheets' badge counts added up, and is tinted when the open sheet is inside it.
   var SIDE_KEY = 'pcmt-backend-folded', folded = {};
@@ -1640,7 +1712,7 @@
   var RIOT = {}, riEdits = {}, riErr = '', riBusy = false;
   function loadRiot() {
     return L.apiAll('/rest/v1/riot_ids?select=player,pcmt_name,team,region,riot_name,riot_tag,puuid,source,updated_at&order=player')
-      .then(function (r) { RIOT = {}; (r || []).forEach(function (x) { RIOT[x.player] = x; }); riErr = ''; })
+      .then(function (r) { RIOT = {}; (r || []).forEach(function (x) { RIOT[x.player] = x; }); riErr = ''; DB.people = null; })
       .catch(function (e) { RIOT = {}; riErr = 'Couldn\'t load Riot IDs (' + e.message + '). Has setup/riot-ids.sql been run?'; });
   }
   function riRegion(p) { var t = teamOf(p.team); return (t && t.region) || 'NA'; }
@@ -1719,6 +1791,213 @@
     $('ri-save').addEventListener('click', saveRiot);
     $('ri-undo').addEventListener('click', function () { riEdits = {}; riSay(''); drawRiot(); });
     drawRiot();
+  }
+
+  // ---------- Database ----------
+  // Every PCMT player in every season. Per-season stats come from the MVP VS cards (trumps-cards.js, read from
+  // pcmt.gg/stats by the hourly sync: maps, ACS, KAST, HS%, deaths and assists per map, the Toxic rating, roles played);
+  // kills, deaths and assists per game from series-stats.js (finished series on PCMT.gg); 4Ks/5Ks (multikills) and
+  // clutches (clutches) from Riot's match data; current ranks (riot_ranks, setup/ranks.sql) and Riot IDs (riot_ids).
+  // A player is one name in one region, across seasons.
+  var DB = { ranks: {}, multi: [], clutch: [], err: '', people: null }, dbSort = { key: 'maps', dir: -1 };
+  function loadDb() {
+    var none = function () { return []; };
+    return Promise.all([
+      L.apiAll('/rest/v1/riot_ranks?select=player,tier_id,tier,rr,elo,last_change,peak_tier_id,peak_tier,peak_season,act_games,act_wins,ok,error,fetched_at&order=player')
+        .catch(function () { DB.err = 'Ranks aren\'t in yet (setup/ranks.sql).'; return []; }),
+      L.apiAll('/rest/v1/multikills?select=series,player,k4,k5&order=series,player').catch(none),
+      L.apiAll('/rest/v1/clutches?select=series,player,c2,c3,c4,c5&order=series,player').catch(none)
+    ]).then(function (r) {
+      DB.ranks = {}; (r[0] || []).forEach(function (x) { DB.ranks[x.player] = x; });
+      DB.multi = r[1] || []; DB.clutch = r[2] || []; DB.people = null;
+    });
+  }
+  var DB_RANKS = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal', 'Radiant'];
+  function dbSeasons() { return window.PCMT_TRUMPS_SEASONS || []; }
+  function dbRegion(sid) { return /^emea/.test(sid) ? 'EMEA' : 'NA'; }
+  function dbKey(region, name) { return region + '|' + String(name || '').replace(/^~/, '').trim().toLowerCase(); }
+  function dbPeople() {
+    if (DB.people) return DB.people;
+    var people = {}, cards = window.PCMT_TRUMPS_CARDS || {}, seasons = dbSeasons(), byEvent = {};
+    seasons.forEach(function (s) { byEvent[s.event] = s; });
+    function person(region, name) {
+      var k = dbKey(region, name);
+      return people[k] || (people[k] = { key: k, name: String(name).replace(/^~/, ''), region: region, seasons: {}, games: [], ids: {} });
+    }
+    function season(pp, s) {
+      return pp.seasons[s.id] || (pp.seasons[s.id] = { id: s.id, label: s.label, n: s.n, current: !!s.current, maps: 0, k: 0, d: 0, a: 0, games: 0, k4: 0, k5: 0, cl: [0, 0, 0, 0] });
+    }
+    // per-season numbers (one card per player per season)
+    seasons.forEach(function (s) {
+      (cards[s.id] || []).forEach(function (c) {
+        var pp = person(dbRegion(s.id), c.name), x = season(pp, s);
+        x.team = c.team || 'SUB'; x.teamName = c.teamName || 'Sub'; x.color = c.color || '#868686'; x.sub = !!c.sub; x.champ = !!c.champ;
+        x.maps = +c.maps || 0; x.acs = c.acs; x.kast = c.kast; x.hs = c.hs; x.dpm = c.deaths; x.dpr = c.dpr; x.apm = c.assists; x.toxic = c.toxic; x.angus = c.angus;
+        x.roles = (c.roles && c.roles.length ? c.roles : [{ role: c.role, maps: c.maps }]);
+        if (c.deck) pp.ids[c.deck] = true;
+      });
+    });
+    // games: kills, deaths and assists per series
+    var ss = window.PCMT_SERIES_STATS || {};
+    Object.keys(ss).forEach(function (url) {
+      var g = ss[url], s = byEvent[url.split('/')[4]], date = (/(\d{4}-\d{2}-\d{2})$/.exec(url) || [])[1] || '';
+      if (!s) return;
+      [g.a, g.b].forEach(function (team, side) {
+        (g.teams[team] || []).forEach(function (pl) {
+          var pp = person(dbRegion(s.id), pl.name), x = season(pp, s);
+          x.k += +pl.k || 0; x.d += +pl.d || 0; x.a += +pl.a || 0; x.games++;
+          var us = g.score ? g.score[side] : null, them = g.score ? g.score[1 - side] : null;
+          pp.games.push({ season: s.label, sid: s.id, date: date, team: team, opp: side ? g.a : g.b, us: us, them: them, k: pl.k, d: pl.d, a: pl.a, acs: pl.acs, url: url });
+        });
+      });
+    });
+    // 4Ks/5Ks and clutches per series: series key start|a|b -> its event, player id -> name
+    var ev = {}, idName = {};
+    (window.PCMT_RESULTS || []).forEach(function (r) { ev[r.start + '|' + r.a + '|' + r.b] = (r.url || '').split('/')[4]; });
+    ALL_PLAYERS.forEach(function (p) { idName[p.id] = p.name; });
+    function add(row, fn) {
+      var s = byEvent[ev[row.series]]; if (!s) return;
+      var name = row.player.charAt(0) === '~' ? row.player.slice(1) : idName[row.player];
+      if (name) fn(season(person(dbRegion(s.id), name), s));
+    }
+    DB.multi.forEach(function (r) { add(r, function (x) { x.k4 += +r.k4 || 0; x.k5 += +r.k5 || 0; }); });
+    DB.clutch.forEach(function (r) { add(r, function (x) { x.cl[0] += +r.c2 || 0; x.cl[1] += +r.c3 || 0; x.cl[2] += +r.c4 || 0; x.cl[3] += +r.c5 || 0; }); });
+    // current players: Riot ID and rank
+    PLAYERS_NOW().forEach(function (p) {
+      var pp = people[dbKey(regionOf(p), p.name)];
+      if (!pp) pp = person(regionOf(p), p.name);
+      pp.ids[p.id] = true; pp.current = true; pp.curId = p.id; pp.curTeam = p.team;
+      var rid = RIOT[p.id]; if (rid && rid.riot_name) pp.riot = rid.riot_name + '#' + rid.riot_tag;
+      if (DB.ranks[p.id]) pp.rank = DB.ranks[p.id];
+    });
+    Object.keys(people).forEach(function (k) { people[k].games.sort(function (a, b) { return b.date.localeCompare(a.date); }); });
+    return (DB.people = people);
+  }
+  function dbAvg(list, f) {   // map-weighted average
+    var w = 0, t = 0;
+    list.forEach(function (x) { var v = x[f]; if (v != null && x.maps) { t += v * x.maps; w += x.maps; } });
+    return w ? t / w : null;
+  }
+  function dbRow(pp, sid, roleF) {
+    var order = dbSeasons().map(function (s) { return s.id; });
+    var list = Object.keys(pp.seasons).map(function (k) { return pp.seasons[k]; })
+      .filter(function (x) { return !sid || x.id === sid; })
+      .sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
+    if (!list.length) return null;
+    var roles = {};
+    list.forEach(function (x) { (x.roles || []).forEach(function (r) { roles[r.role] = (roles[r.role] || 0) + (+r.maps || 0); }); });
+    if (roleF && !roles[roleF]) return null;
+    var latest = list[0], sum = function (f) { return list.reduce(function (t, x) { return t + (+x[f] || 0); }, 0); };
+    var k = sum('k'), d = sum('d'), cl = [0, 1, 2, 3].map(function (i) { return list.reduce(function (t, x) { return t + x.cl[i]; }, 0); });
+    var rk = pp.rank && pp.rank.tier ? pp.rank : null;   // a failed check keeps the last rank it had
+    return {
+      key: pp.key, name: pp.name, region: pp.region, current: !!pp.current, riot: pp.riot || '',
+      team: pp.current && pp.curTeam ? pp.curTeam : (latest.team || ''), color: latest.color, teamName: latest.teamName,
+      seasons: list.map(function (x) { return x.label.replace(/^(NA|EMEA) /, ''); }).join(' · '), seasonsN: list.length,
+      maps: sum('maps'), acs: dbAvg(list, 'acs'), kast: dbAvg(list, 'kast'), hs: dbAvg(list, 'hs'), toxic: dbAvg(list, 'toxic'), dpr: dbAvg(list, 'dpr'),
+      kd: d ? k / d : null, k: k, d: d, a: sum('a'), games: sum('games'), k4: sum('k4'), k5: sum('k5'), clutch: cl[0] + cl[1] + cl[2] + cl[3], cl: cl,
+      roles: Object.keys(roles).sort(function (a, b) { return roles[b] - roles[a]; }).map(function (r) { return { role: r, maps: roles[r] }; }),
+      rank: rk, elo: rk ? rk.elo : null, peakId: pp.rank ? pp.rank.peak_tier_id : null, list: list
+    };
+  }
+  function dbFmt(v, n) { return v == null ? '—' : (+v).toFixed(n || 0); }
+  function dbRankText(r, peak) {
+    if (!r) return '—';
+    if (peak) return r.peak_tier ? r.peak_tier + (r.peak_season ? ' (' + r.peak_season.toUpperCase() + ')' : '') : '—';
+    return r.tier ? r.tier + (r.rr != null && r.tier !== 'Unrated' ? ' · ' + r.rr + ' RR' : '') : '—';
+  }
+  function dbRows() {
+    var q = $('db-search').value.trim().toLowerCase(), reg = $('db-region').value, sid = $('db-season').value, role = $('db-role').value, cur = $('db-current').checked;
+    var people = dbPeople(), rows = [];
+    Object.keys(people).forEach(function (k) {
+      var pp = people[k];
+      if (reg && pp.region !== reg) return;
+      if (cur && !pp.current) return;
+      var r = dbRow(pp, sid, role); if (!r) return;
+      if (q && [r.name, r.team, r.teamName, r.riot].join(' ').toLowerCase().indexOf(q) < 0) return;
+      rows.push(r);
+    });
+    return sortBy(rows, dbSort.key, dbSort.dir);
+  }
+  function drawDb() {
+    var rows = dbRows();
+    $('db-msg').textContent = rows.length + (rows.length === 1 ? ' player' : ' players') + (DB.err ? ' · ' + DB.err : '');
+    $('db-rows').innerHTML = rows.map(function (r) {
+      return '<tr data-key="' + esc(r.key) + '">' +
+        '<td><button type="button" class="db-name">' + esc(r.name) + '</button>' + (r.region === 'EMEA' ? '<span class="db-tag">EMEA</span>' : '') + '</td>' +
+        '<td><span class="db-dot" style="background:' + esc(r.color || '#868686') + '"></span>' + esc(r.team) + '</td>' +
+        '<td class="dim">' + esc(r.seasons) + '</td>' +
+        '<td class="num">' + r.maps + '</td><td class="num">' + dbFmt(r.acs) + '</td><td class="num">' + dbFmt(r.kd, 2) + '</td>' +
+        '<td class="num">' + (r.kast == null ? '—' : dbFmt(r.kast) + '%') + '</td><td class="num">' + (r.hs == null ? '—' : dbFmt(r.hs) + '%') + '</td>' +
+        '<td class="num">' + dbFmt(r.toxic, 2) + '</td><td class="num">' + (r.k4 || '') + '</td><td class="num">' + (r.k5 || '') + '</td><td class="num">' + (r.clutch || '') + '</td>' +
+        '<td>' + esc(dbRankText(r.rank)) + '</td><td class="dim">' + esc(dbRankText(r.rank, true)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="14">No players match.</td></tr>';
+    markSort($('db-table'), dbSort);
+  }
+  function dbOpen(key) {
+    var pp = dbPeople()[key]; if (!pp) return;
+    var all = dbRow(pp, '', ''), rk = pp.rank;
+    $('db-win-name').textContent = pp.name;
+    $('db-win-sub').textContent = [pp.region, pp.current ? 'current player · ' + (all.team || '') : 'not on a current team', pp.riot || 'no Riot ID'].join(' · ');
+    var tile = function (v, l) { return '<div class="db-tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
+    var change = rk && rk.last_change != null ? ' (' + (rk.last_change > 0 ? '+' : '') + rk.last_change + ')' : '';
+    $('db-win-tiles').innerHTML =
+      tile(dbRankText(rk) + change, 'Current rank' + (rk && rk.fetched_at ? ' · ' + day(rk.fetched_at) : '')) +
+      tile(dbRankText(rk, true), 'Peak rank') +
+      (rk && rk.act_games != null ? tile(rk.act_wins + '–' + (rk.act_games - rk.act_wins), 'This act W–L') : '') +
+      tile(all.maps, 'PCMT maps') + tile(dbFmt(all.acs), 'ACS') + tile(dbFmt(all.kd, 2), 'K/D (' + all.k + '/' + all.d + '/' + all.a + ')') +
+      tile(all.roles.map(function (r) { return cap(r.role); }).slice(0, 3).join(' / ') || '—', 'Roles played') +
+      tile(all.k4 + ' / ' + all.k5, '4Ks / 5Ks') +
+      tile(all.clutch + (all.clutch ? ' (' + all.cl.map(function (n, i) { return n ? n + '×1v' + (i + 2) : ''; }).filter(Boolean).join(', ') + ')' : ''), 'Clutches');
+    $('db-win-seasons').innerHTML = '<thead><tr>' + ['Season', 'Team', 'Roles (maps)', 'Maps', 'ACS', 'K/D/A', 'KAST', 'HS%', 'Deaths/map', 'Toxic', '4K', '5K', 'Clutch'].map(function (h, i) {
+      return '<th class="plain' + (i > 2 ? ' num' : '') + '">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      all.list.map(function (x) {
+        var c = x.cl[0] + x.cl[1] + x.cl[2] + x.cl[3];
+        return '<tr><td class="strong">' + esc(x.label) + (x.champ ? ' <span class="db-tag">Champion</span>' : '') + '</td>' +
+          '<td><span class="db-dot" style="background:' + esc(x.color || '#868686') + '"></span>' + esc(x.teamName || x.team || '—') + (x.sub && x.teamName !== 'Sub' ? ' <span class="db-tag">Sub</span>' : '') + '</td>' +
+          '<td>' + esc((x.roles || []).map(function (r) { return cap(r.role) + ' ' + r.maps; }).join(', ') || '—') + '</td>' +
+          '<td class="num">' + x.maps + '</td><td class="num">' + dbFmt(x.acs) + '</td>' +
+          '<td class="num">' + (x.games ? x.k + '/' + x.d + '/' + x.a : '—') + '</td>' +
+          '<td class="num">' + (x.kast == null ? '—' : x.kast + '%') + '</td><td class="num">' + (x.hs == null ? '—' : x.hs + '%') + '</td>' +
+          '<td class="num">' + dbFmt(x.dpm, 1) + '</td><td class="num">' + dbFmt(x.toxic, 2) + '</td>' +
+          '<td class="num">' + (x.k4 || '') + '</td><td class="num">' + (x.k5 || '') + '</td><td class="num">' + (c || '') + '</td></tr>';
+      }).join('') + '</tbody>';
+    $('db-win-games').innerHTML = pp.games.length ? '<thead><tr>' + ['Date', 'Season', 'Team', 'Opponent', 'Result', 'K/D/A', 'ACS'].map(function (h, i) {
+      return '<th class="plain' + (i > 4 ? ' num' : '') + '">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      pp.games.map(function (g) {
+        var res = g.us == null ? '—' : (g.us > g.them ? 'Won ' : g.us < g.them ? 'Lost ' : 'Drew ') + g.us + '–' + g.them;
+        return '<tr><td>' + esc(g.date) + '</td><td>' + esc(g.season) + '</td><td>' + esc(g.team) + '</td><td>' + esc(g.opp) + '</td>' +
+          '<td class="' + (g.us > g.them ? 'db-up' : g.us < g.them ? 'db-down' : '') + '"><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(res) + '</a></td>' +
+          '<td class="num">' + g.k + '/' + g.d + '/' + g.a + '</td><td class="num">' + esc(g.acs) + '</td></tr>';
+      }).join('') + '</tbody>' : '<tbody><tr><td>No games on record. PCMT.gg game-by-game stats start with NA Season 3 and EMEA Season 2.</td></tr></tbody>';
+    $('db-win-foot').textContent = 'Season numbers are from pcmt.gg/stats; K/D/A from finished games on PCMT.gg (NA S3 on, EMEA S2 on); 4Ks/5Ks from Oct 19 2026 and clutches from NA S4, from Riot\'s match data.' +
+      (rk && rk.ok === false ? ' The last rank check failed: ' + rk.error : '');
+    var w = $('db-win');
+    if (w.showModal) { if (!w.open) w.showModal(); } else w.setAttribute('open', '');
+    $('db-win-close').focus();
+  }
+  function setupDb() {
+    var sel = $('db-season');
+    dbSeasons().forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name || s.label; sel.appendChild(o); });
+    ['db-search', 'db-region', 'db-season', 'db-role', 'db-current'].forEach(function (id) { $(id).addEventListener(id === 'db-search' ? 'input' : 'change', drawDb); });
+    // numbers sort highest first on the first click, names A to Z
+    $('db-table').querySelectorAll('button.sort').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-k');
+        dbSort.dir = dbSort.key === k ? -dbSort.dir : (k === 'name' || k === 'team' ? 1 : -1); dbSort.key = k; drawDb();
+      });
+    });
+    $('db-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-key]'); if (tr) dbOpen(tr.getAttribute('data-key')); });
+    $('db-win-close').addEventListener('click', function () { $('db-win').close ? $('db-win').close() : $('db-win').removeAttribute('open'); });
+    $('db-win').addEventListener('click', function (e) { if (e.target === $('db-win')) $('db-win').close(); });   // click outside closes
+    $('db-csv').addEventListener('click', function () {
+      csv('pcmt-database.csv', ['Player', 'Region', 'Team', 'Seasons', 'Maps', 'ACS', 'K', 'D', 'A', 'K/D', 'KAST', 'HS%', 'Toxic', '4K', '5K', 'Clutches', 'Roles', 'Riot ID', 'Rank', 'RR', 'Peak'],
+        dbRows().map(function (r) {
+          return [r.name, r.region, r.team, r.seasons, r.maps, dbFmt(r.acs), r.k, r.d, r.a, dbFmt(r.kd, 2), dbFmt(r.kast), dbFmt(r.hs), dbFmt(r.toxic, 2), r.k4, r.k5, r.clutch,
+            r.roles.map(function (x) { return x.role; }).join('/'), r.riot, r.rank ? r.rank.tier : '', r.rank ? r.rank.rr : '', r.rank ? r.rank.peak_tier : ''];
+        }));
+    });
+    drawDb();
   }
 
   function loadSubs() {
@@ -2837,7 +3116,7 @@
       if (ok !== true) return show('st-nostaff');
       return Promise.all([
         L.apiAll('/rest/v1/profiles?select=id,name&order=id').then(function (r) { (r || []).forEach(function (p) { NAMES[p.id] = p.name; }); }).catch(function () {}),
-        loadPrices(), loadRemoved(), loadDeck(), loadComplaints(), loadPages(), loadSubs(), loadRiot(), loadNotes(), loadVersion(),
+        loadPrices(), loadRemoved(), loadDeck(), loadComplaints(), loadPages(), loadSubs(), loadRiot(), loadDb(), loadNotes(), loadVersion(),
         loadDash(), loadSchedule(), loadSeason(), loadPickemEvents(), loadStaff(), loadDecks()
       ]).then(function () {
         show('st-staff');
@@ -2846,7 +3125,7 @@
         if (h === 'schedule' || h === 'season') { loadEvents(); drawActiveSeasons(); }
         if (h === 'users') loadUsers();
         drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); drawPickemEvents(); drawStaff();
-        drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); drawNotes(); drawComplaints();
+        drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); drawNotes(); drawComplaints();
       });
     }).catch(function (e) { show('st-staff'); $('p-msg').textContent = 'Something went wrong loading the backend: ' + e.message; $('p-msg').className = 'msg err'; });
   }
