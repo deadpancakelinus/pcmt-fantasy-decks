@@ -47,7 +47,7 @@ begin
     begin
       d := public.fb_multi_get(k, 'https://api.henrikdev.xyz/valorant/v3/by-puuid/mmr/' || p.region || '/pc/' || p.puuid);
       cur := d -> 'current';
-      select x into act from jsonb_array_elements(coalesce(d -> 'seasonal', '[]'::jsonb)) x with ordinality o(x, i) order by i desc limit 1;
+      select o.x into act from jsonb_array_elements(coalesce(d -> 'seasonal', '[]'::jsonb)) with ordinality o(x, i) order by o.i desc limit 1;
       insert into public.riot_ranks (player, puuid, tier_id, tier, rr, elo, last_change, peak_tier_id, peak_tier, peak_season,
                                      act_games, act_wins, ok, error, fetched_at)
       values (p.player, p.puuid, (cur -> 'tier' ->> 'id')::int, cur -> 'tier' ->> 'name', (cur ->> 'rr')::int, (cur ->> 'elo')::int,
