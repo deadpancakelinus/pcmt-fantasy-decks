@@ -2,7 +2,7 @@
 var PCMT_POWER = {
   "s2-emea": {
     "event": "s2-emea",
-    "updated": "2026-11-29T16:00:00Z",
+    "updated": "2026-12-02T20:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -30,51 +30,51 @@ var PCMT_POWER = {
       },
       {
         "rank": 3,
-        "code": "NATS",
-        "name": "Never Available To Scrim",
-        "rating": 1525,
-        "change": 0,
-        "last": 3,
-        "w": 4,
-        "l": 2,
-        "streak": "1L",
-        "lastPlayed": "2026-11-05T21:30:00Z"
+        "code": "HOT",
+        "name": "Honestly Outrageous Temperatures",
+        "rating": 1511,
+        "change": 47,
+        "last": 9,
+        "w": 3,
+        "l": 4,
+        "streak": "3W",
+        "lastPlayed": "2026-12-02T20:00:00Z"
       },
       {
         "rank": 4,
-        "code": "SOG",
-        "name": "The SOG",
-        "rating": 1507,
-        "change": 0,
-        "last": 4,
+        "code": "SEAL",
+        "name": "Stay Seally",
+        "rating": 1505,
+        "change": 23,
+        "last": 5,
         "w": 3,
-        "l": 2,
-        "streak": "2L",
-        "lastPlayed": "2026-11-15T15:00:00Z"
+        "l": 4,
+        "streak": "3W",
+        "lastPlayed": "2026-11-29T20:00:00Z"
       },
       {
         "rank": 5,
-        "code": "HOT",
-        "name": "Honestly Outrageous Temperatures",
-        "rating": 1490,
-        "change": 26,
-        "last": 9,
-        "w": 2,
-        "l": 4,
-        "streak": "2W",
-        "lastPlayed": "2026-11-29T16:00:00Z"
+        "code": "NATS",
+        "name": "Never Available To Scrim",
+        "rating": 1502,
+        "change": -23,
+        "last": 3,
+        "w": 4,
+        "l": 3,
+        "streak": "2L",
+        "lastPlayed": "2026-11-29T20:00:00Z"
       },
       {
         "rank": 6,
-        "code": "SEAL",
-        "name": "Stay Seally",
-        "rating": 1482,
-        "change": 0,
-        "last": 5,
-        "w": 2,
-        "l": 4,
-        "streak": "2W",
-        "lastPlayed": "2026-11-01T19:00:00Z"
+        "code": "SOG",
+        "name": "The SOG",
+        "rating": 1486,
+        "change": -21,
+        "last": 4,
+        "w": 3,
+        "l": 3,
+        "streak": "3L",
+        "lastPlayed": "2026-12-02T20:00:00Z"
       },
       {
         "rank": 7,

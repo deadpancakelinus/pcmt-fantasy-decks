@@ -149,7 +149,10 @@ var PCMT_PICKEMS = [
         "b": "W8",
         "bo": 3,
         "start": "2026-11-29T20:00:00Z",
-        "score": null,
+        "score": [
+          1,
+          2
+        ],
         "url": "https://pcmt.gg/events/s2-emea/nats-vs-seal-s2-playoffs-2026-11-29"
       },
       {
@@ -159,7 +162,10 @@ var PCMT_PICKEMS = [
         "b": "W9",
         "bo": 3,
         "start": "2026-12-02T20:00:00Z",
-        "score": null,
+        "score": [
+          1,
+          2
+        ],
         "url": "https://pcmt.gg/events/s2-emea/hot-vs-sog-s2-playoffs-2026-12-02"
       },
       {
@@ -542,16 +548,6 @@ var PCMT_PICKEMS = [
         "start": "2026-12-04T02:00:00Z",
         "score": null,
         "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
-      },
-      {
-        "n": 12,
-        "round": "Group B",
-        "a": "EDM",
-        "b": "DEI",
-        "bo": 3,
-        "start": "2026-12-06T01:00:00Z",
-        "score": null,
-        "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
       }
     ]
   }
