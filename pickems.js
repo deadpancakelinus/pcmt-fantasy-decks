@@ -526,7 +526,10 @@ var PCMT_PICKEMS = [
         "b": "LOUD",
         "bo": 3,
         "start": "2026-12-03T02:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          0
+        ],
         "url": "https://pcmt.gg/events/s4-na/wbg-vs-loud-s4-group-a-2026-12-03"
       },
       {
