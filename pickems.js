@@ -516,7 +516,10 @@ var PCMT_PICKEMS = [
         "b": "DRX",
         "bo": 3,
         "start": "2026-12-02T23:30:00Z",
-        "score": null,
+        "score": [
+          2,
+          1
+        ],
         "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02"
       },
       {

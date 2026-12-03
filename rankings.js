@@ -428,28 +428,16 @@ var PCMT_POWER = {
         "rank": 9,
         "code": "PRX",
         "name": "Perfect RetaXe",
-        "rating": 1484,
-        "change": 0,
+        "rating": 1500,
+        "change": 16,
         "last": 5,
-        "w": 0,
+        "w": 1,
         "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-11-22T02:00:00Z"
+        "streak": "1W",
+        "lastPlayed": "2026-12-02T23:30:00Z"
       },
       {
         "rank": 10,
-        "code": "DRX",
-        "name": "Doing Rails of X",
-        "rating": 1484,
-        "change": 0,
-        "last": null,
-        "w": 0,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-11-29T22:00:00Z"
-      },
-      {
-        "rank": 11,
         "code": "CR",
         "name": "CRazy Zigzagoon",
         "rating": 1480,
@@ -461,7 +449,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-20T01:00:00Z"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "code": "BLG",
         "name": "Bartho Lomew Gaming",
         "rating": 1480,
@@ -473,7 +461,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-23T02:00:00Z"
       },
       {
-        "rank": 13,
+        "rank": 12,
         "code": "EDG",
         "name": "EggheaD Gaming",
         "rating": 1480,
@@ -483,6 +471,18 @@ var PCMT_POWER = {
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-11-28T00:00:00Z"
+      },
+      {
+        "rank": 13,
+        "code": "DRX",
+        "name": "Doing Rails of X",
+        "rating": 1468,
+        "change": 0,
+        "last": null,
+        "w": 0,
+        "l": 2,
+        "streak": "2L",
+        "lastPlayed": "2026-12-02T23:30:00Z"
       },
       {
         "rank": 14,

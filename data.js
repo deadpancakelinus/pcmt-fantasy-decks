@@ -4702,5 +4702,294 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-02T23:30:00Z",
+    "a": "PRX",
+    "b": "DRX",
+    "winner": "PRX",
+    "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02",
+    "stats": {
+      "crocman-s4": [
+        67,
+        42,
+        16,
+        9,
+        274,
+        80,
+        174.5,
+        1.318
+      ],
+      "jaden-s4": [
+        60,
+        45,
+        22,
+        9,
+        264,
+        80,
+        166.1,
+        1.24
+      ],
+      "toastemup-s4": [
+        56,
+        49,
+        19,
+        8,
+        244,
+        70,
+        166.1,
+        1.137
+      ],
+      "tawn-s4": [
+        47,
+        47,
+        17,
+        7,
+        193,
+        70,
+        131.6,
+        0.982
+      ],
+      "hankyjanky-s4": [
+        37,
+        37,
+        32,
+        2,
+        152,
+        79,
+        98.5,
+        0.962
+      ],
+      "cooleo-s4": [
+        75,
+        54,
+        14,
+        14,
+        306,
+        70,
+        193.7,
+        1.313
+      ],
+      "woup-s4": [
+        44,
+        52,
+        29,
+        8,
+        197,
+        67,
+        131.2,
+        0.955
+      ],
+      "twon-s4": [
+        42,
+        54,
+        11,
+        2,
+        179,
+        62,
+        118.5,
+        0.817
+      ],
+      "rudra-s4": [
+        29,
+        49,
+        25,
+        3,
+        134,
+        59,
+        91.6,
+        0.714
+      ],
+      "derpina-s4": [
+        30,
+        58,
+        17,
+        4,
+        127,
+        62,
+        86,
+        0.631
+      ]
+    },
+    "maps": [
+      {
+        "map": "Abyss",
+        "a": 6,
+        "b": 13,
+        "k": {
+          "toastemup-s4": 19,
+          "crocman-s4": 14,
+          "tawn-s4": 13,
+          "jaden-s4": 11,
+          "hankyjanky-s4": 9,
+          "cooleo-s4": 25,
+          "woup-s4": 18,
+          "twon-s4": 19,
+          "derpina-s4": 11,
+          "rudra-s4": 5
+        },
+        "s": {
+          "toastemup-s4": [
+            5,
+            3
+          ],
+          "crocman-s4": [
+            5,
+            1
+          ],
+          "tawn-s4": [
+            6,
+            2
+          ],
+          "jaden-s4": [
+            6,
+            3
+          ],
+          "hankyjanky-s4": [
+            8,
+            1
+          ],
+          "cooleo-s4": [
+            5,
+            5
+          ],
+          "woup-s4": [
+            10,
+            2
+          ],
+          "twon-s4": [
+            4,
+            0
+          ],
+          "derpina-s4": [
+            6,
+            2
+          ],
+          "rudra-s4": [
+            7,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 15,
+        "b": 13,
+        "k": {
+          "jaden-s4": 29,
+          "crocman-s4": 26,
+          "toastemup-s4": 26,
+          "tawn-s4": 22,
+          "hankyjanky-s4": 16,
+          "cooleo-s4": 31,
+          "rudra-s4": 15,
+          "woup-s4": 15,
+          "derpina-s4": 14,
+          "twon-s4": 13
+        },
+        "s": {
+          "jaden-s4": [
+            11,
+            2
+          ],
+          "crocman-s4": [
+            9,
+            7
+          ],
+          "toastemup-s4": [
+            9,
+            4
+          ],
+          "tawn-s4": [
+            9,
+            3
+          ],
+          "hankyjanky-s4": [
+            16,
+            1
+          ],
+          "cooleo-s4": [
+            6,
+            3
+          ],
+          "rudra-s4": [
+            12,
+            2
+          ],
+          "woup-s4": [
+            14,
+            3
+          ],
+          "derpina-s4": [
+            9,
+            2
+          ],
+          "twon-s4": [
+            5,
+            1
+          ]
+        }
+      },
+      {
+        "map": "Bind",
+        "a": 13,
+        "b": 6,
+        "k": {
+          "crocman-s4": 27,
+          "jaden-s4": 20,
+          "hankyjanky-s4": 12,
+          "tawn-s4": 12,
+          "toastemup-s4": 11,
+          "cooleo-s4": 19,
+          "woup-s4": 11,
+          "rudra-s4": 9,
+          "twon-s4": 10,
+          "derpina-s4": 5
+        },
+        "s": {
+          "crocman-s4": [
+            2,
+            1
+          ],
+          "jaden-s4": [
+            5,
+            4
+          ],
+          "hankyjanky-s4": [
+            8,
+            0
+          ],
+          "tawn-s4": [
+            2,
+            2
+          ],
+          "toastemup-s4": [
+            5,
+            1
+          ],
+          "cooleo-s4": [
+            3,
+            6
+          ],
+          "woup-s4": [
+            5,
+            3
+          ],
+          "rudra-s4": [
+            6,
+            1
+          ],
+          "twon-s4": [
+            2,
+            1
+          ],
+          "derpina-s4": [
+            2,
+            0
+          ]
+        }
+      }
+    ]
   }
 ];
