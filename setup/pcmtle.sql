@@ -185,13 +185,12 @@ $$;
 create or replace function public.pcmtle_state(p_region text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare dd date := public.pcmtle_day(); d public.pcmtle_days; pl public.pcmtle_plays; a public.pcmtle_pool; me uuid := auth.uid();
-        misses int := 0; num int; pos int; size int;
+        num int; pos int; size int;
 begin
   if p_region not in ('NA', 'EMEA') then raise exception 'Unknown region.'; end if;
   d := public.pcmtle_answer(p_region, dd);
   select * into a from public.pcmtle_pool where pool = d.pool and key = d.key;
   if me is not null then select * into pl from public.pcmtle_plays where user_id = me and day = dd and region = p_region; end if;
-  misses := coalesce(array_length(pl.guesses, 1), 0) - case when pl.solved then 1 else 0 end;
   select count(*) into num from public.pcmtle_days where region = p_region and day <= dd;
   select count(*) into pos from public.pcmtle_days where pool = d.pool and cycle = d.cycle and day <= dd;
   select count(distinct person) into size from public.pcmtle_pool where pool = d.pool and answerable;
@@ -201,8 +200,6 @@ begin
     'signed_in', me is not null, 'max', 6,
     'guesses', coalesce((select jsonb_agg(public.pcmtle_clue(d.pool, g, d.key) order by i) from unnest(pl.guesses) with ordinality u(g, i)), '[]'::jsonb),
     'done', coalesce(pl.done, false), 'solved', coalesce(pl.solved, false),
-    'hint_color', case when misses >= 3 then a.color end,
-    'hint_letter', case when misses >= 5 then upper(left(a.name, 1)) end,
     'answer', case when coalesce(pl.done, false) then jsonb_build_object('name', a.name, 'team', a.team, 'team_name', a.team_name, 'color', a.color,
                      'season', a.season, 'roles', to_jsonb(a.roles), 'acs', a.acs) end);
 end $$;
