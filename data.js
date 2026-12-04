@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-11-20T01:00:00Z",
-    "a": "EDM",
-    "b": "CR",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/edm-vs-cr-s4-group-b-2026-11-20"
-  },
-  {
-    "region": "NA",
     "start": "2026-11-22T02:00:00Z",
     "a": "NBR",
     "b": "PRX",
@@ -5090,7 +5081,7 @@ var PCMT_RESULTS = [
         121.6,
         0.913
       ],
-      "~hyypernova": [
+      "nova-s4": [
         31,
         49,
         21,
@@ -5115,8 +5106,8 @@ var PCMT_RESULTS = [
           "night-s4": 18,
           "longclaw-s4": 14,
           "skye-s4": 13,
-          "~hyypernova": 11,
-          "ender-s4": 9
+          "ender-s4": 9,
+          "nova-s4": 11
         },
         "s": {
           "timothy-s4": [
@@ -5151,13 +5142,13 @@ var PCMT_RESULTS = [
             8,
             0
           ],
-          "~hyypernova": [
-            4,
-            2
-          ],
           "ender-s4": [
             2,
             3
+          ],
+          "nova-s4": [
+            4,
+            2
           ]
         }
       },
@@ -5173,9 +5164,9 @@ var PCMT_RESULTS = [
           "timothy-s4": 10,
           "ender-s4": 27,
           "night-s4": 19,
-          "~hyypernova": 14,
           "skye-s4": 16,
-          "longclaw-s4": 8
+          "longclaw-s4": 8,
+          "nova-s4": 14
         },
         "s": {
           "derpid-s4": [
@@ -5206,15 +5197,15 @@ var PCMT_RESULTS = [
             7,
             3
           ],
-          "~hyypernova": [
-            5,
-            0
-          ],
           "skye-s4": [
             3,
             2
           ],
           "longclaw-s4": [
+            5,
+            0
+          ],
+          "nova-s4": [
             5,
             0
           ]
@@ -5233,8 +5224,8 @@ var PCMT_RESULTS = [
           "skye-s4": 26,
           "night-s4": 16,
           "longclaw-s4": 14,
-          "~hyypernova": 6,
-          "ender-s4": 7
+          "ender-s4": 7,
+          "nova-s4": 6
         },
         "s": {
           "derpid-s4": [
@@ -5269,12 +5260,12 @@ var PCMT_RESULTS = [
             7,
             1
           ],
-          "~hyypernova": [
-            12,
-            0
-          ],
           "ender-s4": [
             3,
+            0
+          ],
+          "nova-s4": [
+            12,
             0
           ]
         }
