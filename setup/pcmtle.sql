@@ -1,6 +1,6 @@
 -- PCMTle: the daily guess-the-player game on Home. Run after setup/vp-setup.sql (vp_extract). Safe to run again.
 --
--- Every day (from 09:00 UTC, when gameweeks turn over too) there is one NA player and one EMEA player to guess, the
+-- Every day (from 5:00 AM Eastern, New York time all year) there is one NA player and one EMEA player to guess, the
 -- same for everyone. Six guesses each; every guess shows how close it is on team, roles played and ACS.
 --   * Regular days: the current season (NA S4, EMEA S2). On Thursdays, Throwback Thursday: past seasons only.
 --   * Roles: every role the player played that season, from the agents on every map (trumps-cards.js, read from
@@ -58,9 +58,9 @@ alter table public.pcmtle_plays enable row level security;
 drop policy if exists "read your own pcmtle games" on public.pcmtle_plays;
 create policy "read your own pcmtle games" on public.pcmtle_plays for select using (user_id = auth.uid());
 
--- The puzzle day: a new one at 09:00 UTC.
+-- The puzzle day: a new one at 5:00 AM New York time (EST, or EDT in summer).
 create or replace function public.pcmtle_day(p_at timestamptz default now()) returns date
-language sql stable as $$ select ((p_at at time zone 'utc') - interval '9 hours')::date $$;
+language sql stable as $$ select ((p_at at time zone 'America/New_York') - interval '5 hours')::date $$;
 
 -- The player lists, from the site's files (the hourly site sync keeps them up to date).
 create or replace function public.pcmtle_build(p_cards_js text, p_players_js text) returns text
@@ -197,7 +197,7 @@ begin
   select count(distinct person) into size from public.pcmtle_pool where pool = d.pool and answerable;
   return jsonb_build_object(
     'region', p_region, 'day', dd, 'number', num, 'pool', d.pool, 'throwback', d.pool like '%tb',
-    'cycle_pos', pos, 'cycle_size', size, 'next_at', ((dd + 1)::timestamp + interval '9 hours') at time zone 'utc',
+    'cycle_pos', pos, 'cycle_size', size, 'next_at', ((dd + 1)::timestamp + interval '5 hours') at time zone 'America/New_York',
     'signed_in', me is not null, 'max', 6,
     'guesses', coalesce((select jsonb_agg(public.pcmtle_clue(d.pool, g, d.key) order by i) from unnest(pl.guesses) with ordinality u(g, i)), '[]'::jsonb),
     'done', coalesce(pl.done, false), 'solved', coalesce(pl.solved, false),
