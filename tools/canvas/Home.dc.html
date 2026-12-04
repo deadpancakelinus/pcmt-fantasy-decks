@@ -122,9 +122,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pl-result-line{margin:0;font-size:14px;line-height:1.5;color:#c4d4d4}
 .pl-share{display:flex;flex-direction:column;gap:4px;margin-top:4px}.pl-share div{display:flex;gap:4px}.pl-share span{width:20px;height:20px;border-radius:4px}
 .pl-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.pl-streak{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:120px;padding:0 10px}
-.pl-streak b{font-size:44px;line-height:1;color:#eaf4f4}
-.pl-streak span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa;text-align:center}
+.pl-stats{flex:1 1 240px;display:flex;flex-direction:column;gap:8px}
+.pl-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.pl-stat-row div{display:flex;flex-direction:column;gap:2px}.pl-stat-row b{font-size:24px}.pl-stat-row span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#93a9aa}
+.pl-dist{display:flex;align-items:center;gap:8px;font-size:13px}.pl-dist>span:first-child{width:12px;color:#93a9aa}
+.pl-dist-bar{height:20px;min-width:24px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;box-sizing:border-box;font-weight:700}
 .pl-table-box{overflow-x:auto;border-radius:12px;border:1px solid #2a3a3e}
 .pl-table{width:100%;min-width:520px;border-collapse:separate;border-spacing:6px;font-size:14px}
 .pl-table th{padding:6px 10px;font:600 11px/1.3 'National Park',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93a9aa;text-align:center}
@@ -246,7 +248,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <button type="button" class="pl-btn" onClick="{{pl.copy}}">{{pl.copyLabel}}</button>
 </div>
 </div>
-<div class="pl-streak"><b>{{pl.streak}}</b><span>{{pl.streakLabel}}</span></div>
+<div class="pl-stats">
+<div class="pl-stat-row"><sc-for list="{{pl.stats}}" as="st" hint-placeholder-count="4"><div><b>{{st.v}}</b><span>{{st.l}}</span></div></sc-for></div>
+<span class="pl-label">Guesses to solve</span>
+<sc-for list="{{pl.dist}}" as="d" hint-placeholder-count="6"><div class="pl-dist"><span>{{d.k}}</span><span class="pl-dist-bar" style="width: {{d.w}}; background: {{d.bg}}; color: {{d.fg}}">{{d.v}}</span></div></sc-for>
+</div>
 </div>
 </sc-if>
 <sc-if value="{{pl.notDone}}" hint-placeholder-val="{{ true }}">
@@ -575,7 +581,7 @@ class Component extends DCLogic {
     var sugg = q ? (P.pools[S.pool] || []).filter(function (p) { return !guessed[p.key] && p.name.toLowerCase().indexOf(q) >= 0; })
       .sort(function (a, b) { return (a.name.toLowerCase().indexOf(q) === 0 ? 0 : 1) - (b.name.toLowerCase().indexOf(q) === 0 ? 0 : 1) || a.name.localeCompare(b.name) || (a.season || 0) - (b.season || 0); }).slice(0, 8) : [];
     var pips = []; for (var i = 0; i < max; i++) pips.push({ bg: i < g.length ? (g[i].hit ? '#1f8a5b' : '#e05a4a') : '#2a3a3e' });
-    var st = (P.stats || {})[reg] || { streak: 0 };
+    var st = (P.stats || {})[reg] || { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] }, top = Math.max.apply(null, (st.dist || []).concat([1]));
     var A = S.answer;
     var acols = tb ? [{ l: 'Season' }, { l: 'Team' }, { l: 'Roles' }, { l: 'ACS' }] : [{ l: 'Team' }, { l: 'Roles' }, { l: 'ACS' }];
     return {
@@ -609,7 +615,8 @@ class Component extends DCLogic {
         var done = function () { P.copied = true; self.setState({ pcTick: Date.now() }); };
         try { navigator.clipboard.writeText(txt).then(done, done); } catch (e) { done(); }
       },
-      streak: String(st.streak), streakLabel: reg + ' streak',
+      stats: [{ v: String(st.played), l: reg + ' played' }, { v: st.played ? String(Math.round(100 * st.won / st.played)) : '0', l: 'Win %' }, { v: String(st.streak), l: 'Streak' }, { v: String(st.best), l: 'Best' }],
+      dist: st.dist.map(function (n, i) { var mine = S.solved && g.length === i + 1; return { k: i + 1, v: n, w: Math.max(8, Math.round(100 * n / top)) + '%', bg: mine ? '#1f8a5b' : n ? '#3a4f53' : '#2a3a3e', fg: mine || n ? '#fff' : '#93a9aa' }; }),
       cols: acols, colspan: String(acols.length + 1), rows: rows, noRows: !rows.length
     };
   }
