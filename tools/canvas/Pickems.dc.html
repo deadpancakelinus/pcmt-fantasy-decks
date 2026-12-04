@@ -42,7 +42,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pk-lb-back{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(6,10,12,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pk-lb{position:relative;width:100%;max-width:980px;max-height:min(88vh,900px);overflow:auto;box-sizing:border-box;padding:26px 24px 28px;border-radius:16px;background:#0d1416;border:1px solid #2a3a3e;box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:18px}
 @media (max-width:640px){.pk-lb-back{padding:0}.pk-lb{max-height:none;height:100%;border-radius:0;border:0}}
-.pk-fan{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:40px 28px 28px;margin:-14px 0 0;scrollbar-width:thin}
+.pk-fan-wrap{position:relative}
+.pk-fan{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding:40px 28px 28px;margin:-14px 0 0;scrollbar-width:none}
+.pk-fan::-webkit-scrollbar{display:none}
+.pk-fan-arrow{all:unset;box-sizing:border-box;position:absolute;top:50%;z-index:80;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid #3a4f53;background:#111a1c;color:#a5dcdd;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(0,0,0,.5);transition:opacity .2s ease,background .15s ease,color .15s ease}
+.pk-fan-prev{left:0}.pk-fan-next{left:100%}
+.pk-fan-arrow:hover{background:#a5dcdd;color:#000}
+.pk-fan-arrow:focus-visible{outline:2px solid #a5dcdd;outline-offset:2px}
+.pk-fan-arrow:disabled{opacity:.25;cursor:default;pointer-events:none}
+.pk-fan-fits .pk-fan-arrow{display:none}
 .pk-fan-card{flex:0 0 262px;position:relative;transform-origin:50% 120%;transform:translateY(var(--y)) rotate(var(--r));transition:transform .28s cubic-bezier(.2,.9,.3,1.1),box-shadow .28s ease;box-shadow:-10px 8px 24px rgba(0,0,0,.45)}
 .pk-fan-card+.pk-fan-card{margin-left:-142px}
 .pk-fan-card:first-child{margin-left:auto}
@@ -51,7 +59,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pk-fan-team{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 12px;cursor:pointer;font-size:15px}
 .pk-fan-team:hover{filter:brightness(1.12)}
 .pk-fan-team:focus-visible{outline:2px solid #a5dcdd;outline-offset:-2px}
-@media (max-width:640px){.pk-fan{padding:24px 16px 24px;margin-top:0}.pk-fan-card:hover,.pk-fan-card:focus-within{transform:translateY(-14px) rotate(0deg) scale(1.03)}.pk-fan-card{flex-basis:236px}.pk-fan-card+.pk-fan-card{margin-left:-158px}}
+@media (max-width:640px){.pk-fan-prev{left:22px}.pk-fan-next{left:calc(100% - 22px)}.pk-fan-arrow:disabled{opacity:0}.pk-fan{padding:24px 16px 24px;margin-top:0}.pk-fan-card:hover,.pk-fan-card:focus-within{transform:translateY(-14px) rotate(0deg) scale(1.03)}.pk-fan-card{flex-basis:236px}.pk-fan-card+.pk-fan-card{margin-left:-158px}}
 @media (prefers-reduced-motion:reduce){.pk-fan-card{transition:none}}
 </style>
 </helmet>
@@ -171,6 +179,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <h3 style="margin: 0; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #a5dcdd">{{gg.title}}</h3>
 <sc-if value="{{gg.fan}}" hint-placeholder-val="{{ false }}">
 <p style="margin: -4px 0 0; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">Hover or tap a result to raise it. Click or tap a team for its players in that game.</p>
+<div class="pk-fan-wrap">
+<button type="button" class="pk-fan-arrow pk-fan-prev" data-dir="-1" aria-label="Earlier results"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
 <div class="pk-fan" data-pcmt-click="1" role="list" aria-label="Results, oldest to newest">
 <sc-for list="{{gg.games}}" as="gm" hint-placeholder-count="5">
 <div class="pk-fan-card" role="listitem" aria-label="{{gm.aria}}" data-pcmt-series="{{gm.series}}" style="--r: {{gm.rot}}deg; --y: {{gm.lift}}px; z-index: {{gm.z}}; display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box; border: 1px solid #2a3a3e; border-radius: 12px; background: #172124; min-width: 0">
@@ -193,6 +203,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </div>
 </div>
 </sc-for>
+</div>
+<button type="button" class="pk-fan-arrow pk-fan-next" data-dir="1" aria-label="Later results"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
 </div>
 </sc-if>
 <sc-if value="{{gg.grid}}" hint-placeholder-val="{{ true }}">
@@ -616,13 +628,37 @@ class Component extends DCLogic {
     var f = document.querySelector('.pk-fan'); if (!f) return;
     var key = f.children.length + ':' + f.scrollWidth;
     if (f.getAttribute('data-end') !== key) { f.setAttribute('data-end', key); f.scrollLeft = f.scrollWidth; }
+    this._fanArrows();
+  }
+  // The arrows on each end of the hand: fade one out at its end, hide both when every result fits.
+  _fanArrows() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pk-fan-wrap'), function (w) {
+      var f = w.querySelector('.pk-fan'), prev = w.querySelector('.pk-fan-prev'), next = w.querySelector('.pk-fan-next');
+      if (!f || !prev || !next) return;
+      var max = f.scrollWidth - f.clientWidth;
+      w.classList.toggle('pk-fan-fits', max <= 2);
+      prev.disabled = f.scrollLeft <= 2;
+      next.disabled = f.scrollLeft >= max - 2;
+    });
   }
   componentDidMount() {
     var self = this, start = Date.now();
     [0, 400, 1500].forEach(function (ms) { setTimeout(function () { self._fanEnd(); }, ms); });   // again once logos have loaded
     // the page can draw the hand again from scratch (data arriving): scroll each new one to its newest card too
-    if (window.MutationObserver) { this._fanObs = new MutationObserver(function () { if (document.querySelector('.pk-fan:not([data-end])')) self._fanEnd(); }); this._fanObs.observe(document.body, { childList: true, subtree: true }); }
+    if (window.MutationObserver) { this._fanObs = new MutationObserver(function () { if (document.querySelector('.pk-fan:not([data-end])')) self._fanEnd(); else self._fanArrows(); }); this._fanObs.observe(document.body, { childList: true, subtree: true }); }
     if (this._pageDidMount) this._pageDidMount();
+    // arrows: slide the hand most of a width at a time
+    this._fanArrowClick = function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.pk-fan-arrow') : null; if (!b) return;
+      var f = b.parentNode.querySelector('.pk-fan'); if (!f) return;
+      var by = +b.getAttribute('data-dir') * Math.max(240, f.clientWidth * 0.8);
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (f.scrollBy) f.scrollBy({ left: by, behavior: reduce ? 'auto' : 'smooth' }); else f.scrollLeft += by;
+    };
+    document.addEventListener('click', this._fanArrowClick);
+    this._fanArrowsNow = function () { self._fanArrows(); };
+    document.addEventListener('scroll', this._fanArrowsNow, true);
+    window.addEventListener('resize', this._fanArrowsNow);
     this._navClick = function (e) {
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
@@ -668,6 +704,8 @@ class Component extends DCLogic {
 
   componentWillUnmount() {
     if (this._fanObs) this._fanObs.disconnect();
+    if (this._fanArrowClick) document.removeEventListener('click', this._fanArrowClick);
+    if (this._fanArrowsNow) { document.removeEventListener('scroll', this._fanArrowsNow, true); window.removeEventListener('resize', this._fanArrowsNow); }
     clearTimeout(this._loaderCap); clearTimeout(this._loaderMin); clearTimeout(this._loaderFade); clearTimeout(this._loaderBuf); clearTimeout(this._loaderNav); clearTimeout(this._navHide);
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
