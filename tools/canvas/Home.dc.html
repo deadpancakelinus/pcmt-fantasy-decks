@@ -116,7 +116,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pl-sugg-row em{font-style:normal;margin-left:8px;font-size:12px;color:#93a9aa}
 .pl-sugg-team{font-size:11px;font-weight:700;letter-spacing:.1em;padding:3px 7px;border-radius:5px;border:1px solid}
 .pl-msg{margin:0;min-height:18px;font-size:13px;color:#ff8a80}
-.pl-result{display:flex;flex-wrap:wrap;gap:20px;padding:20px;border-radius:12px;border:1px solid #3a4f53;background:#111a1c}
+.pl-result{display:flex;flex-wrap:wrap;align-items:center;gap:20px;min-height:240px;box-sizing:border-box;padding:24px;border-radius:12px;border:1px solid #3a4f53;background:#111a1c}
 .pl-result-main{flex:1 1 260px;display:flex;flex-direction:column;gap:10px}
 .pl-result-title{margin:0;font-family:'Cabin Sketch',cursive;font-weight:700;font-size:34px;line-height:1.05}
 .pl-result-line{margin:0;font-size:14px;line-height:1.5;color:#c4d4d4}
@@ -249,6 +249,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <div class="pl-streak"><b>{{pl.streak}}</b><span>{{pl.streakLabel}}</span></div>
 </div>
 </sc-if>
+<sc-if value="{{pl.notDone}}" hint-placeholder-val="{{ true }}">
 <div class="pl-table-box">
 <table class="pl-table">
 <thead><tr><th scope="col">Player</th><sc-for list="{{pl.cols}}" as="col" hint-placeholder-count="3"><th scope="col">{{col.l}}</th></sc-for></tr></thead>
@@ -262,6 +263,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </tbody>
 </table>
 </div>
+</sc-if>
 <p class="pl-how"><a href="guide.html#pcmtle">How PCMTle works</a></p>
 </div>
 </div>
@@ -580,7 +582,7 @@ class Component extends DCLogic {
       ready: true, note: '', throwback: tb, tbClass: tb ? 'pl-tb' : '',
       kicker: (tb ? 'Throwback · ' : 'Daily · ') + label + ' #' + S.number + ' ·', countdown: this._pcCountdown(),
       regions: regions,
-      showMystery: !S.done, done: !!S.done, playing: S.signed_in && !S.done, signedOut: !S.signed_in,
+      showMystery: !S.done, done: !!S.done, notDone: !S.done, playing: S.signed_in && !S.done, signedOut: !S.signed_in,
       glow: S.hint_color ? S.hint_color + '99' : (tb ? 'rgba(224,164,58,.35)' : 'rgba(165,220,221,.25)'),
       mysteryLabel: S.hint_letter ? S.hint_letter + '…' : '?',
       ans: A ? { name: A.name, team: A.team, teamName: A.team_name + (tb ? ' · Season ' + A.season : ''), roles: (A.roles || []).join(' / '), color: A.color || '#a5dcdd', glow: (A.color || '#a5dcdd') + '88', corner: tb ? 'S' + A.season : (A.acs == null ? '' : A.acs + ' ACS') } : {},
