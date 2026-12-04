@@ -4991,5 +4991,294 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-03T21:00:00Z",
+    "a": "GENG",
+    "b": "XLG",
+    "winner": "GENG",
+    "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03",
+    "stats": {
+      "derpid-s4": [
+        54,
+        45,
+        14,
+        12,
+        264,
+        73,
+        168.2,
+        1.166
+      ],
+      "~apple": [
+        49,
+        39,
+        15,
+        1,
+        215,
+        75,
+        146.5,
+        1.118
+      ],
+      "timothy-s4": [
+        44,
+        42,
+        30,
+        9,
+        214,
+        72,
+        134.9,
+        1.069
+      ],
+      "krspy-s4": [
+        45,
+        43,
+        15,
+        7,
+        209,
+        72,
+        130.4,
+        1.002
+      ],
+      "abstracq-s4": [
+        37,
+        49,
+        20,
+        6,
+        188,
+        68,
+        126.8,
+        0.885
+      ],
+      "night-s4": [
+        53,
+        46,
+        24,
+        9,
+        258,
+        82,
+        169.5,
+        1.217
+      ],
+      "skye-s4": [
+        55,
+        44,
+        16,
+        5,
+        252,
+        68,
+        166.6,
+        1.17
+      ],
+      "ender-s4": [
+        43,
+        47,
+        14,
+        8,
+        216,
+        63,
+        140.5,
+        0.95
+      ],
+      "longclaw-s4": [
+        36,
+        43,
+        19,
+        1,
+        179,
+        72,
+        121.6,
+        0.913
+      ],
+      "~hyypernova": [
+        31,
+        49,
+        21,
+        2,
+        147,
+        67,
+        92,
+        0.742
+      ]
+    },
+    "maps": [
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "timothy-s4": 22,
+          "~apple": 18,
+          "derpid-s4": 17,
+          "krspy-s4": 16,
+          "abstracq-s4": 11,
+          "night-s4": 18,
+          "longclaw-s4": 14,
+          "skye-s4": 13,
+          "~hyypernova": 11,
+          "ender-s4": 9
+        },
+        "s": {
+          "timothy-s4": [
+            6,
+            5
+          ],
+          "~apple": [
+            2,
+            0
+          ],
+          "derpid-s4": [
+            5,
+            4
+          ],
+          "krspy-s4": [
+            4,
+            3
+          ],
+          "abstracq-s4": [
+            9,
+            2
+          ],
+          "night-s4": [
+            8,
+            1
+          ],
+          "longclaw-s4": [
+            7,
+            0
+          ],
+          "skye-s4": [
+            8,
+            0
+          ],
+          "~hyypernova": [
+            4,
+            2
+          ],
+          "ender-s4": [
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "map": "Lotus",
+        "a": 7,
+        "b": 13,
+        "k": {
+          "derpid-s4": 17,
+          "abstracq-s4": 15,
+          "~apple": 12,
+          "krspy-s4": 12,
+          "timothy-s4": 10,
+          "ender-s4": 27,
+          "night-s4": 19,
+          "~hyypernova": 14,
+          "skye-s4": 16,
+          "longclaw-s4": 8
+        },
+        "s": {
+          "derpid-s4": [
+            5,
+            2
+          ],
+          "abstracq-s4": [
+            4,
+            2
+          ],
+          "~apple": [
+            10,
+            1
+          ],
+          "krspy-s4": [
+            4,
+            3
+          ],
+          "timothy-s4": [
+            6,
+            2
+          ],
+          "ender-s4": [
+            9,
+            5
+          ],
+          "night-s4": [
+            7,
+            3
+          ],
+          "~hyypernova": [
+            5,
+            0
+          ],
+          "skye-s4": [
+            3,
+            2
+          ],
+          "longclaw-s4": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Summit",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "derpid-s4": 20,
+          "~apple": 19,
+          "krspy-s4": 17,
+          "timothy-s4": 12,
+          "abstracq-s4": 11,
+          "skye-s4": 26,
+          "night-s4": 16,
+          "longclaw-s4": 14,
+          "~hyypernova": 6,
+          "ender-s4": 7
+        },
+        "s": {
+          "derpid-s4": [
+            4,
+            6
+          ],
+          "~apple": [
+            3,
+            0
+          ],
+          "krspy-s4": [
+            7,
+            1
+          ],
+          "timothy-s4": [
+            18,
+            2
+          ],
+          "abstracq-s4": [
+            7,
+            2
+          ],
+          "skye-s4": [
+            5,
+            3
+          ],
+          "night-s4": [
+            9,
+            5
+          ],
+          "longclaw-s4": [
+            7,
+            1
+          ],
+          "~hyypernova": [
+            12,
+            0
+          ],
+          "ender-s4": [
+            3,
+            0
+          ]
+        }
+      }
+    ]
   }
 ];

@@ -542,18 +542,11 @@ var PCMT_PICKEMS = [
         "b": "XLG",
         "bo": 3,
         "start": "2026-12-03T21:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          1
+        ],
         "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03"
-      },
-      {
-        "n": 11,
-        "round": "Group B",
-        "a": "CR",
-        "b": "EDG",
-        "bo": 3,
-        "start": "2026-12-04T02:00:00Z",
-        "score": null,
-        "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
       }
     ]
   }
