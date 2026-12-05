@@ -1,10 +1,11 @@
 -- PCMTle: the daily guess-the-player game on Home. Run after setup/vp-setup.sql (vp_extract). Safe to run again.
 --
 -- Every day (from 5:00 AM Eastern, New York time all year) there is one NA player and one EMEA player to guess, the
--- same for everyone. Six guesses each; every guess shows how close it is on team, roles played and ACS.
+-- same for everyone. Six guesses each; every guess shows how close it is on team, agent (Throwback: role) and ACS.
 --   * Regular days: the current season (NA S4, EMEA S2). On Thursdays, Throwback Thursday: past seasons only.
---   * Roles: every role the player played that season, from the agents on every map (trumps-cards.js, read from
---     PCMT.gg by the hourly site sync). A current player who hasn't played a map yet keeps their listed role.
+--   * Agent: the player's most played agent across every PCMT season (the agents on each card in trumps-cards.js,
+--     read from PCMT.gg by the hourly site sync). Same agent is a match, another agent with the same role is close.
+--   * Throwback Thursday shows Role instead: their most played role that season.
 --   * Nobody comes up twice until every player in that list has (a cycle per list: NA, EMEA, Throwback NA, Throwback
 --     EMEA). Throwback counts the person, not each season they played. A current player is only picked once they have
 --     played a map (so they have an ACS); a sub on a past season isn't picked, though they can be guessed.
@@ -22,6 +23,8 @@ create table if not exists public.pcmtle_pool (
   season     int,
   roles      text[] not null default '{}',
   acs        int,
+  agent      text,
+  agent_role text,
   maps       int not null default 0,
   answerable boolean not null default false,
   updated_at timestamptz not null default now(),
@@ -30,6 +33,8 @@ create table if not exists public.pcmtle_pool (
 alter table public.pcmtle_pool enable row level security;
 drop policy if exists "anyone can read the pcmtle players" on public.pcmtle_pool;
 create policy "anyone can read the pcmtle players" on public.pcmtle_pool for select using (true);
+alter table public.pcmtle_pool add column if not exists agent text;
+alter table public.pcmtle_pool add column if not exists agent_role text;
 
 create table if not exists public.pcmtle_days (   -- the answers: no one reads this table directly
   day        date not null,
@@ -106,19 +111,34 @@ begin
     insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable)
     select reg || 'tb', lower(c ->> 'name') || '|' || (s ->> 'n'), lower(c ->> 'name'), c ->> 'name',
            coalesce(nullif(c ->> 'team', ''), 'SUB'), coalesce(nullif(c ->> 'teamName', ''), 'Sub'), coalesce(c ->> 'color', '#93a9aa'), (s ->> 'n')::int,
-           coalesce(nullif(array(select r ->> 'role' from jsonb_array_elements(coalesce(c -> 'roles', '[]')) r), '{}'), array[lower(coalesce(c ->> 'role', ''))]),
+           coalesce(nullif((array(select r ->> 'role' from jsonb_array_elements(coalesce(c -> 'roles', '[]')) r))[1:1], '{}'), array[lower(coalesce(c ->> 'role', ''))]),
            (c ->> 'acs')::int, coalesce((c ->> 'maps')::int, 0),
            coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null and not coalesce((c ->> 'sub')::boolean, false) and coalesce(c ->> 'team', '') <> ''
     from jsonb_array_elements(cards -> (s ->> 'id')) c
     on conflict do nothing;
   end loop;
+  -- most played agent ever: maps per agent over every season's card for that person (current players by their card)
+  with a as (
+    select lower(c ->> 'name') person, x ->> 'agent' agent, x ->> 'role' role, sum((x ->> 'maps')::int) maps
+    from jsonb_each(cards) k(id, v), jsonb_array_elements(v) c, jsonb_array_elements(coalesce(c -> 'agents', '[]')) x
+    group by 1, 2, 3),
+  top as (select distinct on (person) person, agent, role from a order by person, maps desc, agent),
+  deck as (select distinct on (c ->> 'deck') c ->> 'deck' id, lower(c ->> 'name') person
+           from jsonb_each(cards) k(id, v), jsonb_array_elements(v) c where coalesce(c ->> 'deck', '') <> '')
+  update pcmtle_new n set agent = t.agent, agent_role = t.role
+  from top t
+  where t.person = coalesce(case when n.pool in ('NA', 'EMEA') then (select person from deck where deck.id = n.key) end, n.person);
+  -- an answer needs an agent to go on (regular days); once the cards carry agents
+  if exists (select 1 from pcmtle_new where agent is not null) then
+    update pcmtle_new set answerable = false where pool in ('NA', 'EMEA') and agent is null;
+  end if;
   select count(*) into n from pcmtle_new;
   if n < 20 then raise exception 'only % players read: not updating', n; end if;
   delete from public.pcmtle_pool p where not exists (select 1 from pcmtle_new x where x.pool = p.pool and x.key = p.key);
-  insert into public.pcmtle_pool (pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable, updated_at)
-  select pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable, now() from pcmtle_new
+  insert into public.pcmtle_pool (pool, key, person, name, team, team_name, color, season, roles, acs, agent, agent_role, maps, answerable, updated_at)
+  select pool, key, person, name, team, team_name, color, season, roles, acs, agent, agent_role, maps, answerable, now() from pcmtle_new
   on conflict (pool, key) do update set person = excluded.person, name = excluded.name, team = excluded.team, team_name = excluded.team_name,
-    color = excluded.color, season = excluded.season, roles = excluded.roles, acs = excluded.acs, maps = excluded.maps,
+    color = excluded.color, season = excluded.season, roles = excluded.roles, acs = excluded.acs, agent = excluded.agent, agent_role = excluded.agent_role, maps = excluded.maps,
     answerable = excluded.answerable, updated_at = now();
   return n || ' players';
 end $$;
@@ -170,9 +190,11 @@ create or replace function public.pcmtle_clue(p_pool text, p_guess text, p_answe
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'key', g.key, 'name', g.name, 'team', g.team, 'team_name', g.team_name, 'color', g.color, 'season', g.season, 'roles', to_jsonb(g.roles), 'acs', g.acs,
+    'agent', g.agent,
     'hit', g.key = a.key,
     'team_st', case when g.team = a.team and g.season is not distinct from a.season then 'match' else '' end,
     'roles_st', case when g.roles @> a.roles and a.roles @> g.roles then 'match' when g.roles && a.roles then 'close' else '' end,
+    'agent_st', case when g.agent is null then '' when g.agent = a.agent then 'match' when g.agent_role = a.agent_role then 'close' else '' end,
     'acs_st', case when g.acs is null then '' when g.acs = a.acs then 'match' when abs(g.acs - a.acs) <= 20 then 'close' else '' end,
     'acs_dir', case when g.acs is null or g.acs = a.acs then 0 when a.acs > g.acs then 1 else -1 end,
     'season_st', case when g.season = a.season then 'match' when abs(g.season - a.season) = 1 then 'close' else '' end,
@@ -201,7 +223,7 @@ begin
     'guesses', coalesce((select jsonb_agg(public.pcmtle_clue(d.pool, g, d.key) order by i) from unnest(pl.guesses) with ordinality u(g, i)), '[]'::jsonb),
     'done', coalesce(pl.done, false), 'solved', coalesce(pl.solved, false),
     'answer', case when coalesce(pl.done, false) then jsonb_build_object('name', a.name, 'team', a.team, 'team_name', a.team_name, 'color', a.color,
-                     'season', a.season, 'roles', to_jsonb(a.roles), 'acs', a.acs) end);
+                     'season', a.season, 'roles', to_jsonb(a.roles), 'acs', a.acs, 'agent', a.agent) end);
 end $$;
 
 -- A guess. One game per region per day; six guesses.

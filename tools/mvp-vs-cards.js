@@ -13,6 +13,7 @@
 //   Roles:    every role the player played that season, from the agents on every map of the season's matches
 //             (pcmt.gg/api/matches/<event>.json), most played first. With no maps to go on: trumps/data/agent-roles.json,
 //             then the site's player list.
+//   Agents:   maps on each agent that season, most played first, found the same way (PCMTle uses the most played ever).
 //   Teams:    name, colour and logo from season-teams.js (seasons from NA S4 on), trumps/data/old-teams.json (S1 NA,
 //             S2 NA, S1 EMEA), then players.js teams; else the name PCMT.gg uses and its logo.
 //   Trophy:   on the cards of the team that won the season (the last series of a finished event), and, on current-season
@@ -35,7 +36,8 @@ const AGENTS = {
   sentinel: ['Killjoy', 'Cypher', 'Sage', 'Chamber', 'Deadlock', 'Vyse', 'Veto']
 };
 const ROLE_OF = {};
-Object.keys(AGENTS).forEach(r => AGENTS[r].forEach(a => { ROLE_OF[a.toLowerCase()] = r; }));
+const AGENT_NAME = {};
+Object.keys(AGENTS).forEach(r => AGENTS[r].forEach(a => { ROLE_OF[a.toLowerCase()] = r; AGENT_NAME[a.toLowerCase()] = a; }));
 // Names shown on a card when they should differ from PCMT.gg's (by PCMT.gg player link).
 const SHOW_NAMES = { lazy: 'lazynottired', teklo: 'teklologik' };
 const REGION_LOGO = { na: 'assets/c265e976f8968e60e4a2bdd32542b499.png', emea: 'assets/3c7e7374dceead68d5c58818d0bcfe8a.png' };
@@ -120,14 +122,16 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
 
   // Roles from every map: maps per role, per player (name and team). onTeam: maps per player per team they played for
   // (MVP VS Ultimate's Stamina counts only the maps for their own team, so a game subbing for another team adds nothing).
-  const played = {}, onTeam = {};
+  const played = {}, playedAgents = {}, onTeam = {};
   matches.forEach(m => (m.mapDetails || []).forEach(md => (md.stats || []).forEach(t => (t.players || []).forEach(p => {
     const tk = t.team + '|' + norm(p.Player); onTeam[tk] = (onTeam[tk] || 0) + 1;
     const role = ROLE_OF[low(p.Agent)];
     if (!role) return;
+    const agent = AGENT_NAME[low(p.Agent)];
     [t.team + '|' + norm(p.Player), '*|' + norm(p.Player)].forEach(k => {
-      const x = played[k] = played[k] || {};
+      const x = played[k] = played[k] || {}, y = playedAgents[k] = playedAgents[k] || {};
       x[role] = (x[role] || 0) + 1;
+      y[agent] = (y[agent] || 0) + 1;
     });
   }))));
 
@@ -141,13 +145,17 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
     const sub = main.team === '(sub)', team = sub ? '' : main.team;
     const info = sub ? null : teamInfo(s, team, teamNames[team], main.logo);
     // Roles: maps on each, most played first.
-    let counts = played[team + '|' + slug] || played[team + '|' + norm(main.name)] || played['*|' + norm(main.name)] || played['*|' + slug];
-    if (!counts && team) {   // a shortened or longer form of the name on the same team ("Pieta" for pietamoon), if only one fits
+    let ckey = [team + '|' + slug, team + '|' + norm(main.name), '*|' + norm(main.name), '*|' + slug].filter(k => played[k])[0];
+    if (!ckey && team) {   // a shortened or longer form of the name on the same team ("Pieta" for pietamoon), if only one fits
       const k = norm(main.name), fits = Object.keys(played).filter(x => x.indexOf(team + '|') === 0 && x.length > team.length + 2 &&
         (x.slice(team.length + 1).indexOf(k) === 0 || k.indexOf(x.slice(team.length + 1)) === 0));
-      if (fits.length === 1) counts = played[fits[0]];
+      if (fits.length === 1) ckey = fits[0];
     }
-    counts = counts || {};
+    const counts = (ckey && played[ckey]) || {};
+    // Agents: maps on each, most played first (with no maps to go on: trumps/data/agent-roles.json).
+    const agentMaps = (ckey && playedAgents[ckey]) || AGENT_ROLES[(OLD_KEY[s.season] || id) + ':' + slug] || {};
+    const agents = Object.keys(agentMaps).filter(a => ROLE_OF[low(a)]).map(a => ({ agent: AGENT_NAME[low(a)], role: ROLE_OF[low(a)], maps: agentMaps[a] }))
+      .sort((a, b) => b.maps - a.maps || a.agent.localeCompare(b.agent));
     // Stamina: maps for their own team, found the same way as the roles (a sub with no team: 0).
     let stamina = 0;
     if (team) {
@@ -175,7 +183,7 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
     return {
       id: id + '-' + slug, deck: deck ? deck.id : '', name: SHOW_NAMES[slug] || main.name, team,
       teamName: sub ? 'Sub' : info.name, color: sub ? '#93a9aa' : info.color, logo: sub ? '' : (info.logo || ''),
-      role: roles.length ? roles[0].role : '', roles, champ, sub, maps,
+      role: roles.length ? roles[0].role : '', roles, agents, champ, sub, maps,
       toxic: r2(w('toxic')), angus: r2(w('angus')), assists: maps ? Math.round(assists / maps * 10) / 10 : 0, stamina,
       acs: Math.round(w('acs')), kast: Math.round(w('kast')), hs: Math.round(w('hs')),
       deaths: maps ? Math.round(deaths / maps * 10) / 10 : 0, dpr: rounds ? r2(deaths / rounds) : 0

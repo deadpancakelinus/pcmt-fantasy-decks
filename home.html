@@ -364,7 +364,8 @@ class Component extends DCLogic {
       var out = [];
       if (tb) out.push({ v: 'S' + c.season, st: c.season_st, dir: c.season_dir });
       out.push({ v: c.team, st: c.team_st, dot: true, dotColor: c.color || '#93a9aa' });
-      out.push({ v: (c.roles || []).join(' / ') || '—', st: c.roles_st });
+      if (tb) out.push({ v: (c.roles || [])[0] || '—', st: c.roles_st });
+      else out.push({ v: c.agent || '—', st: c.agent_st });
       out.push({ v: c.acs == null ? '–' : String(c.acs), st: c.acs_st, dir: c.acs_dir });
       return out.map(function (x) { var sh = shade(c.hit ? 'match' : x.st); return { v: x.v, st: c.hit ? 'match' : x.st, bg: sh.bg, fg: sh.fg, up: x.dir === 1 && !c.hit, down: x.dir === -1 && !c.hit, dot: !!x.dot, dotColor: x.dotColor || '' }; });
     };
@@ -378,7 +379,7 @@ class Component extends DCLogic {
     var pips = []; for (var i = 0; i < max; i++) pips.push({ bg: i < g.length ? (g[i].hit ? '#1f8a5b' : '#e05a4a') : '#2a3a3e' });
     var st = (P.stats || {})[reg] || { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] }, top = Math.max.apply(null, (st.dist || []).concat([1]));
     var A = S.answer;
-    var acols = tb ? [{ l: 'Season' }, { l: 'Team' }, { l: 'Roles' }, { l: 'ACS' }] : [{ l: 'Team' }, { l: 'Roles' }, { l: 'ACS' }];
+    var acols = tb ? [{ l: 'Season' }, { l: 'Team' }, { l: 'Role' }, { l: 'ACS' }] : [{ l: 'Team' }, { l: 'Agent' }, { l: 'ACS' }];
     return {
       ready: true, note: '', throwback: tb, tbClass: tb ? 'pl-tb' : '',
       kicker: (tb ? 'Throwback · ' : 'Daily · ') + label + ' #' + S.number + ' ·', countdown: this._pcCountdown(),
@@ -386,7 +387,7 @@ class Component extends DCLogic {
       showMystery: !S.done, done: !!S.done, notDone: !S.done, playing: S.signed_in && !S.done, signedOut: !S.signed_in,
       glow: tb ? 'rgba(224,164,58,.35)' : 'rgba(165,220,221,.25)',
       mysteryLabel: '?',
-      ans: A ? { name: A.name, team: A.team, teamName: A.team_name + (tb ? ' · Season ' + A.season : ''), roles: (A.roles || []).join(' / '), color: A.color || '#a5dcdd', glow: (A.color || '#a5dcdd') + '88', corner: tb ? 'S' + A.season : (A.acs == null ? '' : A.acs + ' ACS') } : {},
+      ans: A ? { name: A.name, team: A.team, teamName: A.team_name + (tb ? ' · Season ' + A.season : ''), roles: tb ? (A.roles || [])[0] || '' : A.agent || '', color: A.color || '#a5dcdd', glow: (A.color || '#a5dcdd') + '88', corner: tb ? 'S' + A.season : (A.acs == null ? '' : A.acs + ' ACS') } : {},
       pips: pips,
       countLabel: S.done ? (S.solved ? 'Got it in ' + g.length + ' of ' + max : 'Out of guesses') : !S.signed_in ? max + ' guesses a day' : 'Guess ' + (g.length + 1) + ' of ' + max,
       login: function () { if (window.PCMT_LEAGUE) window.PCMT_LEAGUE.signIn('home.html'); },
