@@ -13,7 +13,8 @@
 //   Roles:    every role the player played that season, from the agents on every map of the season's matches
 //             (pcmt.gg/api/matches/<event>.json), most played first. With no maps to go on: trumps/data/agent-roles.json,
 //             then the site's player list.
-//   Agents:   maps on each agent that season, most played first, found the same way (PCMTle uses the most played ever).
+//   Agents:   maps on each agent that season (subbing for another team too), most played first, found the same way.
+//             PCMTle uses the most played ever.
 //   Teams:    name, colour and logo from season-teams.js (seasons from NA S4 on), trumps/data/old-teams.json (S1 NA,
 //             S2 NA, S1 EMEA), then players.js teams; else the name PCMT.gg uses and its logo.
 //   Trophy:   on the cards of the team that won the season (the last series of a finished event), and, on current-season
@@ -153,7 +154,9 @@ ids.sort((a, b) => (seasons[a].region === seasons[b].region ? seasons[b].n - sea
     }
     const counts = (ckey && played[ckey]) || {};
     // Agents: maps on each, most played first (with no maps to go on: trumps/data/agent-roles.json).
-    const agentMaps = (ckey && playedAgents[ckey]) || AGENT_ROLES[(OLD_KEY[s.season] || id) + ':' + slug] || {};
+    // Every map they played that season counts, subbing for another team too.
+    const anyKey = ckey && '*|' + ckey.slice(ckey.indexOf('|') + 1);
+    const agentMaps = (anyKey && playedAgents[anyKey]) || (ckey && playedAgents[ckey]) || AGENT_ROLES[(OLD_KEY[s.season] || id) + ':' + slug] || {};
     const agents = Object.keys(agentMaps).filter(a => ROLE_OF[low(a)]).map(a => ({ agent: AGENT_NAME[low(a)], role: ROLE_OF[low(a)], maps: agentMaps[a] }))
       .sort((a, b) => b.maps - a.maps || a.agent.localeCompare(b.agent));
     // Stamina: maps for their own team, found the same way as the roles (a sub with no team: 0).
