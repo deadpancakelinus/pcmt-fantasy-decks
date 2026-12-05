@@ -71,7 +71,7 @@ function pcmtStandingRow(m, now) {
   if (!m.weeks) return m; // already has gw / total
   var cur = pcmtWeekKey(now), total = 0;
   Object.keys(m.weeks).forEach(function (k) { if (k <= cur) total += +m.weeks[k] || 0; });
-  return Object.assign({}, m, { gw: +m.weeks[cur] || 0, total: total });
+  return Object.assign({}, m, { gw: +m.weeks[cur] || 0, total: Math.round(total * 10) / 10 });
 }
 function pcmtSampleStandings(now) {
   var out = [], cur = pcmtWeekKey(now), prev = pcmtWeekKey(now - 7 * 86400000), prev2 = pcmtWeekKey(now - 14 * 86400000);
@@ -172,7 +172,7 @@ class Component extends DCLogic {
       if (prev === null || (m[key] || 0) !== prev) { rank = i + 1; prev = m[key] || 0; }
       return { m: m, rank: rank };
     });
-    function num(v) { return v === undefined || v === null ? '—' : String(v); }
+    function num(v) { return v === undefined || v === null ? '—' : isNaN(+v) ? String(v) : String(Math.round(+v * 10) / 10); }
     var q = String(this.state.search || '').trim().toLowerCase();
     var shown = ranked.filter(function (x) {
       return !q || String(x.m.manager || '').toLowerCase().indexOf(q) >= 0 || String(x.m.squad || '').toLowerCase().indexOf(q) >= 0;
