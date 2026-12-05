@@ -438,16 +438,6 @@ var PCMT_RESULTS = [
         207.3,
         1.523
       ],
-      "~denial": [
-        39,
-        34,
-        21,
-        5,
-        258,
-        73,
-        174.5,
-        1.197
-      ],
       "~syim": [
         37,
         30,
@@ -527,6 +517,16 @@ var PCMT_RESULTS = [
         71,
         90.5,
         0.753
+      ],
+      "denial": [
+        39,
+        34,
+        21,
+        5,
+        258,
+        73,
+        174.5,
+        1.197
       ]
     },
     "maps": [
@@ -536,7 +536,6 @@ var PCMT_RESULTS = [
         "b": 11,
         "k": {
           "~heef": 30,
-          "~denial": 22,
           "~syim": 19,
           "reoken": 11,
           "spolen": 11,
@@ -544,16 +543,13 @@ var PCMT_RESULTS = [
           "~taylorgzz": 20,
           "optimus": 21,
           "~angel": 10,
-          "sky": 13
+          "sky": 13,
+          "denial": 22
         },
         "s": {
           "~heef": [
             12,
             0
-          ],
-          "~denial": [
-            11,
-            4
           ],
           "~syim": [
             6,
@@ -586,6 +582,10 @@ var PCMT_RESULTS = [
           "sky": [
             2,
             2
+          ],
+          "denial": [
+            11,
+            4
           ]
         }
       },
@@ -595,7 +595,6 @@ var PCMT_RESULTS = [
         "b": 11,
         "k": {
           "~heef": 23,
-          "~denial": 17,
           "~syim": 18,
           "reoken": 18,
           "spolen": 14,
@@ -603,15 +602,12 @@ var PCMT_RESULTS = [
           "~taylorgzz": 17,
           "sky": 16,
           "night-emea": 19,
-          "~angel": 11
+          "~angel": 11,
+          "denial": 17
         },
         "s": {
           "~heef": [
             15,
-            1
-          ],
-          "~denial": [
-            10,
             1
           ],
           "~syim": [
@@ -645,6 +641,10 @@ var PCMT_RESULTS = [
           "~angel": [
             3,
             0
+          ],
+          "denial": [
+            10,
+            1
           ]
         }
       }
@@ -1476,16 +1476,6 @@ var PCMT_RESULTS = [
         150.3,
         1.079
       ],
-      "~k 9": [
-        25,
-        31,
-        7,
-        5,
-        203,
-        76,
-        130.8,
-        0.909
-      ],
       "magmoz": [
         21,
         28,
@@ -1565,6 +1555,16 @@ var PCMT_RESULTS = [
         70,
         126.5,
         1.076
+      ],
+      "k9": [
+        25,
+        31,
+        7,
+        5,
+        203,
+        76,
+        130.8,
+        0.909
       ]
     },
     "maps": [
@@ -1574,7 +1574,6 @@ var PCMT_RESULTS = [
         "b": 13,
         "k": {
           "faye": 27,
-          "~k 9": 17,
           "alet": 14,
           "magmoz": 12,
           "charlotte": 4,
@@ -1582,16 +1581,13 @@ var PCMT_RESULTS = [
           "alexx": 19,
           "~kaiser": 16,
           "riyako": 12,
-          "yessi": 13
+          "yessi": 13,
+          "k9": 17
         },
         "s": {
           "faye": [
             5,
             3
-          ],
-          "~k 9": [
-            3,
-            5
           ],
           "alet": [
             6,
@@ -1624,6 +1620,10 @@ var PCMT_RESULTS = [
           "yessi": [
             6,
             1
+          ],
+          "k9": [
+            3,
+            5
           ]
         }
       },
@@ -1632,7 +1632,6 @@ var PCMT_RESULTS = [
         "a": 1,
         "b": 13,
         "k": {
-          "~k 9": 8,
           "magmoz": 9,
           "alet": 5,
           "faye": 5,
@@ -1641,13 +1640,10 @@ var PCMT_RESULTS = [
           "yessi": 16,
           "~kaiser": 15,
           "alexx": 11,
-          "sinderinho": 10
+          "sinderinho": 10,
+          "k9": 8
         },
         "s": {
-          "~k 9": [
-            4,
-            0
-          ],
           "magmoz": [
             3,
             1
@@ -1683,6 +1679,10 @@ var PCMT_RESULTS = [
           "sinderinho": [
             1,
             2
+          ],
+          "k9": [
+            4,
+            0
           ]
         }
       }
@@ -2745,16 +2745,6 @@ var PCMT_RESULTS = [
         227.1,
         1.567
       ],
-      "~pieta": [
-        34,
-        35,
-        18,
-        7,
-        250,
-        74,
-        163,
-        1.113
-      ],
       "pumpkin-s4": [
         26,
         24,
@@ -2784,6 +2774,16 @@ var PCMT_RESULTS = [
         60,
         54.8,
         0.513
+      ],
+      "pietamoon-s4": [
+        34,
+        35,
+        18,
+        7,
+        250,
+        74,
+        163,
+        1.113
       ]
     },
     "maps": [
@@ -2798,10 +2798,10 @@ var PCMT_RESULTS = [
           "tenyaku-s4": 8,
           "roro-s4": 9,
           "colt-s4": 26,
-          "~pieta": 19,
           "platinum-s4": 15,
           "pumpkin-s4": 10,
-          "paul-s4": 10
+          "paul-s4": 10,
+          "pietamoon-s4": 19
         },
         "s": {
           "avi-s4": [
@@ -2828,10 +2828,6 @@ var PCMT_RESULTS = [
             5,
             4
           ],
-          "~pieta": [
-            11,
-            4
-          ],
           "platinum-s4": [
             8,
             0
@@ -2843,6 +2839,10 @@ var PCMT_RESULTS = [
           "paul-s4": [
             5,
             1
+          ],
+          "pietamoon-s4": [
+            11,
+            4
           ]
         }
       },
@@ -2858,9 +2858,9 @@ var PCMT_RESULTS = [
           "avi-s4": 10,
           "colt-s4": 27,
           "pumpkin-s4": 16,
-          "~pieta": 15,
           "platinum-s4": 11,
-          "paul-s4": 2
+          "paul-s4": 2,
+          "pietamoon-s4": 15
         },
         "s": {
           "sizeable-s4": [
@@ -2891,10 +2891,6 @@ var PCMT_RESULTS = [
             7,
             1
           ],
-          "~pieta": [
-            7,
-            3
-          ],
           "platinum-s4": [
             5,
             0
@@ -2902,6 +2898,10 @@ var PCMT_RESULTS = [
           "paul-s4": [
             2,
             0
+          ],
+          "pietamoon-s4": [
+            7,
+            3
           ]
         }
       }
@@ -3665,16 +3665,6 @@ var PCMT_RESULTS = [
         199.3,
         1.488
       ],
-      "~karitodorito": [
-        49,
-        43,
-        20,
-        7,
-        244,
-        73,
-        163,
-        1.147
-      ],
       "darshan-s4": [
         43,
         39,
@@ -3695,7 +3685,17 @@ var PCMT_RESULTS = [
         116,
         0.946
       ],
-      "~calloushades": [
+      "dorito-s4": [
+        49,
+        43,
+        20,
+        7,
+        244,
+        73,
+        163,
+        1.147
+      ],
+      "hades-s4": [
         35,
         41,
         21,
@@ -3719,9 +3719,9 @@ var PCMT_RESULTS = [
           "derpina-s4": 8,
           "valentia-s4": 19,
           "blitz-s4": 18,
-          "~karitodorito": 13,
           "darshan-s4": 11,
-          "~calloushades": 11
+          "dorito-s4": 13,
+          "hades-s4": 11
         },
         "s": {
           "woup-s4": [
@@ -3752,15 +3752,15 @@ var PCMT_RESULTS = [
             5,
             4
           ],
-          "~karitodorito": [
-            6,
-            1
-          ],
           "darshan-s4": [
             7,
             0
           ],
-          "~calloushades": [
+          "dorito-s4": [
+            6,
+            1
+          ],
+          "hades-s4": [
             9,
             2
           ]
@@ -3778,9 +3778,9 @@ var PCMT_RESULTS = [
           "rudra-s4": 16,
           "darshan-s4": 26,
           "blitz-s4": 24,
-          "~karitodorito": 17,
           "valentia-s4": 8,
-          "~calloushades": 6
+          "dorito-s4": 17,
+          "hades-s4": 6
         },
         "s": {
           "woup-s4": [
@@ -3811,15 +3811,15 @@ var PCMT_RESULTS = [
             2,
             3
           ],
-          "~karitodorito": [
-            11,
-            2
-          ],
           "valentia-s4": [
             5,
             0
           ],
-          "~calloushades": [
+          "dorito-s4": [
+            11,
+            2
+          ],
+          "hades-s4": [
             4,
             2
           ]
@@ -3836,10 +3836,10 @@ var PCMT_RESULTS = [
           "derpina-s4": 8,
           "rudra-s4": 4,
           "blitz-s4": 27,
-          "~calloushades": 18,
-          "~karitodorito": 19,
           "valentia-s4": 9,
-          "darshan-s4": 6
+          "darshan-s4": 6,
+          "dorito-s4": 19,
+          "hades-s4": 18
         },
         "s": {
           "cooleo-s4": [
@@ -3866,14 +3866,6 @@ var PCMT_RESULTS = [
             7,
             1
           ],
-          "~calloushades": [
-            8,
-            2
-          ],
-          "~karitodorito": [
-            3,
-            4
-          ],
           "valentia-s4": [
             7,
             1
@@ -3881,6 +3873,14 @@ var PCMT_RESULTS = [
           "darshan-s4": [
             8,
             1
+          ],
+          "dorito-s4": [
+            3,
+            4
+          ],
+          "hades-s4": [
+            8,
+            2
           ]
         }
       }
@@ -3944,16 +3944,6 @@ var PCMT_RESULTS = [
         115,
         0.826
       ],
-      "~k 9": [
-        59,
-        53,
-        20,
-        10,
-        272,
-        72,
-        183.3,
-        1.183
-      ],
       "magmoz": [
         52,
         41,
@@ -3993,6 +3983,16 @@ var PCMT_RESULTS = [
         65,
         70.2,
         0.556
+      ],
+      "k9": [
+        59,
+        53,
+        20,
+        10,
+        272,
+        72,
+        183.3,
+        1.183
       ]
     },
     "maps": [
@@ -4006,11 +4006,11 @@ var PCMT_RESULTS = [
           "tonnoman": 21,
           "bi0": 12,
           "hioz": 16,
-          "~k 9": 27,
           "magmoz": 26,
           "faye": 18,
           "alet": 22,
-          "charlotte": 8
+          "charlotte": 8,
+          "k9": 27
         },
         "s": {
           "shipty": [
@@ -4033,10 +4033,6 @@ var PCMT_RESULTS = [
             5,
             1
           ],
-          "~k 9": [
-            8,
-            7
-          ],
           "magmoz": [
             5,
             2
@@ -4052,6 +4048,10 @@ var PCMT_RESULTS = [
           "charlotte": [
             8,
             0
+          ],
+          "k9": [
+            8,
+            7
           ]
         }
       },
@@ -4067,9 +4067,9 @@ var PCMT_RESULTS = [
           "tonnoman": 8,
           "alet": 21,
           "faye": 21,
-          "~k 9": 18,
           "magmoz": 10,
-          "charlotte": 10
+          "charlotte": 10,
+          "k9": 18
         },
         "s": {
           "shipty": [
@@ -4100,16 +4100,16 @@ var PCMT_RESULTS = [
             4,
             4
           ],
-          "~k 9": [
-            11,
-            1
-          ],
           "magmoz": [
             4,
             1
           ],
           "charlotte": [
             6,
+            1
+          ],
+          "k9": [
+            11,
             1
           ]
         }
@@ -4125,10 +4125,10 @@ var PCMT_RESULTS = [
           "duck": 14,
           "tonnoman": 9,
           "magmoz": 16,
-          "~k 9": 14,
           "faye": 8,
           "charlotte": 2,
-          "alet": 2
+          "alet": 2,
+          "k9": 14
         },
         "s": {
           "shipty": [
@@ -4155,10 +4155,6 @@ var PCMT_RESULTS = [
             5,
             0
           ],
-          "~k 9": [
-            1,
-            2
-          ],
           "faye": [
             6,
             0
@@ -4170,6 +4166,10 @@ var PCMT_RESULTS = [
           "alet": [
             1,
             0
+          ],
+          "k9": [
+            1,
+            2
           ]
         }
       }

@@ -33,7 +33,8 @@ const pageUrl = (event, id) => BASE + '/events/' + event + '/' + id;
 // PCMT.gg names that differ from the site's (lowercase PCMT.gg name -> player id). Easier: give the player their PCMT.gg
 // name on the backend (Player prices) when a sync log says "not in the store: ~<name>" for a rostered player (not a sub;
 // subs go on the backend's Subs tab). Both work, and the next sync moves that player's earlier games over too.
-const NAME_ALIASES = { tawngay: 'tawn-s4', sting: 'stingray-s4', teklo: 'teklo-s4', paul: 'paul-s4' };
+const NAME_ALIASES = { tawngay: 'tawn-s4', sting: 'stingray-s4', teklo: 'teklo-s4', paul: 'paul-s4', 'k 9': 'k9',
+  pieta: 'pietamoon-s4', karitodorito: 'dorito-s4', calloushades: 'hades-s4' };
 // Does PCMT.gg name n (lowercase) belong to player q? Its name, its id, a name it has on the backend (q.aka, Player
 // prices: tools/pcmt-sync.js reads deck_players) or NAME_ALIASES.
 function matches(q, n) {
