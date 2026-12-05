@@ -215,7 +215,7 @@
       var c = mk[k];
       if (c) pts += num(c[0]) * S.fourK + num(c[1]) * S.fiveK;
       pts += clutchPts(clutchesOf(r)[k], S);
-      out[k] = pts;
+      out[k] = Math.round(pts);   // whole points (Dec 5 2026)
     });
     return out;
   }
@@ -484,7 +484,7 @@
       // The deck shown for the week (leaderboard name and IGL): the Stage 1 deck while the stage counts, since that's the
       // NA deck being scored (Nov 18 2026: it showed the deck locked in before that week's lock, often an older one).
       out.push({ week: w, deck: (inStage && stage) ? stage : (use || stage), stageDeck: inStage ? stage : null,
-                 pts: Math.round(pts * 10) / 10, byTeam: byTeam, cards: cards, champWin: champWin, missedWin: missedWin });
+                 pts: Math.round(pts), byTeam: byTeam, cards: cards, champWin: champWin, missedWin: missedWin });
     });
     return out;
   }
@@ -496,7 +496,7 @@
       (list || []).forEach(function (x) {
         var m = by[x.week.key];
         if (!m) { by[x.week.key] = { week: x.week, deck: x.deck, stageDeck: x.stageDeck, pts: x.pts, byTeam: Object.assign({}, x.byTeam), cards: Object.assign({}, x.cards), champWin: x.champWin, missedWin: x.missedWin }; return; }
-        m.pts = Math.round((m.pts + x.pts) * 10) / 10;
+        m.pts = Math.round(m.pts + x.pts);
         Object.keys(x.byTeam).forEach(function (t) { m.byTeam[t] = (m.byTeam[t] || 0) + x.byTeam[t]; });
         Object.keys(x.cards).forEach(function (id) { m.cards[id] = (m.cards[id] || 0) + x.cards[id]; });
         m.champWin = m.champWin || x.champWin; m.missedWin = m.missedWin || x.missedWin;
@@ -849,7 +849,7 @@
     var c = mk[id]; if (c) { add(game, 'k4', num(c[0])); add(game, 'k5', num(c[1])); }
     var cc = clutchesOf(r)[id]; if (cc) ['c2', 'c3', 'c4', 'c5'].forEach(function (k, i) { add(game, k, num(cc[i])); });
     var val = {}; BD_EVENTS.forEach(function (e) { val[e.key] = e.pts(S); });
-    var sum = function (rows) { var t = 0; Object.keys(rows).forEach(function (k) { t += rows[k] * val[k]; }); return Math.round(t * 10) / 10; };
+    var sum = function (rows) { var t = 0; Object.keys(rows).forEach(function (k) { t += rows[k] * val[k]; }); return Math.round(t); };
     outMaps.forEach(function (m) { m.pts = sum(m.rows); });
     return { maps: outMaps, game: game, pts: sum(game), mapStats: mapStats, side: side, opp: side ? (side === 'a' ? r.b : r.a) : null, values: val };
   }
@@ -1089,7 +1089,7 @@
           var mine = ranked.findIndex(function (x) { return x.id === me.id; });
           var myTotal = mine >= 0 ? ranked[mine].total : 0;
           var rank = mine >= 0 ? 1 + ranked.filter(function (x) { return x.total > myTotal; }).length : null;
-          window.PCMT_LEAGUE_VALS_BY_REGION[rg] = { total: String(Math.round(myTotal * 10) / 10), rank: rank ? '#' + rank : '—', rankLabel: rank ? rg + ' rank #' + rank + ' of ' + ranked.length : rg + ' rank —' };
+          window.PCMT_LEAGUE_VALS_BY_REGION[rg] = { total: String(Math.round(myTotal)), rank: rank ? '#' + rank : '—', rankLabel: rank ? rg + ' rank #' + rank + ' of ' + ranked.length : rg + ' rank —' };
         });
         window.PCMT_LEAGUE_VALS = window.PCMT_LEAGUE_VALS_BY_REGION.NA;
         var teamPts = {}, best = 0, champ = false, missed = false, active = 0;
