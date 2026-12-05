@@ -128,14 +128,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pl-dist{display:flex;align-items:center;gap:8px;font-size:13px}.pl-dist>span:first-child{width:12px;color:#93a9aa}
 .pl-dist-bar{height:20px;min-width:24px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;box-sizing:border-box;font-weight:700}
 .pl-table-box{overflow-x:auto;border-radius:12px;border:1px solid #2a3a3e}
-.pl-table{width:100%;min-width:520px;border-collapse:separate;border-spacing:6px;font-size:14px}
+.pl-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:6px;font-size:14px}
 .pl-table th{padding:6px 10px;font:600 11px/1.3 'National Park',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93a9aa;text-align:center}
 .pl-table th:first-child{text-align:left}
 .pl-table td{height:52px;padding:4px 10px;border-radius:8px;text-align:center;font-weight:600;text-transform:capitalize;line-height:1.3}
 .pl-table td:first-child{text-align:left;text-transform:none}
 .pl-table td em{font-style:normal;font-weight:400;margin-left:8px;font-size:12px;opacity:.75}
 .pl-table td svg{margin-left:6px;vertical-align:-1px}
-.pl-row td{animation:pl-in .45s cubic-bezier(.3,.8,.3,1) both}.pl-row td:nth-child(2){animation-delay:.1s}.pl-row td:nth-child(3){animation-delay:.2s}.pl-row td:nth-child(4){animation-delay:.3s}.pl-row td:nth-child(5){animation-delay:.4s}
+.pl-row td{animation:pl-in .45s cubic-bezier(.3,.8,.3,1) both}.pl-row td:nth-child(2){animation-delay:.1s}.pl-row td:nth-child(3){animation-delay:.2s}.pl-row td:nth-child(4){animation-delay:.3s}.pl-row td:nth-child(5){animation-delay:.4s}.pl-row td:nth-child(6){animation-delay:.5s}.pl-row td:nth-child(7){animation-delay:.6s}
 @keyframes pl-in{0%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
 .pl-empty{height:auto!important;padding:24px 12px!important;color:#93a9aa;font-weight:400!important;text-align:center!important;text-transform:none!important}
 .pl-how{margin:0;font-size:13px}
@@ -572,6 +572,8 @@ class Component extends DCLogic {
       if (tb) out.push({ v: (c.roles || [])[0] || '—', st: c.roles_st });
       else out.push({ v: c.agent || '—', st: c.agent_st });
       out.push({ v: c.acs == null ? '–' : String(c.acs), st: c.acs_st, dir: c.acs_dir });
+      out.push({ v: c.kast == null ? '–' : c.kast + '%', st: c.kast_st, dir: c.kast_dir });
+      out.push({ v: c.toxic == null ? '–' : Number(c.toxic).toFixed(2), st: c.toxic_st, dir: c.toxic_dir });
       return out.map(function (x) { var sh = shade(c.hit ? 'match' : x.st); return { v: x.v, st: c.hit ? 'match' : x.st, bg: sh.bg, fg: sh.fg, up: x.dir === 1 && !c.hit, down: x.dir === -1 && !c.hit, dot: !!x.dot, dotColor: x.dotColor || '' }; });
     };
     var rows = g.map(function (c) { var sh = shade(c.hit ? 'match' : ''); return { name: c.name, tag: tb ? 'S' + c.season : '', nameBg: sh.bg, nameFg: sh.fg, cells: cellsOf(c) }; }).reverse();
@@ -584,7 +586,7 @@ class Component extends DCLogic {
     var pips = []; for (var i = 0; i < max; i++) pips.push({ bg: i < g.length ? (g[i].hit ? '#1f8a5b' : '#e05a4a') : '#2a3a3e' });
     var st = (P.stats || {})[reg] || { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] }, top = Math.max.apply(null, (st.dist || []).concat([1]));
     var A = S.answer;
-    var acols = tb ? [{ l: 'Season' }, { l: 'Team' }, { l: 'Role' }, { l: 'ACS' }] : [{ l: 'Team' }, { l: 'Agent' }, { l: 'ACS' }];
+    var acols = tb ? [{ l: 'Season' }, { l: 'Team' }, { l: 'Most Played Role' }, { l: 'ACS' }, { l: 'KAST' }, { l: 'Toxic Rating' }] : [{ l: 'Team' }, { l: 'Most Played Agent' }, { l: 'ACS' }, { l: 'KAST' }, { l: 'Toxic Rating' }];
     return {
       ready: true, note: '', throwback: tb, tbClass: tb ? 'pl-tb' : '',
       kicker: (tb ? 'Throwback · ' : 'Daily · ') + label + ' #' + S.number + ' ·', countdown: this._pcCountdown(),

@@ -1,7 +1,8 @@
 -- PCMTle: the daily guess-the-player game on Home. Run after setup/vp-setup.sql (vp_extract). Safe to run again.
 --
 -- Every day (from 5:00 AM Eastern, New York time all year) there is one NA player and one EMEA player to guess, the
--- same for everyone. Six guesses each; every guess shows how close it is on team, agent (Throwback: role) and ACS.
+-- same for everyone. Six guesses each; every guess shows how close it is on team, agent (Throwback: role), ACS, KAST and
+-- toxic rating. Only players who have played a map are in the lists.
 --   * Regular days: the current season (NA S4, EMEA S2). On Thursdays, Throwback Thursday: past seasons only.
 --   * Agent: the player's most played agent across every PCMT season (the agents on each card in trumps-cards.js,
 --     read from PCMT.gg by the hourly site sync). Same agent is a match, another agent with the same role is close.
@@ -23,6 +24,8 @@ create table if not exists public.pcmtle_pool (
   season     int,
   roles      text[] not null default '{}',
   acs        int,
+  kast       int,
+  toxic      numeric,
   agent      text,
   agent_role text,
   maps       int not null default 0,
@@ -35,6 +38,8 @@ drop policy if exists "anyone can read the pcmtle players" on public.pcmtle_pool
 create policy "anyone can read the pcmtle players" on public.pcmtle_pool for select using (true);
 alter table public.pcmtle_pool add column if not exists agent text;
 alter table public.pcmtle_pool add column if not exists agent_role text;
+alter table public.pcmtle_pool add column if not exists kast int;
+alter table public.pcmtle_pool add column if not exists toxic numeric;
 
 create table if not exists public.pcmtle_days (   -- the answers: no one reads this table directly
   day        date not null,
@@ -81,38 +86,39 @@ begin
   -- current seasons: every player on an active team in the region, with this season's numbers once they've played
   for s in select x from jsonb_array_elements(seasons) x where (x ->> 'current')::boolean loop
     reg := case when s ->> 'region' = 'emea' then 'EMEA' else 'NA' end;
-    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable)
+    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, kast, toxic, maps, answerable)
     select reg, p ->> 'id', lower(p ->> 'name'), p ->> 'name', t ->> 'code', t ->> 'name', coalesce(t ->> 'color', c ->> 'color'), (s ->> 'n')::int,
            coalesce(nullif(array(select r ->> 'role' from jsonb_array_elements(coalesce(c -> 'roles', '[]')) r), '{}'),
                     string_to_array(lower(coalesce(c ->> 'role', p ->> 'role', '')), '/')),
-           (c ->> 'acs')::int, coalesce((c ->> 'maps')::int, 0), coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null
+           (c ->> 'acs')::int, (c ->> 'kast')::int, (c ->> 'toxic')::numeric, coalesce((c ->> 'maps')::int, 0), coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null
     from jsonb_array_elements(players) p
     join jsonb_array_elements(teams) t on t ->> 'code' = p ->> 'team' and not coalesce((t ->> 'retired')::boolean, false)
          and upper(coalesce(t ->> 'region', 'NA')) = reg
          -- a team code used again (FNC in NA S3 and S4): only that season's players (ids ending -s4)
          and (not exists (select 1 from jsonb_array_elements(teams) o where o ->> 'code' = t ->> 'code' and coalesce((o ->> 'retired')::boolean, false))
               or (p ->> 'id') ~ ('-' || lower(coalesce(t ->> 'season', '')) || '$'))
-    left join lateral (select x from jsonb_array_elements(cards -> (s ->> 'id')) x where x ->> 'deck' = p ->> 'id' limit 1) cc(c) on true
+    join lateral (select x from jsonb_array_elements(cards -> (s ->> 'id')) x where x ->> 'deck' = p ->> 'id' limit 1) cc(c) on true
+    where coalesce((c ->> 'maps')::int, 0) > 0
     on conflict do nothing;
     -- players added on the backend
-    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable)
+    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, kast, toxic, maps, answerable)
     select reg, d.id, lower(d.name), d.name, d.team, coalesce(t ->> 'name', d.team), coalesce(t ->> 'color', c ->> 'color'), (s ->> 'n')::int,
            coalesce(nullif(array(select r ->> 'role' from jsonb_array_elements(coalesce(c -> 'roles', '[]')) r), '{}'), string_to_array(lower(coalesce(d.role, '')), '/')),
-           (c ->> 'acs')::int, coalesce((c ->> 'maps')::int, 0), coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null
+           (c ->> 'acs')::int, (c ->> 'kast')::int, (c ->> 'toxic')::numeric, coalesce((c ->> 'maps')::int, 0), coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null
     from public.deck_players d
     left join lateral (select x from jsonb_array_elements(teams) x where x ->> 'code' = d.team and not coalesce((x ->> 'retired')::boolean, false) limit 1) tt(t) on true
-    left join lateral (select x from jsonb_array_elements(cards -> (s ->> 'id')) x where x ->> 'deck' = d.id limit 1) cc(c) on true
-    where upper(coalesce(d.region, t ->> 'region', 'NA')) = reg and d.name is not null and d.team is not null and t is not null
+    join lateral (select x from jsonb_array_elements(cards -> (s ->> 'id')) x where x ->> 'deck' = d.id limit 1) cc(c) on true
+    where coalesce((c ->> 'maps')::int, 0) > 0 and upper(coalesce(d.region, t ->> 'region', 'NA')) = reg and d.name is not null and d.team is not null and t is not null
     on conflict do nothing;
   end loop;
   -- past seasons (Throwback Thursday): one entry per player per season
   for s in select x from jsonb_array_elements(seasons) x where not coalesce((x ->> 'current')::boolean, false) loop
     reg := case when s ->> 'region' = 'emea' then 'EMEA' else 'NA' end;
-    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, maps, answerable)
+    insert into pcmtle_new (pool, key, person, name, team, team_name, color, season, roles, acs, kast, toxic, maps, answerable)
     select reg || 'tb', lower(c ->> 'name') || '|' || (s ->> 'n'), lower(c ->> 'name'), c ->> 'name',
            coalesce(nullif(c ->> 'team', ''), 'SUB'), coalesce(nullif(c ->> 'teamName', ''), 'Sub'), coalesce(c ->> 'color', '#93a9aa'), (s ->> 'n')::int,
            coalesce(nullif((array(select r ->> 'role' from jsonb_array_elements(coalesce(c -> 'roles', '[]')) r))[1:1], '{}'), array[lower(coalesce(c ->> 'role', ''))]),
-           (c ->> 'acs')::int, coalesce((c ->> 'maps')::int, 0),
+           (c ->> 'acs')::int, (c ->> 'kast')::int, (c ->> 'toxic')::numeric, coalesce((c ->> 'maps')::int, 0),
            coalesce((c ->> 'maps')::int, 0) > 0 and c ->> 'acs' is not null and not coalesce((c ->> 'sub')::boolean, false) and coalesce(c ->> 'team', '') <> ''
     from jsonb_array_elements(cards -> (s ->> 'id')) c
     on conflict do nothing;
@@ -135,10 +141,10 @@ begin
   select count(*) into n from pcmtle_new;
   if n < 20 then raise exception 'only % players read: not updating', n; end if;
   delete from public.pcmtle_pool p where not exists (select 1 from pcmtle_new x where x.pool = p.pool and x.key = p.key);
-  insert into public.pcmtle_pool (pool, key, person, name, team, team_name, color, season, roles, acs, agent, agent_role, maps, answerable, updated_at)
-  select pool, key, person, name, team, team_name, color, season, roles, acs, agent, agent_role, maps, answerable, now() from pcmtle_new
+  insert into public.pcmtle_pool (pool, key, person, name, team, team_name, color, season, roles, acs, kast, toxic, agent, agent_role, maps, answerable, updated_at)
+  select pool, key, person, name, team, team_name, color, season, roles, acs, kast, toxic, agent, agent_role, maps, answerable, now() from pcmtle_new
   on conflict (pool, key) do update set person = excluded.person, name = excluded.name, team = excluded.team, team_name = excluded.team_name,
-    color = excluded.color, season = excluded.season, roles = excluded.roles, acs = excluded.acs, agent = excluded.agent, agent_role = excluded.agent_role, maps = excluded.maps,
+    color = excluded.color, season = excluded.season, roles = excluded.roles, acs = excluded.acs, kast = excluded.kast, toxic = excluded.toxic, agent = excluded.agent, agent_role = excluded.agent_role, maps = excluded.maps,
     answerable = excluded.answerable, updated_at = now();
   return n || ' players';
 end $$;
@@ -190,6 +196,7 @@ create or replace function public.pcmtle_clue(p_pool text, p_guess text, p_answe
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'key', g.key, 'name', g.name, 'team', g.team, 'team_name', g.team_name, 'color', g.color, 'season', g.season, 'roles', to_jsonb(g.roles), 'acs', g.acs,
+    'kast', g.kast, 'toxic', g.toxic,
     'agent', g.agent,
     'hit', g.key = a.key,
     'team_st', case when g.team = a.team and g.season is not distinct from a.season then 'match' else '' end,
@@ -197,6 +204,10 @@ language sql stable security definer set search_path = public as $$
     'agent_st', case when g.agent is null then '' when g.agent = a.agent then 'match' when g.agent_role = a.agent_role then 'close' else '' end,
     'acs_st', case when g.acs is null then '' when g.acs = a.acs then 'match' when abs(g.acs - a.acs) <= 20 then 'close' else '' end,
     'acs_dir', case when g.acs is null or g.acs = a.acs then 0 when a.acs > g.acs then 1 else -1 end,
+    'kast_st', case when g.kast is null then '' when g.kast = a.kast then 'match' when abs(g.kast - a.kast) <= 5 then 'close' else '' end,
+    'kast_dir', case when g.kast is null or g.kast = a.kast then 0 when a.kast > g.kast then 1 else -1 end,
+    'toxic_st', case when g.toxic is null then '' when g.toxic = a.toxic then 'match' when abs(g.toxic - a.toxic) <= 0.1 then 'close' else '' end,
+    'toxic_dir', case when g.toxic is null or g.toxic = a.toxic then 0 when a.toxic > g.toxic then 1 else -1 end,
     'season_st', case when g.season = a.season then 'match' when abs(g.season - a.season) = 1 then 'close' else '' end,
     'season_dir', case when g.season = a.season then 0 when a.season > g.season then 1 else -1 end)
   from public.pcmtle_pool g, public.pcmtle_pool a
@@ -220,10 +231,10 @@ begin
     'region', p_region, 'day', dd, 'number', num, 'pool', d.pool, 'throwback', d.pool like '%tb',
     'cycle_pos', pos, 'cycle_size', size, 'next_at', ((dd + 1)::timestamp + interval '5 hours') at time zone 'America/New_York',
     'signed_in', me is not null, 'max', 6,
-    'guesses', coalesce((select jsonb_agg(public.pcmtle_clue(d.pool, g, d.key) order by i) from unnest(pl.guesses) with ordinality u(g, i)), '[]'::jsonb),
+    'guesses', coalesce((select jsonb_agg(c order by i) from unnest(pl.guesses) with ordinality u(g, i), public.pcmtle_clue(d.pool, g, d.key) c where c is not null), '[]'::jsonb),
     'done', coalesce(pl.done, false), 'solved', coalesce(pl.solved, false),
     'answer', case when coalesce(pl.done, false) then jsonb_build_object('name', a.name, 'team', a.team, 'team_name', a.team_name, 'color', a.color,
-                     'season', a.season, 'roles', to_jsonb(a.roles), 'acs', a.acs, 'agent', a.agent) end);
+                     'season', a.season, 'roles', to_jsonb(a.roles), 'acs', a.acs, 'kast', a.kast, 'toxic', a.toxic, 'agent', a.agent) end);
 end $$;
 
 -- A guess. One game per region per day; six guesses.
