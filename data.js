@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-11-22T02:00:00Z",
-    "a": "NBR",
-    "b": "PRX",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/nbr-vs-prx-s4-group-c-2026-11-22"
-  },
-  {
-    "region": "NA",
     "start": "2026-11-23T02:00:00Z",
     "a": "BLG",
     "b": "TANK",
