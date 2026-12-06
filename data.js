@@ -132,6 +132,15 @@ var PCMT_MATCHES = [
     "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
   },
   {
+    "region": "EMEA",
+    "start": "2026-12-09T19:30:00Z",
+    "a": "HOT",
+    "b": "SEAL",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s2-emea/hot-vs-seal-s2-playoffs-2026-12-09"
+  },
+  {
     "region": "NA",
     "start": "2027-06-08T04:59:00Z",
     "a": "WOOD",
