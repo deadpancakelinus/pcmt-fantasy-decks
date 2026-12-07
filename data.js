@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-11-23T02:00:00Z",
-    "a": "BLG",
-    "b": "TANK",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/blg-vs-tank-s4-group-d-2026-11-23"
-  },
-  {
-    "region": "NA",
     "start": "2026-11-26T03:00:00Z",
     "a": "LOUD",
     "b": "SRG",
