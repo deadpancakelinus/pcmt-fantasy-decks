@@ -102,11 +102,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pl-pips{display:flex;gap:8px}.pl-pips span{width:24px;height:8px;border-radius:4px}
 .pl-count{margin:0;font-size:13px;color:#c4d4d4;text-align:center}
 .pl-hints{width:100%;max-width:220px;display:flex;flex-direction:column;gap:8px}
-.pl-hints-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#93a9aa}
-.pl-switch{position:relative;width:40px;height:22px;border-radius:11px;border:1px solid #3a4f53;background:#111a1c;cursor:pointer;padding:0;transition:background .2s,border-color .2s}
-.pl-switch span{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#93a9aa;transition:transform .2s,background .2s}
-.pl-switch[aria-checked="true"]{background:#1f5a5c;border-color:#a5dcdd}.pl-switch[aria-checked="true"] span{transform:translateX(18px);background:#a5dcdd}
-.pl-switch:focus-visible{outline:2px solid #a5dcdd;outline-offset:2px}
+.pl-right{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pl-hint-btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3a4f53;background:#111a1c;color:#93a9aa;display:inline-flex;align-items:center;gap:8px;font:700 13px/1 'National Park',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;transition:background .2s,color .2s,border-color .2s}
+.pl-hint-btn:hover{border-color:#a5dcdd;color:#eaf4f4}
+.pl-hint-btn[aria-pressed=true]{border-color:#a5dcdd;color:#a5dcdd;background:#13292b}
+.pl-tb .pl-hint-btn[aria-pressed=true]{border-color:#e0a43a;color:#f3c57a;background:#2a2112}
+.pl-hint-btn:focus-visible{outline:2px solid #a5dcdd;outline-offset:2px}
 .pl-hint{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:10px;border:1px dashed #2a3a3e;background:#111a1c;color:#93a9aa}
 .pl-hint span{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .pl-hint b{font-size:14px;font-weight:600;color:#93a9aa}
@@ -151,8 +152,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 @keyframes pl-in{0%{transform:rotateX(90deg);opacity:0}100%{transform:rotateX(0);opacity:1}}
 .pl-empty{height:auto!important;padding:24px 12px!important;color:#93a9aa;font-weight:400!important;text-align:center!important;text-transform:none!important}
 .pl-how{margin:0;font-size:13px}
-@media (max-width:640px){.pl{padding:20px 16px}.pl-title{font-size:44px}.pl-tabs{width:100%}.pl-tab{flex:1 1 0;min-width:0}.pl-card{width:170px;height:238px}}
-@media (prefers-reduced-motion:reduce){.pl-mystery,.pl-answer,.pl-row td,.pl-hint-open{animation:none}.pl-switch,.pl-switch span{transition:none}}
+@media (max-width:640px){.pl{padding:20px 16px}.pl-title{font-size:44px}.pl-right{width:100%}.pl-tabs{width:100%}.pl-tab{flex:1 1 0;min-width:0}.pl-card{width:170px;height:238px}}
+@media (prefers-reduced-motion:reduce){.pl-mystery,.pl-answer,.pl-row td,.pl-hint-open{animation:none}.pl-hint-btn{transition:none}}
 </style>
 </helmet>
 <div data-pcmt-root="Home" style="position: relative; min-height: 100vh; background: #0d1416; color: #eaf4f4; font-family: 'National Park', system-ui, sans-serif">
@@ -212,10 +213,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <p class="pl-kick">{{pl.kicker}} <span id="pl-clock" data-t="{{pl.countdown}}"></span></p>
 <h2 id="pl-h" class="pl-title">PCMTle</h2>
 </div>
+<div class="pl-right">
+<sc-if value="{{pl.showHints}}" hint-placeholder-val="{{ true }}"><button type="button" class="pl-hint-btn" aria-pressed="{{pl.hintsOn}}" onClick="{{pl.toggleHints}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path></svg>{{pl.hintsBtn}}</button></sc-if>
 <div class="pl-tabs" role="group" aria-label="Region">
 <sc-for list="{{pl.regions}}" as="rg" hint-placeholder-count="2">
 <button type="button" class="pl-tab" aria-pressed="{{rg.on}}" onClick="{{rg.pick}}"><span class="pl-tab-name">{{rg.name}}</span><span class="pl-tab-st"><span class="pl-dot" style="background: {{rg.dot}}"></span>{{rg.status}}</span></button>
 </sc-for>
+</div>
 </div>
 </div>
 <sc-if value="{{pl.note}}" hint-placeholder-val="{{ false }}"><p class="pl-wait" role="status">{{pl.note}}</p></sc-if>
@@ -231,12 +235,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </sc-if>
 <div class="pl-pips" aria-hidden="true"><sc-for list="{{pl.pips}}" as="pip" hint-placeholder-count="6"><span style="background: {{pip.bg}}"></span></sc-for></div>
 <p class="pl-count">{{pl.countLabel}}</p>
-<sc-if value="{{pl.showHints}}" hint-placeholder-val="{{ true }}">
-<div class="pl-hints">
-<div class="pl-hints-head"><span id="pl-hints-l">Hints</span><button type="button" class="pl-switch" role="switch" aria-checked="{{pl.hintsOn}}" aria-labelledby="pl-hints-l" onClick="{{pl.toggleHints}}"><span></span></button></div>
 <sc-if value="{{pl.hintsVisible}}" hint-placeholder-val="{{ true }}">
+<div class="pl-hints">
 <sc-for list="{{pl.hints}}" as="h" hint-placeholder-count="2"><div class="pl-hint {{h.cls}}"><span>{{h.k}}</span><b>{{h.v}}</b></div></sc-for>
-</sc-if>
 </div>
 </sc-if>
 </div>
@@ -615,7 +616,7 @@ class Component extends DCLogic {
       showMystery: !S.done, done: !!S.done, notDone: !S.done, playing: S.signed_in && !S.done, signedOut: !S.signed_in,
       glow: tb ? 'rgba(224,164,58,.35)' : 'rgba(165,220,221,.25)',
       mysteryLabel: '?',
-      showHints: !!S.signed_in, hintsOn: this._pcHints ? 'true' : 'false', hintsVisible: !!this._pcHints,
+      showHints: !!S.signed_in, hintsOn: this._pcHints ? 'true' : 'false', hintsVisible: !!(this._pcHints && S.signed_in), hintsBtn: this._pcHints ? 'Hints on' : 'Hints off',
       toggleHints: function () { self._pcHints = !self._pcHints; try { window.localStorage.setItem('pcmt-pcmtle-hints', self._pcHints ? 'on' : 'off'); } catch (e) {} self.setState({ pcTick: Date.now() }); },
       hints: [{ k: 'Most played agent', v: S.hint_agent || 'After 3 guesses', cls: S.hint_agent ? 'pl-hint-open' : '' },
               { k: 'Past team', v: S.hint_team || 'After 5 guesses', cls: S.hint_team ? 'pl-hint-open' : '' }],
