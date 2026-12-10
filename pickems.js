@@ -175,7 +175,10 @@ var PCMT_PICKEMS = [
         "b": "W11",
         "bo": 3,
         "start": "2026-12-09T19:30:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s2-emea/hot-vs-seal-s2-playoffs-2026-12-09"
       },
       {
