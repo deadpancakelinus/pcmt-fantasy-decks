@@ -597,7 +597,7 @@ var PCMT_PICKEMS = [
         "a": "DEI",
         "b": "EDM",
         "bo": 3,
-        "start": "2026-12-13T00:00:00Z",
+        "start": "2026-12-13T00:30:00Z",
         "score": null,
         "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-13"
       },
