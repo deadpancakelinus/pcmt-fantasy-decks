@@ -5537,5 +5537,534 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-11T03:00:00Z",
+    "a": "FNC",
+    "b": "SRG",
+    "winner": "SRG",
+    "url": "https://pcmt.gg/events/s4-na/fnc-vs-srg-s4-group-a-2026-12-11",
+    "stats": {
+      "claps-s4": [
+        71,
+        59,
+        30,
+        7,
+        275,
+        83,
+        178.8,
+        1.289
+      ],
+      "psyclone-s4": [
+        56,
+        50,
+        10,
+        18,
+        229,
+        67,
+        145.8,
+        1.03
+      ],
+      "~teklo": [
+        33,
+        34,
+        12,
+        6,
+        176,
+        71,
+        117.2,
+        0.928
+      ],
+      "radical-s4": [
+        44,
+        54,
+        21,
+        8,
+        187,
+        79,
+        118.1,
+        0.914
+      ],
+      "nameless-s4": [
+        30,
+        54,
+        30,
+        3,
+        133,
+        69,
+        94.9,
+        0.745
+      ],
+      "sylos-s4": [
+        10,
+        15,
+        3,
+        0,
+        145,
+        58,
+        99.2,
+        0.706
+      ],
+      "pumpkin-s4": [
+        69,
+        40,
+        24,
+        3,
+        275,
+        80,
+        184,
+        1.376
+      ],
+      "colt-s4": [
+        68,
+        53,
+        14,
+        16,
+        271,
+        70,
+        177.5,
+        1.207
+      ],
+      "pietamoon-s4": [
+        53,
+        48,
+        27,
+        4,
+        213,
+        76,
+        153.1,
+        1.12
+      ],
+      "platinum-s4": [
+        50,
+        50,
+        22,
+        4,
+        202,
+        64,
+        130.3,
+        0.975
+      ],
+      "paul-s4": [
+        25,
+        53,
+        25,
+        1,
+        113,
+        67,
+        75.3,
+        0.642
+      ]
+    },
+    "maps": [
+      {
+        "map": "Sunset",
+        "a": 6,
+        "b": 13,
+        "k": {
+          "claps-s4": 23,
+          "psyclone-s4": 14,
+          "sylos-s4": 10,
+          "radical-s4": 8,
+          "nameless-s4": 4,
+          "pumpkin-s4": 23,
+          "colt-s4": 19,
+          "pietamoon-s4": 17,
+          "paul-s4": 13,
+          "platinum-s4": 11
+        },
+        "s": {
+          "claps-s4": [
+            6,
+            6
+          ],
+          "psyclone-s4": [
+            3,
+            5
+          ],
+          "sylos-s4": [
+            3,
+            0
+          ],
+          "radical-s4": [
+            6,
+            2
+          ],
+          "nameless-s4": [
+            6,
+            1
+          ],
+          "pumpkin-s4": [
+            9,
+            1
+          ],
+          "colt-s4": [
+            5,
+            3
+          ],
+          "pietamoon-s4": [
+            6,
+            1
+          ],
+          "paul-s4": [
+            5,
+            0
+          ],
+          "platinum-s4": [
+            4,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Lotus",
+        "a": 15,
+        "b": 13,
+        "k": {
+          "claps-s4": 31,
+          "psyclone-s4": 25,
+          "~teklo": 21,
+          "radical-s4": 18,
+          "nameless-s4": 12,
+          "pumpkin-s4": 29,
+          "pietamoon-s4": 19,
+          "colt-s4": 25,
+          "platinum-s4": 19,
+          "paul-s4": 8
+        },
+        "s": {
+          "claps-s4": [
+            14,
+            1
+          ],
+          "psyclone-s4": [
+            4,
+            6
+          ],
+          "~teklo": [
+            8,
+            3
+          ],
+          "radical-s4": [
+            9,
+            4
+          ],
+          "nameless-s4": [
+            14,
+            1
+          ],
+          "pumpkin-s4": [
+            9,
+            1
+          ],
+          "pietamoon-s4": [
+            14,
+            3
+          ],
+          "colt-s4": [
+            3,
+            7
+          ],
+          "platinum-s4": [
+            8,
+            2
+          ],
+          "paul-s4": [
+            9,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Haven",
+        "a": 10,
+        "b": 13,
+        "k": {
+          "claps-s4": 17,
+          "nameless-s4": 14,
+          "radical-s4": 18,
+          "psyclone-s4": 17,
+          "~teklo": 12,
+          "colt-s4": 24,
+          "platinum-s4": 20,
+          "pietamoon-s4": 17,
+          "pumpkin-s4": 17,
+          "paul-s4": 4
+        },
+        "s": {
+          "claps-s4": [
+            10,
+            0
+          ],
+          "nameless-s4": [
+            10,
+            1
+          ],
+          "radical-s4": [
+            6,
+            2
+          ],
+          "psyclone-s4": [
+            3,
+            7
+          ],
+          "~teklo": [
+            4,
+            3
+          ],
+          "colt-s4": [
+            6,
+            6
+          ],
+          "platinum-s4": [
+            10,
+            2
+          ],
+          "pietamoon-s4": [
+            7,
+            0
+          ],
+          "pumpkin-s4": [
+            6,
+            1
+          ],
+          "paul-s4": [
+            11,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-11T02:00:00Z",
+    "a": "TANK",
+    "b": "GENG",
+    "winner": "TANK",
+    "url": "https://pcmt.gg/events/s4-na/tank-vs-geng-s4-group-d-2026-12-11",
+    "stats": {
+      "ahsum-s4": [
+        47,
+        27,
+        16,
+        1,
+        275,
+        80,
+        173.3,
+        1.372
+      ],
+      "angus-s4": [
+        38,
+        32,
+        12,
+        8,
+        256,
+        78,
+        171.3,
+        1.182
+      ],
+      "kaydeg-s4": [
+        40,
+        32,
+        12,
+        11,
+        245,
+        76,
+        150,
+        1.146
+      ],
+      "linus-s4": [
+        22,
+        29,
+        25,
+        2,
+        145,
+        80,
+        101.8,
+        0.915
+      ],
+      "androobee-s4": [
+        30,
+        38,
+        21,
+        2,
+        183,
+        71,
+        110.9,
+        0.9
+      ],
+      "derpid-s4": [
+        49,
+        32,
+        9,
+        9,
+        312,
+        78,
+        197.7,
+        1.366
+      ],
+      "abstracq-s4": [
+        36,
+        34,
+        17,
+        4,
+        238,
+        76,
+        158,
+        1.123
+      ],
+      "masao-s4": [
+        34,
+        35,
+        13,
+        3,
+        215,
+        71,
+        145.5,
+        1.024
+      ],
+      "krspy-s4": [
+        22,
+        38,
+        10,
+        3,
+        139,
+        60,
+        88.1,
+        0.655
+      ],
+      "timothy-s4": [
+        17,
+        38,
+        19,
+        2,
+        118,
+        65,
+        75,
+        0.621
+      ]
+    },
+    "maps": [
+      {
+        "map": "Summit",
+        "a": 13,
+        "b": 8,
+        "k": {
+          "ahsum-s4": 26,
+          "kaydeg-s4": 20,
+          "linus-s4": 12,
+          "angus-s4": 15,
+          "androobee-s4": 15,
+          "derpid-s4": 26,
+          "abstracq-s4": 17,
+          "masao-s4": 13,
+          "krspy-s4": 10,
+          "timothy-s4": 5
+        },
+        "s": {
+          "ahsum-s4": [
+            1,
+            1
+          ],
+          "kaydeg-s4": [
+            7,
+            4
+          ],
+          "linus-s4": [
+            16,
+            1
+          ],
+          "angus-s4": [
+            6,
+            3
+          ],
+          "androobee-s4": [
+            9,
+            1
+          ],
+          "derpid-s4": [
+            4,
+            3
+          ],
+          "abstracq-s4": [
+            9,
+            2
+          ],
+          "masao-s4": [
+            3,
+            3
+          ],
+          "krspy-s4": [
+            4,
+            2
+          ],
+          "timothy-s4": [
+            11,
+            1
+          ]
+        }
+      },
+      {
+        "map": "Lotus",
+        "a": 13,
+        "b": 11,
+        "k": {
+          "ahsum-s4": 21,
+          "angus-s4": 23,
+          "kaydeg-s4": 20,
+          "androobee-s4": 15,
+          "linus-s4": 10,
+          "derpid-s4": 23,
+          "masao-s4": 21,
+          "abstracq-s4": 19,
+          "timothy-s4": 12,
+          "krspy-s4": 12
+        },
+        "s": {
+          "ahsum-s4": [
+            15,
+            0
+          ],
+          "angus-s4": [
+            6,
+            5
+          ],
+          "kaydeg-s4": [
+            5,
+            7
+          ],
+          "androobee-s4": [
+            12,
+            1
+          ],
+          "linus-s4": [
+            9,
+            1
+          ],
+          "derpid-s4": [
+            5,
+            6
+          ],
+          "masao-s4": [
+            10,
+            0
+          ],
+          "abstracq-s4": [
+            8,
+            2
+          ],
+          "timothy-s4": [
+            8,
+            1
+          ],
+          "krspy-s4": [
+            6,
+            1
+          ]
+        }
+      }
+    ]
   }
 ];

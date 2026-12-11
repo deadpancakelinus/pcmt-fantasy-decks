@@ -558,7 +558,10 @@ var PCMT_PICKEMS = [
         "b": "GENG",
         "bo": 3,
         "start": "2026-12-11T02:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          0
+        ],
         "url": "https://pcmt.gg/events/s4-na/tank-vs-geng-s4-group-d-2026-12-11"
       },
       {
@@ -568,7 +571,10 @@ var PCMT_PICKEMS = [
         "b": "SRG",
         "bo": 3,
         "start": "2026-12-11T03:00:00Z",
-        "score": null,
+        "score": [
+          1,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/fnc-vs-srg-s4-group-a-2026-12-11"
       },
       {
