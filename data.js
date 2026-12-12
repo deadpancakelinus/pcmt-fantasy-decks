@@ -6,15 +6,6 @@
 
 var PCMT_MATCHES = [
   {
-    "region": "NA",
-    "start": "2026-11-28T00:00:00Z",
-    "a": "DEI",
-    "b": "EDG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/dei-vs-edg-s4-group-b-2026-11-28"
-  },
-  {
     "region": "EMEA",
     "start": "2026-11-29T14:00:00Z",
     "a": "XTC",
@@ -157,6 +148,15 @@ var PCMT_MATCHES = [
     "bo": 3,
     "hours": 3,
     "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-13"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-14T00:30:00Z",
+    "a": "DEI",
+    "b": "EDM",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-14"
   },
   {
     "region": "NA",
@@ -6060,6 +6060,236 @@ var PCMT_RESULTS = [
             1
           ],
           "krspy-s4": [
+            6,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-12T01:00:00Z",
+    "a": "NBR",
+    "b": "NRG",
+    "winner": "NRG",
+    "url": "https://pcmt.gg/events/s4-na/nbr-vs-nrg-s4-group-c-2026-12-12",
+    "stats": {
+      "josh-s4": [
+        33,
+        26,
+        14,
+        0,
+        243,
+        69,
+        171.6,
+        1.197
+      ],
+      "lore-s4": [
+        25,
+        31,
+        17,
+        2,
+        197,
+        80,
+        132.9,
+        0.982
+      ],
+      "platy-s4": [
+        26,
+        31,
+        5,
+        7,
+        193,
+        67,
+        126.5,
+        0.87
+      ],
+      "makya-s4": [
+        23,
+        32,
+        11,
+        4,
+        158,
+        72,
+        97.1,
+        0.794
+      ],
+      "art-s4": [
+        16,
+        30,
+        4,
+        2,
+        130,
+        49,
+        88.5,
+        0.583
+      ],
+      "blitz-s4": [
+        42,
+        23,
+        18,
+        8,
+        300,
+        87,
+        185,
+        1.47
+      ],
+      "dorito-s4": [
+        35,
+        24,
+        12,
+        9,
+        249,
+        74,
+        164.8,
+        1.235
+      ],
+      "darshan-s4": [
+        28,
+        25,
+        18,
+        2,
+        186,
+        85,
+        124.4,
+        1.091
+      ],
+      "~niboos": [
+        29,
+        24,
+        12,
+        3,
+        207,
+        72,
+        140.2,
+        1.081
+      ],
+      "valentia-s4": [
+        15,
+        27,
+        7,
+        2,
+        117,
+        64,
+        82.5,
+        0.653
+      ]
+    },
+    "maps": [
+      {
+        "map": "Bind",
+        "a": 6,
+        "b": 13,
+        "k": {
+          "josh-s4": 16,
+          "platy-s4": 17,
+          "lore-s4": 12,
+          "makya-s4": 10,
+          "art-s4": 2,
+          "blitz-s4": 20,
+          "~niboos": 16,
+          "darshan-s4": 16,
+          "dorito-s4": 13,
+          "valentia-s4": 6
+        },
+        "s": {
+          "josh-s4": [
+            6,
+            0
+          ],
+          "platy-s4": [
+            2,
+            4
+          ],
+          "lore-s4": [
+            10,
+            1
+          ],
+          "makya-s4": [
+            5,
+            1
+          ],
+          "art-s4": [
+            0,
+            1
+          ],
+          "blitz-s4": [
+            9,
+            4
+          ],
+          "~niboos": [
+            7,
+            1
+          ],
+          "darshan-s4": [
+            8,
+            1
+          ],
+          "dorito-s4": [
+            8,
+            5
+          ],
+          "valentia-s4": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 7,
+        "b": 13,
+        "k": {
+          "josh-s4": 17,
+          "art-s4": 14,
+          "lore-s4": 13,
+          "makya-s4": 13,
+          "platy-s4": 9,
+          "blitz-s4": 22,
+          "dorito-s4": 22,
+          "darshan-s4": 12,
+          "~niboos": 13,
+          "valentia-s4": 9
+        },
+        "s": {
+          "josh-s4": [
+            8,
+            0
+          ],
+          "art-s4": [
+            4,
+            1
+          ],
+          "lore-s4": [
+            7,
+            1
+          ],
+          "makya-s4": [
+            6,
+            3
+          ],
+          "platy-s4": [
+            3,
+            3
+          ],
+          "blitz-s4": [
+            9,
+            4
+          ],
+          "dorito-s4": [
+            4,
+            4
+          ],
+          "darshan-s4": [
+            10,
+            1
+          ],
+          "~niboos": [
+            5,
+            2
+          ],
+          "valentia-s4": [
             6,
             1
           ]

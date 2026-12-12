@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-12-11T03:00:00Z",
+    "updated": "2026-12-12T01:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -354,6 +354,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 3,
+        "code": "NRG",
+        "name": "Not Really Good",
+        "rating": 1536,
+        "change": 20,
+        "last": 7,
+        "w": 2,
+        "l": 0,
+        "streak": "2W",
+        "lastPlayed": "2026-12-12T01:00:00Z"
+      },
+      {
+        "rank": 4,
         "code": "EDM",
         "name": "Everybody Dance Meow",
         "rating": 1520,
@@ -365,7 +377,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-20T01:00:00Z"
       },
       {
-        "rank": 4,
+        "rank": 5,
         "code": "DEI",
         "name": "Doofenshmirtz Evil Inc.",
         "rating": 1520,
@@ -377,31 +389,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-11-28T00:00:00Z"
       },
       {
-        "rank": 5,
-        "code": "NBR",
-        "name": "Namebrand Ramyeon",
-        "rating": 1516,
-        "change": 0,
-        "last": 6,
-        "w": 1,
-        "l": 0,
-        "streak": "1W",
-        "lastPlayed": "2026-11-22T02:00:00Z"
-      },
-      {
         "rank": 6,
-        "code": "NRG",
-        "name": "Not Really Good",
-        "rating": 1516,
-        "change": 0,
-        "last": 7,
-        "w": 1,
-        "l": 0,
-        "streak": "1W",
-        "lastPlayed": "2026-11-29T22:00:00Z"
-      },
-      {
-        "rank": 7,
         "code": "FNC",
         "name": "Freaks Need Caesparz",
         "rating": 1504,
@@ -413,7 +401,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T03:00:00Z"
       },
       {
-        "rank": 8,
+        "rank": 7,
         "code": "WBG",
         "name": "We Been Gaming",
         "rating": 1500,
@@ -425,7 +413,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-03T02:00:00Z"
       },
       {
-        "rank": 9,
+        "rank": 8,
         "code": "PRX",
         "name": "Perfect RetaXe",
         "rating": 1500,
@@ -435,6 +423,18 @@ var PCMT_POWER = {
         "l": 1,
         "streak": "1W",
         "lastPlayed": "2026-12-02T23:30:00Z"
+      },
+      {
+        "rank": 9,
+        "code": "NBR",
+        "name": "Namebrand Ramyeon",
+        "rating": 1496,
+        "change": -20,
+        "last": 6,
+        "w": 1,
+        "l": 1,
+        "streak": "1L",
+        "lastPlayed": "2026-12-12T01:00:00Z"
       },
       {
         "rank": 10,

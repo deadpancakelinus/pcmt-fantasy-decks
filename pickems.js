@@ -584,18 +584,11 @@ var PCMT_PICKEMS = [
         "b": "NRG",
         "bo": 3,
         "start": "2026-12-12T01:00:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/nbr-vs-nrg-s4-group-c-2026-12-12"
-      },
-      {
-        "n": 14,
-        "round": "Group D",
-        "a": "BLG",
-        "b": "XLG",
-        "bo": 3,
-        "start": "2026-12-12T03:00:00Z",
-        "score": null,
-        "url": "https://pcmt.gg/events/s4-na/blg-vs-xlg-s4-group-d-2026-12-12"
       },
       {
         "n": 15,
@@ -603,9 +596,9 @@ var PCMT_PICKEMS = [
         "a": "DEI",
         "b": "EDM",
         "bo": 3,
-        "start": "2026-12-13T00:30:00Z",
+        "start": "2026-12-14T00:30:00Z",
         "score": null,
-        "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-13"
+        "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-14"
       },
       {
         "n": 16,
