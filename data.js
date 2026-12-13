@@ -7,24 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "EMEA",
-    "start": "2026-11-29T14:00:00Z",
-    "a": "XTC",
-    "b": "NIP",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s2-emea/xtc-vs-nip-s2-playoffs-2026-11-29"
-  },
-  {
-    "region": "EMEA",
-    "start": "2026-11-29T16:00:00Z",
-    "a": "HOT",
-    "b": "ATLC",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s2-emea/hot-vs-atlc-s2-playoffs-2026-11-29"
-  },
-  {
-    "region": "EMEA",
     "start": "2026-11-29T20:00:00Z",
     "a": "NATS",
     "b": "SEAL",
