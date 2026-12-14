@@ -342,6 +342,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 2,
+        "code": "EDM",
+        "name": "Everybody Dance Meow",
+        "rating": 1536,
+        "change": 16,
+        "last": 2,
+        "w": 2,
+        "l": 0,
+        "streak": "2W",
+        "lastPlayed": "2026-12-14T00:30:00Z"
+      },
+      {
+        "rank": 3,
         "code": "SRG",
         "name": "Shaymins Really Good",
         "rating": 1536,
@@ -353,7 +365,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T03:00:00Z"
       },
       {
-        "rank": 3,
+        "rank": 4,
         "code": "NRG",
         "name": "Not Really Good",
         "rating": 1536,
@@ -365,31 +377,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-12T01:00:00Z"
       },
       {
-        "rank": 4,
-        "code": "EDM",
-        "name": "Everybody Dance Meow",
-        "rating": 1520,
-        "change": 0,
-        "last": 2,
-        "w": 1,
-        "l": 0,
-        "streak": "1W",
-        "lastPlayed": "2026-11-20T01:00:00Z"
-      },
-      {
         "rank": 5,
-        "code": "DEI",
-        "name": "Doofenshmirtz Evil Inc.",
-        "rating": 1520,
-        "change": 0,
-        "last": 5,
-        "w": 1,
-        "l": 0,
-        "streak": "1W",
-        "lastPlayed": "2026-11-28T00:00:00Z"
-      },
-      {
-        "rank": 6,
         "code": "FNC",
         "name": "Freaks Need Caesparz",
         "rating": 1504,
@@ -399,6 +387,18 @@ var PCMT_POWER = {
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-12-11T03:00:00Z"
+      },
+      {
+        "rank": 6,
+        "code": "DEI",
+        "name": "Doofenshmirtz Evil Inc.",
+        "rating": 1504,
+        "change": -16,
+        "last": 5,
+        "w": 1,
+        "l": 1,
+        "streak": "1L",
+        "lastPlayed": "2026-12-14T00:30:00Z"
       },
       {
         "rank": 7,
