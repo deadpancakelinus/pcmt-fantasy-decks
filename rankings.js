@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-12-12T01:00:00Z",
+    "updated": "2026-12-14T01:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -426,6 +426,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 9,
+        "code": "EDG",
+        "name": "EggheaD Gaming",
+        "rating": 1500,
+        "change": 20,
+        "last": 14,
+        "w": 1,
+        "l": 1,
+        "streak": "1W",
+        "lastPlayed": "2026-12-14T01:00:00Z"
+      },
+      {
+        "rank": 10,
         "code": "NBR",
         "name": "Namebrand Ramyeon",
         "rating": 1496,
@@ -437,7 +449,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-12T01:00:00Z"
       },
       {
-        "rank": 10,
+        "rank": 11,
         "code": "GENG",
         "name": "Generally Goofy",
         "rating": 1496,
@@ -449,7 +461,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T02:00:00Z"
       },
       {
-        "rank": 11,
+        "rank": 12,
         "code": "XLG",
         "name": "Xtremely Lacking Gamesense",
         "rating": 1484,
@@ -459,18 +471,6 @@ var PCMT_POWER = {
         "l": 1,
         "streak": "1L",
         "lastPlayed": "2026-12-03T21:00:00Z"
-      },
-      {
-        "rank": 12,
-        "code": "CR",
-        "name": "CRazy Zigzagoon",
-        "rating": 1480,
-        "change": 0,
-        "last": 12,
-        "w": 0,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-11-20T01:00:00Z"
       },
       {
         "rank": 13,
@@ -486,18 +486,6 @@ var PCMT_POWER = {
       },
       {
         "rank": 14,
-        "code": "EDG",
-        "name": "EggheaD Gaming",
-        "rating": 1480,
-        "change": 0,
-        "last": 14,
-        "w": 0,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-11-28T00:00:00Z"
-      },
-      {
-        "rank": 15,
         "code": "DRX",
         "name": "Doing Rails of X",
         "rating": 1468,
@@ -507,6 +495,18 @@ var PCMT_POWER = {
         "l": 2,
         "streak": "2L",
         "lastPlayed": "2026-12-02T23:30:00Z"
+      },
+      {
+        "rank": 15,
+        "code": "CR",
+        "name": "CRazy Zigzagoon",
+        "rating": 1460,
+        "change": -20,
+        "last": 12,
+        "w": 0,
+        "l": 2,
+        "streak": "2L",
+        "lastPlayed": "2026-12-14T01:00:00Z"
       },
       {
         "rank": 16,

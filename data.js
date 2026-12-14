@@ -7,24 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "EMEA",
-    "start": "2026-11-29T20:00:00Z",
-    "a": "NATS",
-    "b": "SEAL",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s2-emea/nats-vs-seal-s2-playoffs-2026-11-29"
-  },
-  {
-    "region": "NA",
-    "start": "2026-11-29T22:00:00Z",
-    "a": "DRX",
-    "b": "NRG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/drx-vs-nrg-s4-group-c-2026-11-29"
-  },
-  {
-    "region": "EMEA",
     "start": "2026-12-02T20:00:00Z",
     "a": "HOT",
     "b": "SOG",
@@ -6273,6 +6255,236 @@ var PCMT_RESULTS = [
           ],
           "valentia-s4": [
             6,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-14T01:00:00Z",
+    "a": "EDG",
+    "b": "CR",
+    "winner": "EDG",
+    "url": "https://pcmt.gg/events/s4-na/edg-vs-cr-s4-group-b-2026-12-14",
+    "stats": {
+      "izz-s4": [
+        57,
+        24,
+        17,
+        8,
+        398,
+        92,
+        241,
+        1.82
+      ],
+      "ethan-s4": [
+        39,
+        31,
+        16,
+        8,
+        288,
+        77,
+        189,
+        1.305
+      ],
+      "xyn-s4": [
+        25,
+        24,
+        17,
+        2,
+        175,
+        85,
+        111.5,
+        1.022
+      ],
+      "dunkn-s4": [
+        20,
+        25,
+        32,
+        3,
+        150,
+        82,
+        95,
+        0.979
+      ],
+      "neckolas-s4": [
+        20,
+        22,
+        17,
+        2,
+        148,
+        72,
+        102.3,
+        0.911
+      ],
+      "nolan-s4": [
+        33,
+        31,
+        10,
+        5,
+        252,
+        69,
+        163.5,
+        1.098
+      ],
+      "jooah-s4": [
+        27,
+        33,
+        18,
+        2,
+        213,
+        80,
+        141,
+        1.014
+      ],
+      "apple-s4": [
+        34,
+        32,
+        5,
+        7,
+        245,
+        62,
+        146.8,
+        1.005
+      ],
+      "ceiliuir-s4": [
+        15,
+        30,
+        18,
+        0,
+        127,
+        51,
+        80.9,
+        0.64
+      ],
+      "nut-s4": [
+        17,
+        35,
+        7,
+        2,
+        130,
+        51,
+        82.8,
+        0.553
+      ]
+    },
+    "maps": [
+      {
+        "map": "Lotus",
+        "a": 13,
+        "b": 4,
+        "k": {
+          "izz-s4": 27,
+          "ethan-s4": 17,
+          "neckolas-s4": 10,
+          "xyn-s4": 11,
+          "dunkn-s4": 7,
+          "nolan-s4": 15,
+          "jooah-s4": 14,
+          "apple-s4": 11,
+          "nut-s4": 7,
+          "ceiliuir-s4": 3
+        },
+        "s": {
+          "izz-s4": [
+            7,
+            4
+          ],
+          "ethan-s4": [
+            10,
+            3
+          ],
+          "neckolas-s4": [
+            9,
+            2
+          ],
+          "xyn-s4": [
+            9,
+            1
+          ],
+          "dunkn-s4": [
+            18,
+            1
+          ],
+          "nolan-s4": [
+            4,
+            3
+          ],
+          "jooah-s4": [
+            6,
+            1
+          ],
+          "apple-s4": [
+            3,
+            1
+          ],
+          "nut-s4": [
+            4,
+            1
+          ],
+          "ceiliuir-s4": [
+            10,
+            0
+          ]
+        }
+      },
+      {
+        "map": "Corrode",
+        "a": 13,
+        "b": 9,
+        "k": {
+          "izz-s4": 30,
+          "ethan-s4": 22,
+          "dunkn-s4": 13,
+          "xyn-s4": 14,
+          "neckolas-s4": 10,
+          "apple-s4": 23,
+          "nolan-s4": 18,
+          "jooah-s4": 13,
+          "ceiliuir-s4": 12,
+          "nut-s4": 10
+        },
+        "s": {
+          "izz-s4": [
+            10,
+            4
+          ],
+          "ethan-s4": [
+            6,
+            5
+          ],
+          "dunkn-s4": [
+            14,
+            2
+          ],
+          "xyn-s4": [
+            8,
+            1
+          ],
+          "neckolas-s4": [
+            8,
+            0
+          ],
+          "apple-s4": [
+            2,
+            6
+          ],
+          "nolan-s4": [
+            6,
+            2
+          ],
+          "jooah-s4": [
+            12,
+            1
+          ],
+          "ceiliuir-s4": [
+            8,
+            0
+          ],
+          "nut-s4": [
+            3,
             1
           ]
         }
