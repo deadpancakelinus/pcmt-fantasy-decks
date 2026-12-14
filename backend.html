@@ -599,6 +599,28 @@
         <tbody id="pe-rows"></tbody>
       </table></div>
       <p class="msg" id="pe-msg" role="status" aria-live="polite"></p>
+      <section class="panel gx" aria-labelledby="px-h">
+        <h2 class="db-h" id="px-h">Pickems</h2>
+        <div class="sb-row">
+          <div class="field sb-combo" style="flex: 1 1 320px">
+            <label class="kicker" for="px-who" id="px-who-label">User</label>
+            <input id="px-who" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="px-who-list" placeholder="Search a name" spellcheck="false">
+            <ul class="sb-list" id="px-who-list" role="listbox" aria-labelledby="px-who-label" hidden></ul>
+          </div>
+          <label class="field" style="flex: 1 1 220px"><span class="kicker">Event</span><select id="px-ev"></select></label>
+        </div>
+        <p class="note" id="px-about">Changes count straight away, even after the bracket has locked. Points come from the picks, so the standings follow.</p>
+        <div class="sheet" id="px-sheet" hidden><table class="grid">
+          <thead><tr><th class="plain num" scope="col">#</th><th class="plain" scope="col">Round</th><th class="plain" scope="col">Series</th><th class="plain" scope="col">Winner</th><th class="plain" scope="col">Their pick</th><th class="plain" scope="col"><span class="sr-only">Save</span></th></tr></thead>
+          <tbody id="px-rows"></tbody>
+        </table></div>
+        <p class="msg" id="px-msg" role="status" aria-live="polite"></p>
+        <h3 class="db-h" style="margin-top: 10px">Recent pick changes</h3>
+        <div class="sheet"><table class="grid">
+          <thead><tr><th class="plain" scope="col">When</th><th class="plain" scope="col">User</th><th class="plain" scope="col">Event</th><th class="plain num" scope="col">#</th><th class="plain" scope="col">Was</th><th class="plain" scope="col">Now</th><th class="plain" scope="col">By</th></tr></thead>
+          <tbody id="px-log"></tbody>
+        </table></div>
+      </section>
       <section class="panel gx" aria-labelledby="gx-h">
         <h2 class="db-h" id="gx-h">NA Season 4 Pick'ems graphic</h2>
         <div class="toolbar">
@@ -2991,6 +3013,78 @@
     }).catch(function (e2) { msg.className = 'msg err'; msg.textContent = 'Couldn\'t save ' + id + ': ' + e2.message; b.disabled = false; });
   });
 
+  // ---------- Pick'ems (setup/pickems-edit.sql): change someone's picks ----------
+  var PX = { user: null, ev: null, data: null, log: [], err: '', busy: false };
+  var PX_SQL = 'Needs setup/pickems-edit.sql in Supabase.';
+  function pxName(id) { return id ? (NAMES[id] || (DK.users[id] && (DK.users[id].username || DK.users[id].name)) || id) : ''; }
+  function loadPickEdits() {
+    return L.api('/rest/v1/pickem_edits?select=user_id,event,series,old_winner,new_winner,created_at,created_by&order=created_at.desc&limit=50')
+      .then(function (r) { PX.log = r || []; PX.err = ''; }, function (e) { PX.log = []; PX.err = /pickem_edits|404|PGRST/.test(e.message) ? PX_SQL : e.message; });
+  }
+  function drawPickEdits() {
+    $('px-log').innerHTML = PX.log.map(function (r) {
+      return '<tr><td class="who">' + esc(day(r.created_at)) + '</td><td><b>' + esc(pxName(r.user_id)) + '</b></td><td class="who">' + esc(r.event) + '</td><td class="num">' + r.series + '</td>' +
+        '<td>' + esc(r.old_winner || 'No pick') + '</td><td>' + esc(r.new_winner || 'No pick') + '</td><td class="who">' + esc(pxName(r.created_by)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="who">' + esc(PX.err || 'No changes yet.') + '</td></tr>';
+  }
+  function pxEvents() {
+    var sel = $('px-ev'), keep = PX.ev;
+    sel.innerHTML = PK_EVENTS.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.id) + '</option>'; }).join('') || '<option value="">No events</option>';
+    if (keep && PK_EVENTS.some(function (e) { return e.id === keep; })) sel.value = keep;
+    else { var open = PK_EVENTS.filter(function (e) { return e.open; }); PX.ev = (open[open.length - 1] || PK_EVENTS[0] || {}).id || null; if (PX.ev) sel.value = PX.ev; }
+  }
+  function pxUserOptions(q) {
+    q = q.trim().toLowerCase();
+    return Object.keys(NAMES).filter(function (id) { return !q || String(NAMES[id]).toLowerCase().indexOf(q) >= 0 || (DK.users[id] && [DK.users[id].username, DK.users[id].name].some(function (x) { return x && String(x).toLowerCase().indexOf(q) >= 0; })); })
+      .sort(function (a, b) { return String(pxName(a)).localeCompare(String(pxName(b))); }).slice(0, 40)
+      .map(function (id) { var u = DK.users[id] || {}; return { value: id, label: pxName(id), meta: u.username && u.name && u.name !== u.username ? u.name : '' }; });
+  }
+  function pxLoad() {
+    var user = PX.user, ev = PX.ev, msg = $('px-msg');
+    PX.data = null; drawPicks();
+    if (!user || !ev) return;
+    msg.className = 'msg'; msg.textContent = 'Loading…';
+    L.api('/rest/v1/rpc/fb_pickem_user', { method: 'POST', body: { p_user: user, p_event: ev } }).then(function (d) {
+      if (PX.user !== user || PX.ev !== ev) return;
+      PX.data = d; msg.textContent = ''; drawPicks();
+    }).catch(function (e) { msg.className = 'msg err'; msg.textContent = 'Couldn\'t load their picks: ' + e.message + (/fb_pickem_user|PGRST202/.test(e.message) ? ' (' + PX_SQL + ')' : ''); });
+  }
+  function drawPicks() {
+    var d = PX.data;
+    $('px-sheet').hidden = !d;
+    if (!d) { $('px-rows').innerHTML = ''; return; }
+    var picks = d.picks || {}, teams = (d.teams || []).slice().sort();
+    $('px-rows').innerHTML = (d.series || []).map(function (s) {
+      var mine = picks[s.n] || '', opts = s.a && s.b ? [s.a, s.b] : teams;
+      if (mine && opts.indexOf(mine) < 0) opts = opts.concat([mine]);
+      var res = s.winner ? (mine ? (mine === s.winner ? ' <span class="sb-on">Right</span>' : ' <span style="color: var(--bad)">Wrong</span>') : '') : '';
+      return '<tr data-px="' + s.n + '"><td class="num">' + s.n + '</td><td class="who">' + esc(s.round || '') + '</td>' +
+        '<td><b>' + esc(s.a || 'TBD') + '</b> v <b>' + esc(s.b || 'TBD') + '</b></td>' +
+        '<td>' + (s.winner ? esc(s.winner) + (s.score ? ' <span class="who">' + esc(s.score.join('–')) + '</span>' : '') : '<span class="who">Not played</span>') + '</td>' +
+        '<td><select class="cell" data-px-pick aria-label="Pick for series ' + s.n + '"><option value="">No pick</option>' +
+          opts.map(function (t) { return '<option value="' + esc(t) + '"' + (t === mine ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' + res + '</td>' +
+        '<td style="text-align:right"><button class="btn ghost" type="button" data-px-save disabled>Save</button></td></tr>';
+    }).join('') || '<tr><td colspan="6" class="who">No series in this bracket.</td></tr>';
+  }
+  sbCombo($('px-who'), $('px-who-list'), pxUserOptions, function (o) { PX.user = o ? o.value : null; $('px-msg').textContent = ''; pxLoad(); });
+  $('px-ev').addEventListener('change', function () { PX.ev = this.value || null; $('px-msg').textContent = ''; pxLoad(); });
+  $('px-rows').addEventListener('change', function (e) {
+    var tr = e.target.closest('tr[data-px]'); if (!tr) return;
+    var was = (PX.data && PX.data.picks && PX.data.picks[tr.getAttribute('data-px')]) || '';
+    tr.querySelector('[data-px-save]').disabled = PX.busy || e.target.value === was;
+  });
+  $('px-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-px-save]'); if (!b || PX.busy) return;
+    var tr = b.closest('tr'), n = +tr.getAttribute('data-px'), pick = tr.querySelector('[data-px-pick]').value || null, msg = $('px-msg'), user = PX.user, ev = PX.ev;
+    PX.busy = true; b.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
+    L.api('/rest/v1/rpc/fb_pickem_set', { method: 'POST', body: { p_user: user, p_event: ev, p_series: n, p_winner: pick } }).then(function () {
+      if (PX.data && PX.user === user && PX.ev === ev) { if (pick) PX.data.picks[n] = pick; else delete PX.data.picks[n]; }
+      msg.className = 'msg ok'; msg.textContent = 'Saved: ' + pxName(user) + '\'s pick for series ' + n + ' is now ' + (pick || 'no pick') + '. Standings follow straight away.';
+      drawPicks(); return loadPickEdits().then(drawPickEdits);
+    }).catch(function (e2) { msg.className = 'msg err'; msg.textContent = 'Couldn\'t save: ' + e2.message + (/fb_pickem_set|PGRST202/.test(e2.message) ? ' (' + PX_SQL + ')' : ''); b.disabled = false; })
+      .then(function () { PX.busy = false; });
+  });
+
   // ---------- Decks (setup/deck-swaps.sql): swap one player in a user's saved deck ----------
   var DK = { users: {}, decks: [], user: null, deck: null, slot: null, pick: null, busy: false, log: [], err: '' };
   var DK_SLOTS = ['duelist-1', 'duelist-2', 'controller-1', 'controller-2', 'initiator-1', 'initiator-2', 'sentinel-1', 'sentinel-2', 'wild-1', 'wild-2', 'wild-3'];
@@ -3210,14 +3304,14 @@
       return Promise.all([
         L.apiAll('/rest/v1/profiles?select=id,name&order=id').then(function (r) { (r || []).forEach(function (p) { NAMES[p.id] = p.name; }); }).catch(function () {}),
         loadPrices(), loadRemoved(), loadDeck(), loadComplaints(), loadPages(), loadSubs(), loadRiot(), loadDb(), loadTracker(), loadNotes(), loadVersion(),
-        loadDash(), loadSchedule(), loadSeason(), loadPickemEvents(), loadStaff(), loadDecks()
+        loadDash(), loadSchedule(), loadSeason(), loadPickemEvents(), loadStaff(), loadDecks(), loadPickEdits()
       ]).then(function () {
         show('st-staff');
         var h = (location.hash || '').slice(1);
         openTab(TABS.indexOf(h) >= 0 ? h : 'dash');
         if (h === 'schedule' || h === 'season') { loadEvents(); drawActiveSeasons(); }
         if (h === 'users') loadUsers();
-        drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); drawPickemEvents(); drawStaff();
+        drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); drawPickemEvents(); pxEvents(); drawPickEdits(); drawStaff();
         drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); setupTracker(); drawNotes(); drawComplaints();
       });
     }).catch(function (e) { show('st-staff'); $('p-msg').textContent = 'Something went wrong loading the backend: ' + e.message; $('p-msg').className = 'msg err'; });
