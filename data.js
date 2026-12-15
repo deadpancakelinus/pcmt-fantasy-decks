@@ -133,6 +133,33 @@ var PCMT_MATCHES = [
   },
   {
     "region": "NA",
+    "start": "2026-12-20T02:00:00Z",
+    "a": "DEI",
+    "b": "EDG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/dei-vs-edg-s4-group-b-2026-12-20"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-20T03:00:00Z",
+    "a": "BLG",
+    "b": "XLG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/blg-vs-xlg-s4-group-d-2026-12-20"
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-20T20:00:00Z",
+    "a": "NBR",
+    "b": "PRX",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/nbr-vs-prx-s4-group-c-2026-12-20"
+  },
+  {
+    "region": "NA",
     "start": "2027-06-08T04:59:00Z",
     "a": "WOOD",
     "b": "WING",
