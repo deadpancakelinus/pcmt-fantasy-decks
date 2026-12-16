@@ -274,7 +274,7 @@
 // (backend.html, Pages tab) only site admins and PCMT Team staff can open it, everyone else goes to Home.
 (function () {
   var d = document.documentElement, css = document.createElement('style');
-  var PAGES = { 'mvp-vs': ['mvp-vs'], losersq: ['losersq'], bets: ['bets'] }, rules = [];
+  var PAGES = { 'mvp-vs': ['mvp-vs'], losersq: ['losersq'], bets: [] }, rules = [];
   Object.keys(PAGES).forEach(function (id) { PAGES[id].forEach(function (f) { rules.push('html.pcmt-hide-' + id + ' a[href^="' + f + '.html"]:not([data-pcmt-keep])'); }); d.classList.add('pcmt-hide-' + id); });
   css.textContent = rules.join(',') + '{display:none!important}html.pcmt-gate body{visibility:hidden}';
   document.head.appendChild(css);
@@ -316,7 +316,6 @@
 <a href="index.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">The Deck</a>
 <a href="mvp-vs.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">MVP VS</a>
 <a href="losersq.html" aria-current="page" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #000; background: #a5dcdd; font-weight: 600">LosersQ</a>
-<a href="bets.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #000; background: #a5dcdd; font-weight: 600">Bets</a>
 <a href="customization.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
 <a href="guide.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
 <a href="deck-breakdown.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>

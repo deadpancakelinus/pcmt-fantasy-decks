@@ -86,6 +86,13 @@ check(bal(1) === 1000 - 100 - 50 - 40 - 30 - 20 + 250 + 40 + 45, 'balances add u
 sql(`select public.bet_settle('s1', ${lit(JSON.stringify(result))});`);
 check(bal(1) === 1000 - 100 - 50 - 40 - 30 - 20 + 250 + 40 + 45, 'settling twice pays once');
 
+// payout window: u3 won on s1 (map 1 750 + score 350 + MVP 105), shown once
+sql(`update public.chips_wallets set win_seen_at = now() - interval '1 day';`);
+const w3 = JSON.parse(sql(as(U(3), `select public.bets_state();`)).trim()).win;
+check(w3 && w3.series === 's1' && w3.a === 'FNC' && w3.b === 'WBG' && w3.payout === 750 + 350 + 105, 'the payout window shows the latest win and what it paid (' + JSON.stringify(w3) + ')');
+check(JSON.parse(sql(as(U(4), `select public.bets_state();`)).trim()).win === null, 'no window for someone who didn\'t win');
+sql(as(U(3), `select public.bets_win_seen();`));
+check(JSON.parse(sql(as(U(3), `select public.bets_state();`)).trim()).win === null, 'once seen it doesn\'t show again');
 // void: s3 never played
 bet(2, 's3', 'map1', 'WBG', 50);
 sql(`select public.bet_void('s3');`);

@@ -18,6 +18,7 @@ create table if not exists public.chips_wallets (
   topped date,
   created_at timestamptz not null default now()
 );
+alter table public.chips_wallets add column if not exists win_seen_at timestamptz not null default now();
 create table if not exists public.chips_ledger (
   id bigint generated always as identity primary key,
   user_id uuid not null,
@@ -273,6 +274,12 @@ begin
   if u is not null then bal := public.chips_wallet(u); end if;
   return jsonb_build_object(
     'signed_in', u is not null, 'balance', bal, 'min', 10, 'max', 500,
+    -- the payout window: the most recent series paid out since the user last saw one (its teams and what they won on it)
+    'win', (select jsonb_build_object('series', s.id, 'a', s.a, 'b', s.b, 'payout', sum(b.payout), 'at', s.settled_at)
+            from public.bets b join public.bet_series s on s.id = b.series
+            where b.user_id = u and b.status = 'won' and b.payout > 0
+              and s.settled_at > (select win_seen_at from public.chips_wallets where user_id = u)
+            group by s.id, s.a, s.b, s.settled_at order by s.settled_at desc limit 1),
     'series', coalesce((select jsonb_agg(jsonb_build_object(
         'id', s.id, 'region', s.region, 'a', s.a, 'b', s.b, 'bo', s.bo, 'start', s.start, 'status', s.status, 'rosters', s.rosters,
         'open', s.status = 'open' and now() < s.start - interval '10 minutes', 'lock_at', s.start - interval '10 minutes',
@@ -300,9 +307,16 @@ do $$ begin
   end if;
 end $$;
 
+-- The payout window has been shown: older wins don't show again.
+create or replace function public.bets_win_seen() returns void
+language sql security definer set search_path = public as $$
+  update public.chips_wallets set win_seen_at = now() where user_id = auth.uid()
+$$;
+
 revoke all on function public.chips_wallet(uuid), public.bet_pay(text, text, text[]), public.bet_settle(text, jsonb), public.bet_void(text),
   public.bet_rosters(text), public.bets_sync() from public, anon, authenticated;
 grant execute on function public.place_bet(text, text, text, int) to authenticated;
 grant execute on function public.bets_state() to anon, authenticated;
+grant execute on function public.bets_win_seen() to authenticated;
 -- [supabase-only]
 select cron.schedule('pcmt-bets', '47 * * * *', 'select public.bets_sync()');

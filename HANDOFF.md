@@ -67,6 +67,7 @@ The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of 
 - Markets per series in data.js PCMT_MATCHES (next 14 days): final score ('FNC 2-1'), each map's winner ('map1'.. a team code), each team's MVP on each map ('mvp1:FNC', a player id: most kills, ties count for everyone tied). Rosters come from players.js + deck_players when the series is listed and stay current until it starts.
 - Pools: each market is a pool; when PCMT_RESULTS has the series, everyone right shares the whole pool by stake (rounded down). Nobody right: the house keeps it. Maps not played, or a series with no result 4 days after its start, are refunded.
 - data.js maps now carry `t: { <team code>: [player ids] }` (tools/pcmt-api.js), so a sub's kills count for the right team's MVP; maps saved before have no `t` and use the rosters.
+- Payout window: opening Pick'ems after a series paid you out shows a small window (left: "Payout" and the Chips won on the latest paid series; right: chip-win.js stacking red chips with both teams' logos, 4 / 7 / 11 chips under 100 / under 500 / 500 and up). It goes after 3 seconds or any click, and bets_win_seen() marks it seen.
 - Test: `node tools/bets-test.js "psql -h /tmp/pg -p 5499 -U postgres"`.
 
 **LoserQ Patch** (branch `losersq-patch`, held; main merged in Nov 27 2026):

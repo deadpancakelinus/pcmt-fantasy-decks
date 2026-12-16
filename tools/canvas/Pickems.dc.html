@@ -105,6 +105,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .bt-chips small{font:600 12px 'National Park',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa}
 @media (max-width:640px){.bt-head{grid-template-columns:1fr;gap:8px;padding:16px}.bt-team.r{justify-content:flex-start;text-align:left}.bt-mid{align-items:flex-start;text-align:left}.bt-mk{grid-template-columns:1fr}.bt-slip{grid-column:1}.bt-body{padding:16px}}
 @media (prefers-reduced-motion:reduce){.bt-opt{transition:none}}
+.bt-win{position:fixed;left:50%;top:50%;z-index:60;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 32px;border-radius:18px;border:1px solid #e5383b;background:#172124;box-shadow:0 24px 70px #000c;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .25s ease,transform .25s ease}
+.bt-win.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.bt-win-text{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bt-win-k{font:700 52px/1 'Cabin Sketch',cursive;color:#eaf4f4}
+.bt-win-amt{font:700 38px/1.1 'National Park',system-ui,sans-serif;color:#e5383b;letter-spacing:.01em}
+.bt-win-sub{font:500 13px 'National Park',system-ui,sans-serif;color:#93a9aa}
+.bt-win canvas{flex:0 0 46%;width:46%;height:360px;max-height:70vh;display:block}
+@media (max-width:480px){.bt-win{padding-left:20px}.bt-win-k{font-size:40px}.bt-win-amt{font-size:28px}.bt-win canvas{height:300px}}
+@media (prefers-reduced-motion:reduce){.bt-win{transition:none}}
 </style>
 </helmet>
 <div data-pcmt-root="Pickems" style="position: relative; min-height: 100vh; background: #0d1416; color: #eaf4f4; font-family: 'National Park', system-ui, sans-serif">
@@ -835,7 +844,7 @@ class Component extends DCLogic {
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
     if (this._lbHash) window.removeEventListener('hashchange', this._lbHash);
-    clearTimeout(this._draftT); clearInterval(this._btClock);
+    clearTimeout(this._draftT); clearInterval(this._btClock); if (this._btWinClose) this._btWinClose();
     if (this._pageWillUnmount) this._pageWillUnmount();
   }
 
@@ -858,9 +867,53 @@ class Component extends DCLogic {
     return L.api('/rest/v1/rpc/bets_state', { method: 'POST', body: {} }).then(function (d) {
       if (!d || !Array.isArray(d.series)) throw new Error('');
       B.data = d; B.err = '';
+      if (d.win && !B.winShown) { B.winShown = true; self._btWinWhenLaunched(d.win); }
       if (!Object.keys(B.open).length) { var first = d.series.filter(function (s) { return s.open; })[0]; if (first) B.open[first.id] = true; }
     }).catch(function (e) { B.err = 'Bets couldn\'t load right now.' + (e && e.message ? ' ' + e.message : ''); })
       .then(function () { self.setState({ tick: Date.now() }); });
+  }
+  // The payout window: the most recent series paid out since last time (bets_state 'win'), with chips carrying both
+  // teams' logos stacking up (chip-win.js). Only once Bets is launched (or for staff); gone after 3 seconds or any click.
+  _btWinWhenLaunched(win) {
+    var self = this, tries = 0;
+    (function wait() {
+      var d = document.documentElement, staff = d.classList.contains('pcmt-staff-view') || window.PCMT_IS_STAFF || window.PCMT_IS_ADMIN;
+      var loading = (self.state && self.state.loaderPhase) !== 'gone' && !self._arrived;   // wait for the page's loading screen to clear
+      if (window.PCMT_LAUNCHED && !loading) { if (window.PCMT_LAUNCHED.bets || staff) self._btWin(win); return; }
+      if (++tries < 80) setTimeout(wait, 150);
+    })();
+  }
+  _btWin(win) {
+    var self = this, L = window.PCMT_LEAGUE, payout = +win.payout || 0;
+    if (typeof ChipWin !== 'function' || !payout) return;
+    var load = function (src) { return new Promise(function (ok) {
+      if (!src) return ok(null);
+      var im = new Image(), t = setTimeout(function () { ok(null); }, 1500);
+      im.onload = function () { clearTimeout(t); ok(im); }; im.onerror = function () { clearTimeout(t); ok(null); }; im.src = src;
+    }); };
+    Promise.all([load(this._btTeam(win.a).logo), load(this._btTeam(win.b).logo)]).then(function (logos) {
+      var box = document.createElement('div');
+      box.className = 'bt-win'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+      box.innerHTML = '<div class="bt-win-text"><span class="bt-win-k">Payout</span><span class="bt-win-amt"></span><span class="bt-win-sub"></span></div><canvas aria-hidden="true"></canvas>';
+      box.querySelector('.bt-win-amt').textContent = '+' + payout.toLocaleString('en-US') + ' Chips';
+      box.querySelector('.bt-win-sub').textContent = win.a + ' vs ' + win.b;
+      document.body.appendChild(box);
+      var fx = ChipWin(box.querySelector('canvas'), { color: ['#e5383b', '#fff'], logos: logos });
+      var done = false, timer;
+      function close() {
+        if (done) return; done = true; clearTimeout(timer); fx.stop();
+        ['pointerdown', 'keydown', 'click'].forEach(function (ev) { document.removeEventListener(ev, close, true); });
+        box.classList.remove('on'); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 260);
+      }
+      self._btWinClose = close;
+      requestAnimationFrame(function () {
+        box.classList.add('on');
+        requestAnimationFrame(function () { fx.play({ chips: payout < 100 ? 4 : payout < 500 ? 7 : 11 }); });   // once it's on screen
+      });
+      timer = setTimeout(close, 3000);
+      ['pointerdown', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, close, true); });
+      if (L && L.api) L.api('/rest/v1/rpc/bets_win_seen', { method: 'POST', body: {} }).catch(function () {});
+    });
   }
   _btTeam(code) {
     var T = (window.PCMT_SITE_TEAMS || []).filter(function (t) { return t.code === code; });
