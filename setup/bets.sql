@@ -296,8 +296,30 @@ begin
                                   'status', b.status, 'payout', b.payout, 'at', coalesce(s.settled_at, b.updated_at)) h
         from public.bets b join public.bet_series s on s.id = b.series where b.user_id = u and b.status <> 'open'
         order by coalesce(s.settled_at, b.updated_at) desc limit 40) hh), '[]'),
-    'leaders', coalesce((select jsonb_agg(jsonb_build_object('name', coalesce(p.username, p.name, 'Manager'), 'avatar', p.avatar_url, 'balance', w.balance, 'me', w.user_id = u) order by w.balance desc)
-        from (select * from public.chips_wallets order by balance desc limit 20) w left join public.profiles p on p.id = w.user_id), '[]'));
+    -- the Bets leaderboard window: Chips held, top 50, and where you are
+    'leaders', coalesce((select jsonb_agg(jsonb_build_object('rank', w.rk, 'name', coalesce(p.username, p.name, 'Manager'), 'avatar', p.avatar_url, 'balance', w.balance, 'me', w.user_id = u) order by w.rk)
+        from (select user_id, balance, rank() over (order by balance desc) rk from public.chips_wallets order by balance desc limit 50) w left join public.profiles p on p.id = w.user_id), '[]'),
+    'my_rank', (select rk from (select user_id, rank() over (order by balance desc) rk from public.chips_wallets) r where r.user_id = u),
+    -- Most Chips: who won the most on the last series that paid out
+    'last', (select jsonb_build_object('series', ls.id, 'a', ls.a, 'b', ls.b, 'at', ls.settled_at,
+               'top', coalesce((select jsonb_agg(t order by (t ->> 'won')::int desc) from (
+                  select jsonb_build_object('name', coalesce(p.username, p.name, 'Manager'), 'avatar', p.avatar_url, 'won', sum(b.payout) filter (where b.status = 'won'),
+                                            'net', sum(b.payout) filter (where b.status in ('won', 'refund')) - sum(b.stake), 'me', b.user_id = u) t
+                  from public.bets b left join public.profiles p on p.id = b.user_id
+                  where b.series = ls.id group by b.user_id, p.username, p.name, p.avatar_url
+                  having sum(b.payout) filter (where b.status = 'won') > 0
+                  order by sum(b.payout) filter (where b.status = 'won') desc limit 10) x), '[]'))
+             from public.bet_series ls
+             where ls.status = 'settled' and exists (select 1 from public.bets b where b.series = ls.id and b.status = 'won' and b.payout > 0)
+             order by ls.settled_at desc limit 1),
+    -- the earnings tracker: your result on each series you bet on (oldest first, the last 40)
+    'tracker', coalesce((select jsonb_agg(g order by g ->> 'at') from (
+        select jsonb_build_object('series', s.id, 'a', s.a, 'b', s.b, 'at', s.settled_at, 'staked', sum(b.stake),
+                                  'returned', sum(b.payout) filter (where b.status in ('won', 'refund')),
+                                  'net', coalesce(sum(b.payout) filter (where b.status in ('won', 'refund')), 0) - sum(b.stake)) g
+        from public.bets b join public.bet_series s on s.id = b.series
+        where b.user_id = u and s.status in ('settled', 'void')
+        group by s.id, s.a, s.b, s.settled_at order by s.settled_at desc limit 40) gg), '[]'));
 end $$;
 
 -- Bets sits under the brackets on the Pick'ems page and stays hidden until it's launched on the backend (Pages tab).

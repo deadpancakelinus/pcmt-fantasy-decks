@@ -105,6 +105,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .bt-chips small{font:600 12px 'National Park',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa}
 @media (max-width:640px){.bt-head{grid-template-columns:1fr;gap:8px;padding:16px}.bt-team.r{justify-content:flex-start;text-align:left}.bt-mid{align-items:flex-start;text-align:left}.bt-mk{grid-template-columns:1fr}.bt-slip{grid-column:1}.bt-body{padding:16px}}
 @media (prefers-reduced-motion:reduce){.bt-opt{transition:none}}
+.bt-track-link{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;font:600 14px 'National Park',system-ui,sans-serif;color:#a5dcdd;text-decoration:underline;text-underline-offset:3px}
+.bt-track-link:focus-visible{outline:2px solid #a5dcdd;outline-offset:2px;border-radius:6px}
+.bt-tick{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:16px 20px;border:1px solid #2a3a3e;border-radius:12px;background:#172124}
+.bt-tick-sym{font:700 13px 'National Park',system-ui,sans-serif;letter-spacing:.14em;color:#93a9aa}
+.bt-tick b{font:700 40px/1 'National Park',system-ui,sans-serif}
+.bt-tick span{font:700 16px 'National Park',system-ui,sans-serif}
+.bt-tick .bt-tick-sub{flex-basis:100%;font:500 13px 'National Park',system-ui,sans-serif;color:#93a9aa}
+.bt-chart{width:100%;height:240px;display:block;border:1px solid #2a3a3e;border-radius:12px;background:#111a1c}
+.bt-flat{color:#c4d4d4}
 .bt-win{position:fixed;left:50%;top:50%;z-index:60;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 32px;border-radius:18px;border:1px solid #a5dcdd;background:#172124;box-shadow:0 24px 70px #000c;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .25s ease,transform .25s ease}
 .bt-win.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .bt-win-text{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -423,7 +432,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 
 <section id="bets" data-pcmt-launch="bets" aria-labelledby="bets-h" style="max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 32px; border-top: 1px solid #2a3a3e">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
 <h2 id="bets-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 48px; line-height: 1">Bets</h2>
+<button type="button" onClick="{{bt.openLb}}" aria-haspopup="dialog" style="min-height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid #3a4f53; background: transparent; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #a5dcdd; cursor: pointer; white-space: nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3"></path><path d="M7 5H4v2a3 3 0 0 0 3 3"></path></svg>Leaderboard</button>
+</div>
 <sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
 <div class="bt-chips" aria-live="polite"><small>Chips</small>{{bt.balance}}</div>
 </sc-if>
@@ -476,12 +488,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 
 <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <section class="bt-side" aria-labelledby="bt-lb">
+<div style="display: flex; flex-direction: column; gap: 4px">
 <h2 id="bt-lb" class="bt-h">Most Chips</h2>
+<span style="font-size: 12px; color: #93a9aa">{{bt.lastLine}}</span>
+</div>
 <div>
-<sc-for list="{{bt.leaders}}" as="l" hint-placeholder-count="5"><div class="bt-row" style="color: {{l.color}}"><span style="width: 22px; color: #93a9aa">{{l.rank}}</span><sc-if value="{{l.hasPic}}" hint-placeholder-val="{{ false }}"><img class="bt-av" src="{{l.pic}}" alt=""></sc-if><sc-if value="{{l.noPic}}" hint-placeholder-val="{{ true }}"><span class="bt-av" aria-hidden="true">{{l.initial}}</span></sc-if><span style="min-width: 0; overflow-wrap: anywhere">{{l.name}}</span><b>{{l.balance}}</b></div></sc-for>
-<sc-if value="{{bt.noLeaders}}" hint-placeholder-val="{{ false }}"><p class="bt-msg">Nobody has bet yet.</p></sc-if>
+<sc-for list="{{bt.lastTop}}" as="l" hint-placeholder-count="5"><div class="bt-row" style="color: {{l.color}}"><span style="width: 22px; color: #93a9aa">{{l.rank}}</span><sc-if value="{{l.hasPic}}" hint-placeholder-val="{{ false }}"><img class="bt-av" src="{{l.pic}}" alt=""></sc-if><sc-if value="{{l.noPic}}" hint-placeholder-val="{{ true }}"><span class="bt-av" aria-hidden="true">{{l.initial}}</span></sc-if><span style="min-width: 0; overflow-wrap: anywhere">{{l.name}}</span><b class="bt-won">{{l.won}}</b></div></sc-for>
+<sc-if value="{{bt.noLast}}" hint-placeholder-val="{{ false }}"><p class="bt-msg">Nobody has won Chips on a game yet.</p></sc-if>
 </div>
 </section>
+<sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="bt-track-link" onClick="{{bt.openTrack}}" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>Your earnings tracker</button>
+</sc-if>
 <sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
 <section class="bt-side" aria-labelledby="bt-hist">
 <h2 id="bt-hist" class="bt-h">Your settled bets</h2>
@@ -494,6 +512,88 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </aside>
 </div>
 <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #93a9aa">{{bt.regionLine}} Chips are play money with no cash value. <a href="Rules.dc.html#bets">How Bets works</a></p>
+
+<sc-if value="{{bt.lbOpen}}" hint-placeholder-val="{{ false }}">
+<div class="pk-lb-back" onClick="{{bt.back}}">
+<div class="pk-lb" role="dialog" aria-modal="true" aria-labelledby="bt-lb-h" style="max-width: 720px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<h2 id="bt-lb-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 44px; line-height: 1; color: #eaf4f4">Bets Leaderboard</h2>
+<button type="button" id="bt-modal-x" onClick="{{bt.close}}" aria-label="Close the leaderboard" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a4f53; background: #172124; color: #eaf4f4; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+</div>
+<span style="font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #a5dcdd">CHIPS HELD · EVERYONE WHO HAS BET</span>
+<div style="overflow-x: auto; border: 1px solid #2a3a3e; border-radius: 12px; background: #172124">
+<table style="width: 100%; min-width: 360px; border-collapse: collapse; font-size: 15px">
+<thead><tr style="text-align: left; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa; letter-spacing: 0.06em; text-transform: uppercase">
+<th scope="col" style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e; width: 56px">#</th>
+<th scope="col" style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e">Manager</th>
+<th scope="col" aria-sort="descending" style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e; text-align: right; color: #a5dcdd">Chips</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{bt.leaders}}" as="l" hint-placeholder-count="6">
+<tr style="background: {{l.bg}}">
+<td style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e; font-family: 'National Park', system-ui, sans-serif; font-weight: 700; color: {{l.rankColor}}">{{l.rank}}</td>
+<td style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e; font-weight: 600; color: {{l.color}}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><sc-if value="{{l.hasPic}}" hint-placeholder-val="{{ false }}"><img class="bt-av" src="{{l.pic}}" alt=""></sc-if><sc-if value="{{l.noPic}}" hint-placeholder-val="{{ true }}"><span class="bt-av" aria-hidden="true">{{l.initial}}</span></sc-if><span style="min-width: 0; overflow-wrap: anywhere">{{l.name}}</span></span></td>
+<td style="padding: 14px 18px; border-bottom: 1px solid #2a3a3e; text-align: right; font-family: 'National Park', system-ui, sans-serif; font-weight: 600">{{l.balance}}</td>
+</tr>
+</sc-for>
+<sc-if value="{{bt.noLeaders}}" hint-placeholder-val="{{ false }}"><tr><td colspan="3" style="padding: 28px 18px; text-align: center; color: #93a9aa">Nobody has bet yet.</td></tr></sc-if>
+<sc-if value="{{bt.hasMe}}" hint-placeholder-val="{{ false }}"><tr style="background: #13292b"><td style="padding: 14px 18px; font-family: 'National Park', system-ui, sans-serif; color: #a5dcdd; font-weight: 600">{{bt.meRank}}</td><td style="padding: 14px 18px; font-weight: 700; color: #a5dcdd">You</td><td style="padding: 14px 18px; text-align: right; font-family: 'National Park', system-ui, sans-serif; font-weight: 600">{{bt.balance}}</td></tr></sc-if>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{bt.trackOpen}}" hint-placeholder-val="{{ false }}">
+<div class="pk-lb-back" onClick="{{bt.back}}">
+<div class="pk-lb" role="dialog" aria-modal="true" aria-labelledby="bt-tr-h" style="max-width: 820px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<h2 id="bt-tr-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 44px; line-height: 1; color: #eaf4f4">Earnings Tracker</h2>
+<button type="button" id="bt-modal-x" onClick="{{bt.close}}" aria-label="Close the tracker" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a4f53; background: #172124; color: #eaf4f4; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+</div>
+<div class="bt-tick">
+<span class="bt-tick-sym">CHIPS</span>
+<b class="{{bt.tr.cls}}">{{bt.tr.total}}</b>
+<span class="{{bt.tr.cls}}">{{bt.tr.arrow}} {{bt.tr.pct}}</span>
+<span class="bt-tick-sub">{{bt.tr.sub}}</span>
+</div>
+<sc-if value="{{bt.tr.has}}" hint-placeholder-val="{{ true }}">
+<svg class="bt-chart" viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="{{bt.tr.aria}}">
+<defs><linearGradient id="bt-up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{bt.tr.color}}" stop-opacity=".35"></stop><stop offset="1" stop-color="{{bt.tr.color}}" stop-opacity="0"></stop></linearGradient></defs>
+<sc-for list="{{bt.tr.grid}}" as="g" hint-placeholder-count="3"><line x1="0" x2="640" y1="{{g.y}}" y2="{{g.y}}" stroke="#22302f" stroke-width="1"></line></sc-for>
+<line x1="0" x2="640" y1="{{bt.tr.zero}}" y2="{{bt.tr.zero}}" stroke="#3a4f53" stroke-width="1" stroke-dasharray="4 4"></line>
+<polygon points="{{bt.tr.area}}" fill="url(#bt-up)"></polygon>
+<polyline points="{{bt.tr.line}}" fill="none" stroke="{{bt.tr.color}}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+<sc-for list="{{bt.tr.dots}}" as="d" hint-placeholder-count="5"><circle cx="{{d.x}}" cy="{{d.y}}" r="4" fill="{{d.fill}}" stroke="#0d1416" stroke-width="2" vector-effect="non-scaling-stroke"></circle></sc-for>
+</svg>
+</sc-if>
+<div style="overflow-x: auto; border: 1px solid #2a3a3e; border-radius: 12px; background: #172124">
+<table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa; letter-spacing: 0.06em; text-transform: uppercase">
+<th scope="col" style="padding: 12px 16px; border-bottom: 1px solid #2a3a3e">Game</th>
+<th scope="col" style="padding: 12px 16px; border-bottom: 1px solid #2a3a3e; text-align: right">Bet</th>
+<th scope="col" style="padding: 12px 16px; border-bottom: 1px solid #2a3a3e; text-align: right">Back</th>
+<th scope="col" style="padding: 12px 16px; border-bottom: 1px solid #2a3a3e; text-align: right">Change</th>
+<th scope="col" style="padding: 12px 16px; border-bottom: 1px solid #2a3a3e; text-align: right">Total</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{bt.tr.rows}}" as="r" hint-placeholder-count="5">
+<tr>
+<td style="padding: 12px 16px; border-bottom: 1px solid #22302f"><b style="font-weight: 600">{{r.game}}</b><span style="display: block; font-size: 12px; color: #93a9aa">{{r.when}}</span></td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #22302f; text-align: right; font-family: 'National Park', system-ui, sans-serif; color: #93a9aa">{{r.staked}}</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #22302f; text-align: right; font-family: 'National Park', system-ui, sans-serif; color: #93a9aa">{{r.back}}</td>
+<td class="{{r.cls}}" style="padding: 12px 16px; border-bottom: 1px solid #22302f; text-align: right; font-family: 'National Park', system-ui, sans-serif; font-weight: 700">{{r.change}}</td>
+<td style="padding: 12px 16px; border-bottom: 1px solid #22302f; text-align: right; font-family: 'National Park', system-ui, sans-serif; font-weight: 600">{{r.total}}</td>
+</tr>
+</sc-for>
+<sc-if value="{{bt.tr.none}}" hint-placeholder-val="{{ false }}"><tr><td colspan="5" style="padding: 28px 16px; text-align: center; color: #93a9aa">Your games show here once a series you bet on is over.</td></tr></sc-if>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</sc-if>
 </section>
 </main>
 
@@ -841,7 +941,7 @@ class Component extends DCLogic {
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
     if (this._lbHash) window.removeEventListener('hashchange', this._lbHash);
-    clearTimeout(this._draftT); clearInterval(this._btClock); if (this._btWinClose) this._btWinClose();
+    clearTimeout(this._draftT); clearInterval(this._btClock); if (this._btWinClose) this._btWinClose(); if (this._btKey) document.removeEventListener('keydown', this._btKey, true);
     if (this._pageWillUnmount) this._pageWillUnmount();
   }
 
@@ -911,6 +1011,16 @@ class Component extends DCLogic {
       ['pointerdown', 'keydown', 'click'].forEach(function (ev) { document.addEventListener(ev, close, true); });
       if (L && L.api) L.api('/rest/v1/rpc/bets_win_seen', { method: 'POST', body: {} }).catch(function () {});
     });
+  }
+  // The Bets leaderboard and earnings tracker windows (like the Pick'ems leaderboard): Escape, the × or a click outside closes.
+  _btModal(which) {
+    var self = this, B = this._bt;
+    if (which) { B.from = document.activeElement; try { document.documentElement.style.overflow = 'hidden'; } catch (e) {} }
+    else { try { document.documentElement.style.overflow = ''; } catch (e) {} }
+    B.modal = which; this.setState({ btTick: Date.now() });
+    if (which) setTimeout(function () { var x = document.getElementById('bt-modal-x'); if (x) x.focus(); }, 30);
+    else { var f = B.from; if (f && f.focus && document.contains(f)) setTimeout(function () { f.focus(); }, 0); }
+    if (!this._btKey) { this._btKey = function (e) { if (e.key === 'Escape' && self._bt.modal) { e.preventDefault(); self._btModal(null); } }; document.addEventListener('keydown', this._btKey, true); }
   }
   _btTeam(code) {
     var T = (window.PCMT_SITE_TEAMS || []).filter(function (t) { return t.code === code; });
@@ -996,9 +1106,37 @@ class Component extends DCLogic {
         poolLine: fmt(total) + ' Chips bet', tag: tag, tagCls: s.status === 'open' ? (s.open ? '' : 'lock') : 'done', groups: groups
       };
     });
+    function person(l) { return { name: l.name, pic: l.avatar || '', hasPic: !!l.avatar, noPic: !l.avatar, initial: String(l.name || '?').charAt(0).toUpperCase(), color: l.me ? '#a5dcdd' : '#eaf4f4' }; }
     var leaders = d ? (d.leaders || []).map(function (l, i) {
-      return { rank: i + 1, name: l.name, balance: fmt(l.balance), pic: l.avatar || '', hasPic: !!l.avatar, noPic: !l.avatar, initial: String(l.name || '?').charAt(0).toUpperCase(), color: l.me ? '#a5dcdd' : '#eaf4f4' };
+      return Object.assign(person(l), { rank: l.rank || i + 1, balance: fmt(l.balance), bg: l.me ? '#13292b' : 'transparent', rankColor: (l.rank || i + 1) <= 3 ? '#a5dcdd' : '#93a9aa' });
     }) : [];
+    var meIn = leaders.some(function (l) { return l.color === '#a5dcdd'; });
+    // Most Chips: the biggest winners on the last series that paid out
+    var last = d && d.last, lastTop = last ? (last.top || []).map(function (l, i) { return Object.assign(person(l), { rank: i + 1, won: '+' + fmt(l.won) }); }) : [];
+    // the earnings tracker: running total of Chips won or lost, game by game
+    var games = d ? (d.tracker || []) : [], run = 0, pts = [{ v: 0 }];
+    var rowsT = games.map(function (g) {
+      run += +g.net || 0; pts.push({ v: run, g: g });
+      var n = +g.net || 0;
+      return { game: g.a + ' vs ' + g.b, when: g.at ? new Date(g.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '', staked: fmt(g.staked), back: fmt(g.returned || 0),
+               change: (n > 0 ? '▲ +' : n < 0 ? '▼ −' : '') + fmt(Math.abs(n)), cls: n > 0 ? 'bt-won' : n < 0 ? 'bt-lost' : 'bt-flat', total: (run > 0 ? '+' : run < 0 ? '−' : '') + fmt(Math.abs(run)) };
+    }).reverse();
+    var lo = Math.min.apply(null, pts.map(function (p) { return p.v; })), hi = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+    if (hi === lo) { hi += 50; lo -= 50; }
+    var pad = (hi - lo) * 0.12, top = hi + pad, bot = lo - pad, X = function (i) { return pts.length < 2 ? 320 : 16 + i * (608 / (pts.length - 1)); }, Y = function (v) { return 12 + (top - v) / (top - bot) * 216; };
+    var staked = games.reduce(function (n, g) { return n + (+g.staked || 0); }, 0), up = run >= 0, col = run > 0 ? '#5fd39a' : run < 0 ? '#e07a6e' : '#a5dcdd';
+    var line = pts.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
+    var tr = {
+      has: games.length > 0, none: !games.length, color: col, cls: run > 0 ? 'bt-won' : run < 0 ? 'bt-lost' : 'bt-flat',
+      total: (run > 0 ? '+' : run < 0 ? '−' : '') + fmt(Math.abs(run)), arrow: run > 0 ? '▲' : run < 0 ? '▼' : '',
+      pct: staked ? (run >= 0 ? '+' : '−') + (Math.abs(run) * 100 / staked).toFixed(1) + '% on ' + fmt(staked) + ' bet' : '',
+      sub: games.length ? 'Won or lost on each series you bet on, ' + games.length + ' game' + (games.length === 1 ? '' : 's') + ' so far' : 'No games settled yet',
+      line: line, area: X(0).toFixed(1) + ',' + Y(bot).toFixed(1) + ' ' + line + ' ' + X(pts.length - 1).toFixed(1) + ',' + Y(bot).toFixed(1),
+      zero: Y(0).toFixed(1), grid: [0.25, 0.5, 0.75].map(function (f) { return { y: (12 + f * 216).toFixed(1) }; }),
+      dots: pts.slice(1).map(function (p, i) { return { x: X(i + 1).toFixed(1), y: Y(p.v).toFixed(1), fill: (+p.g.net || 0) >= 0 ? '#5fd39a' : '#e07a6e' }; }),
+      aria: 'Earnings over your last ' + games.length + ' games: ' + (run >= 0 ? 'up ' : 'down ') + fmt(Math.abs(run)) + ' Chips', rows: rowsT
+    };
+    var modal = B.modal || '';
     function what(h) {
       var m = h.market, mm = /^mvp(\d+):(.*)$/.exec(m), mp = /^map(\d+)$/.exec(m);
       return m === 'score' ? 'Score: ' + h.pick : mp ? 'Map ' + mp[1] + ': ' + h.pick : mm ? 'Map ' + mm[1] + ' ' + mm[2] + ' MVP' : m;
@@ -1011,7 +1149,12 @@ class Component extends DCLogic {
       regionLine: region + ' series, same as the bracket above.', series: series, empty: !series.length,
       emptyText: B.err || (!d ? 'Loading bets…' : 'No ' + region + ' series to bet on right now. New series show up here as PCMT schedules them.'),
       msg: B.err ? '' : B.msg, msgCls: B.msgCls,
-      leaders: leaders, noLeaders: !!d && !leaders.length, history: history, noHistory: !history.length
+      leaders: leaders, noLeaders: !!d && !leaders.length, history: history, noHistory: !history.length,
+      hasMe: signed && !meIn && !!(d && d.my_rank), meRank: d && d.my_rank ? d.my_rank : '',
+      lastTop: lastTop, noLast: !!d && !lastTop.length, lastLine: last ? 'Last game paid out: ' + last.a + ' vs ' + last.b : 'Top winners on the last game that paid out',
+      tr: tr, lbOpen: modal === 'lb', trackOpen: modal === 'track',
+      openLb: function () { self._btModal('lb'); }, openTrack: function () { self._btModal('track'); },
+      close: function () { self._btModal(null); }, back: function (e) { if (e && e.target === e.currentTarget) self._btModal(null); }
     };
   }
 

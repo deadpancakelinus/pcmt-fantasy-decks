@@ -93,6 +93,10 @@ check(w3 && w3.series === 's1' && w3.a === 'FNC' && w3.b === 'WBG' && w3.payout 
 check(JSON.parse(sql(as(U(4), `select public.bets_state();`)).trim()).win === null, 'no window for someone who didn\'t win');
 sql(as(U(3), `select public.bets_win_seen();`));
 check(JSON.parse(sql(as(U(3), `select public.bets_state();`)).trim()).win === null, 'once seen it doesn\'t show again');
+const st3 = JSON.parse(sql(as(U(3), `select public.bets_state();`)).trim());
+check(st3.last && st3.last.series === 's1' && st3.last.top[0].won === 1205 && st3.last.top[0].me, 'Most Chips: the last paid series, biggest winners first (' + JSON.stringify(st3.last.top.map(t => t.name + ' ' + t.won)) + ')');
+check(st3.tracker.length === 1 && st3.tracker[0].staked === 570 && st3.tracker[0].net === 1205 - 570, 'the tracker has your result per series (' + JSON.stringify(st3.tracker) + ')');
+check(st3.leaders[0].rank === 1 && st3.my_rank >= 1, 'the leaderboard has ranks and yours');
 // void: s3 never played
 bet(2, 's3', 'map1', 'WBG', 50);
 sql(`select public.bet_void('s3');`);
