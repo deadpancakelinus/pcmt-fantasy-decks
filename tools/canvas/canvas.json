@@ -71,6 +71,15 @@
       "w": 1440,
       "x": 15200,
       "y": 0
+    },
+    "Bets.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "is_interactive": true,
+      "title": "Bets",
+      "w": 1440,
+      "x": 16720,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -99,7 +108,8 @@
     "Login.dc.html",
     "MvpVs.dc.html",
     "Transactions.dc.html",
-    "Pickems.dc.html"
+    "Pickems.dc.html",
+    "Bets.dc.html"
   ],
   "pages": [],
   "title": "PCMT Fantasy Decks"

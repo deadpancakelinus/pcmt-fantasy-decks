@@ -15,6 +15,7 @@ PAGES = {  # board -> output file
     'Rules.dc.html': 'guide.html',
     'Login.dc.html': 'login.html',
     'Pickems.dc.html': 'pickems.html',
+    'Bets.dc.html': 'bets.html',
 }
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 RAW = {'script', 'style'}
@@ -186,6 +187,8 @@ for board, outname in PAGES.items():
         data_tag = '<script src="season-teams.js"></script>\n' + data_tag
     if board == 'Home.dc.html':  # grand final champions (tools/pcmt-sync.js) with PCMT.gg team logos and colours
         data_tag = '<script src="champions.js"></script>\n<script src="season-teams.js"></script>\n' + data_tag
+    if board == 'Bets.dc.html':  # PCMT.gg team logos
+        data_tag = '<script src="season-teams.js"></script>\n' + data_tag
     if board == 'Pickems.dc.html':  # brackets, kept up to date by the match check like data.js
         data_tag = '<script src="pickems.js"></script>\n<script src="pickem-formats.js"></script>\n<script src="rankings.js"></script>\n' + data_tag
     page = f'''<!doctype html>

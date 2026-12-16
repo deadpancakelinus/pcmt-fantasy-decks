@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fantasy.pcmt.gg Bets</title>
+<meta name="description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta property="og:title" content="fantasy.pcmt.gg">
+<meta property="og:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta property="og:type" content="website">
+<meta name="twitter:title" content="fantasy.pcmt.gg">
+<meta name="twitter:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<link rel="icon" href="assets/3bf9d529cabff94109b561693539029f.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&amp;family=National+Park:wght@200..800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0d1416}
+html{color-scheme:dark}
+*{scrollbar-color:#3a4f53 #111a1c}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#111a1c}
+::-webkit-scrollbar-thumb{background:#3a4f53;border-radius:999px;border:3px solid #111a1c}
+::-webkit-scrollbar-thumb:hover{background:#4a6266}
+::-webkit-scrollbar-corner{background:#111a1c}
+a{color:#a5dcdd}a:hover{color:#d4f0f0}
+button,input{font:inherit}
+.pcmt-loader{--radius:78px;--speed:2.4s;position:relative;width:calc(var(--radius)*2 + 60px);height:calc(var(--radius)*2 + 60px)}
+.pcmt-loader span{position:absolute;left:50%;top:50%;width:34px;height:48px;margin:-24px 0 0 -17px;border-radius:5px;background:url("assets/38f3fa3227d68bf879b50c6927b7ab1f.png") center/90% no-repeat,#000;border:1.5px solid #a5dcdd;box-shadow:0 2px 6px rgba(0,0,0,.35);animation:pcmt-card-splay var(--speed) cubic-bezier(.65,0,.35,1) infinite;animation-delay:calc(var(--i)*0.035s)}
+@keyframes pcmt-card-splay{0%,8%{transform:rotate(0deg) translateY(0)}40%,58%{transform:rotate(calc(var(--i)*24deg)) translateY(calc(var(--radius)*-1))}92%,100%{transform:rotate(360deg) translateY(0)}}
+@media (prefers-reduced-motion: reduce){.pcmt-loader span{animation-duration:calc(var(--speed)*3)}}
+.pcmt-loading{transition:opacity .4s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !important;box-shadow:0 0 0 3px rgba(165,220,221,.3)}
+.bt-pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #3a4f53;background:transparent;color:#eaf4f4;font:600 13px 'National Park',system-ui,sans-serif;cursor:pointer}
+.bt-pill[aria-pressed=true]{background:#a5dcdd;border-color:#a5dcdd;color:#000}
+.bt-card{border:1px solid #2a3a3e;border-radius:14px;background:#172124;overflow:hidden}
+.bt-card[data-open=true]{border-color:#3a4f53}
+.bt-head{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:18px 22px}
+.bt-head:focus-visible{outline:2px solid #a5dcdd;outline-offset:-2px}
+.bt-team{display:flex;align-items:center;gap:12px;min-width:0;font:700 18px 'National Park',system-ui,sans-serif}
+.bt-team.r{justify-content:flex-end;text-align:right}
+.bt-team img{width:40px;height:40px;object-fit:contain;flex:none}
+.bt-team span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.bt-mid b{font:700 22px 'Cabin Sketch',cursive;color:#a5dcdd}
+.bt-mid small{font-size:12px;color:#93a9aa;letter-spacing:.04em}
+.bt-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#13292b;color:#a5dcdd}
+.bt-tag.lock{background:#2a2112;color:#f3c57a}.bt-tag.done{background:#1a2628;color:#93a9aa}
+.bt-body{border-top:1px solid #2a3a3e;padding:18px 22px 22px;display:flex;flex-direction:column;gap:18px}
+.bt-h{margin:0;font:700 13px 'National Park',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#93a9aa}
+.bt-mk{display:grid;grid-template-columns:130px 1fr;gap:10px 18px;align-items:start;padding:12px 0;border-top:1px dashed #2a3a3e}
+.bt-mk:first-of-type{border-top:0}
+.bt-mk-l{font-weight:700;font-size:14px;padding-top:9px}
+.bt-mk-l small{display:block;font-weight:400;color:#93a9aa;font-size:12px;margin-top:2px}
+.bt-opts{display:flex;flex-wrap:wrap;gap:8px}
+.bt-opt{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #3a4f53;background:#111a1c;color:#eaf4f4;cursor:pointer;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font:600 14px 'National Park',system-ui,sans-serif;text-align:left}
+.bt-opt small{font-size:11px;font-weight:400;color:#93a9aa}
+.bt-opt:hover{border-color:#a5dcdd}
+.bt-opt[aria-pressed=true]{border-color:#a5dcdd;background:#13292b;box-shadow:0 0 0 1px #a5dcdd inset}
+.bt-opt.mine{border-color:#e0a43a}.bt-opt.win{border-color:#1f8a5b;background:#10261c}
+.bt-opt:disabled{cursor:default;opacity:.85}
+.bt-slip{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#c4d4d4}
+.bt-slip input{width:96px;height:40px;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid #3a4f53;background:#0f1719;color:#eaf4f4;font:600 15px 'National Park',system-ui,sans-serif}
+.bt-btn{min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #a5dcdd;background:#a5dcdd;color:#000;font:700 13px 'National Park',system-ui,sans-serif;cursor:pointer}
+.bt-btn.ghost{background:transparent;color:#a5dcdd;border-color:#3a4f53}
+.bt-btn:disabled{opacity:.45;cursor:default}
+.bt-mine{color:#f3c57a;font-weight:600}.bt-won{color:#5fd39a;font-weight:700}.bt-lost{color:#e07a6e}
+.bt-side{display:flex;flex-direction:column;gap:14px;border:1px solid #2a3a3e;border-radius:14px;background:#172124;padding:18px 20px}
+.bt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #22302f;font-size:14px}
+.bt-row:first-of-type{border-top:0}
+.bt-row b{margin-left:auto;font-weight:700}
+.bt-av{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;background:#13292b;display:grid;place-items:center;color:#a5dcdd;font-size:12px;font-weight:700}
+.bt-msg{font-size:13px;color:#c4d4d4;margin:0}.bt-msg.err{color:#e07a6e}.bt-msg.ok{color:#5fd39a}
+.bt-chips{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;border:1px solid #a5dcdd;background:#13292b;font:700 20px 'Cabin Sketch',cursive;color:#a5dcdd}
+.bt-chips small{font:600 12px 'National Park',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa}
+@media (max-width:640px){.bt-head{grid-template-columns:1fr;gap:8px;padding:16px}.bt-team.r{justify-content:flex-start;text-align:left}.bt-mid{align-items:flex-start;text-align:left}.bt-mk{grid-template-columns:1fr}.bt-slip{grid-column:1}.bt-body{padding:16px}}
+@media (prefers-reduced-motion:reduce){.bt-opt{transition:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<script type="application/json" id="dc-tree">[["div",{"data-pcmt-root":"Bets","style":"position: relative; min-height: 100vh; background: #0d1416; color: #eaf4f4; font-family: 'National Park', system-ui, sans-serif"},[["sc-if",{"value":"{{loaderOn}}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"pcmt-loading","role":"status","aria-live":"polite","style":"position: absolute; inset: 0; z-index: 9999; background: #0d1416; opacity: {{loaderOpacity}}; pointer-events: {{loaderPointer}}"},[["div",{"style":"position: sticky; top: 0; height: 100vh; max-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px"},[["div",{"class":"pcmt-loader","aria-hidden":"true"},[["span",{"style":"--i:0"},[]],["span",{"style":"--i:1"},[]],["span",{"style":"--i:2"},[]],["span",{"style":"--i:3"},[]],["span",{"style":"--i:4"},[]],["span",{"style":"--i:5"},[]],["span",{"style":"--i:6"},[]],["span",{"style":"--i:7"},[]],["span",{"style":"--i:8"},[]],["span",{"style":"--i:9"},[]],["span",{"style":"--i:10"},[]],["span",{"style":"--i:11"},[]],["span",{"style":"--i:12"},[]],["span",{"style":"--i:13"},[]],["span",{"style":"--i:14"},[]]]],["span",{"style":"font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.12em; color: #a5dcdd"},["{{loaderLabel}}"]]]]]]]],["header",{"style":"border-bottom: 1px solid #2a3a3e; background: #111a1c"},[["div",{"style":"max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px"},[["a",{"href":"index.html","style":"display: flex; align-items: baseline; gap: 10px; text-decoration: none"},[["span",{"style":"font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 32px; color: #a5dcdd; line-height: 1"},["fantasy.pcmt.gg"]]]],["nav",{"aria-label":"Main","style":"display: flex; flex-wrap: wrap; gap: 4px; flex: 1 0 100%; order: 3"},[["a",{"href":"home.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Home"]],["a",{"href":"pickems.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Pick'ems"]],["a",{"href":"index.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["The Deck"]],["a",{"href":"mvp-vs.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["MVP VS"]],["a",{"href":"losersq.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["LosersQ"]],["a",{"href":"bets.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Bets"]],["a",{"href":"customization.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Customization"]],["a",{"href":"guide.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Guide"]],["a",{"href":"deck-breakdown.html","style":"padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4"},["Database"]]]],["a",{"href":"login.html","style":"margin-left: auto; order: 2; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #4752C4; color: #fff; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none"},[["svg",{"aria-hidden":"true","width":"16","height":"16","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round"},[["path",{"d":"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"},[]],["path",{"d":"M10 17l5-5-5-5"},[]],["path",{"d":"M15 12H3"},[]]]],"{{auth.label}}"]],["button",{"type":"button","data-pcmt-account":"","aria-label":"Account","title":"Account","style":"order: 2; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid #3a4f53; background: transparent; color: #a5dcdd; cursor: pointer"},[["svg",{"aria-hidden":"true","width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["circle",{"cx":"12","cy":"8","r":"4"},[]],["path",{"d":"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"},[]]]]]],["button",{"type":"button","data-pcmt-settings":"","aria-label":"Settings","title":"Settings","style":"order: 2; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid #3a4f53; background: transparent; color: #a5dcdd; cursor: pointer"},[["svg",{"aria-hidden":"true","width":"20","height":"20","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round"},[["circle",{"cx":"12","cy":"12","r":"3"},[]],["path",{"d":"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"},[]]]]]],["span",{"style":"order: -1; flex: 1 0 100%; margin-bottom: -4px; text-align: right; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa; letter-spacing: 0.08em; white-space: nowrap"},["NA S4 · EMEA S2"]]]]]],["main",{"style":"max-width: 1280px; margin: 0 auto; padding: 36px 24px 64px; display: flex; flex-direction: column; gap: 28px"},[["div",{"style":"display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px"},[["div",{"style":"display: flex; flex-direction: column; gap: 8px; max-width: 720px"},[["h1",{"style":"margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 60px; line-height: 1"},["Bets"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.55; color: #c4d4d4"},["Bet Chips on the series score, each map's winner and each team's MVP (most kills) on every map. Every bet is a pool: when the series ends, everyone who picked right shares it by how much they put in."]],["span",{"style":"font-size: 12px; color: #93a9aa"},["Chips are play money with no cash value. ",["a",{"href":"guide.html#bets"},["How Bets works"]]]]]],["sc-if",{"value":"{{bt.signedIn}}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"bt-chips","aria-live":"polite"},[["small",{},["Chips"]],"{{bt.balance}}"]]]],["sc-if",{"value":"{{bt.signedOut}}","hint-placeholder-val":"{{ false }}"},[["a",{"href":"login.html","style":"min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 8px; background: #4752C4; color: #fff; font-weight: 600; text-decoration: none"},["Log in with Discord to bet"]]]]]],["div",{"style":"display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"},[["section",{"aria-label":"Series","style":"flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px"},[["div",{"role":"group","aria-label":"Region","style":"display: flex; flex-wrap: wrap; gap: 8px"},[["sc-for",{"list":"{{bt.regions}}","as":"g","hint-placeholder-count":"3"},[["button",{"type":"button","class":"bt-pill","aria-pressed":"{{g.on}}","onClick":"{{g.pick}}"},["{{g.label}}"]]]]]],["p",{"class":"bt-msg {{bt.msgCls}}","role":"status","aria-live":"polite"},["{{bt.msg}}"]],["sc-if",{"value":"{{bt.empty}}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"bt-card","style":"padding: 28px; text-align: center; color: #93a9aa"},["{{bt.emptyText}}"]]]],["sc-for",{"list":"{{bt.series}}","as":"s","hint-placeholder-count":"3"},[["article",{"class":"bt-card","data-open":"{{s.open}}"},[["button",{"type":"button","class":"bt-head","aria-expanded":"{{s.open}}","onClick":"{{s.toggle}}"},[["span",{"class":"bt-team"},[["sc-if",{"value":"{{s.aHasLogo}}","hint-placeholder-val":"{{ true }}"},[["img",{"src":"{{s.aLogo}}","alt":""},[]]]],["span",{},["{{s.aName}}"]]]],["span",{"class":"bt-mid"},[["span",{"class":"bt-tag {{s.tagCls}}"},["{{s.tag}}"]],["b",{},["{{s.vs}}"]],["small",{},["{{s.when}}"]],["small",{},["{{s.poolLine}}"]]]],["span",{"class":"bt-team r"},[["span",{},["{{s.bName}}"]],["sc-if",{"value":"{{s.bHasLogo}}","hint-placeholder-val":"{{ true }}"},[["img",{"src":"{{s.bLogo}}","alt":""},[]]]]]]]],["sc-if",{"value":"{{s.open}}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"bt-body"},[["sc-for",{"list":"{{s.groups}}","as":"gr","hint-placeholder-count":"3"},[["div",{},[["h3",{"class":"bt-h"},["{{gr.title}}"]],["sc-for",{"list":"{{gr.markets}}","as":"m","hint-placeholder-count":"2"},[["div",{"class":"bt-mk"},[["div",{"class":"bt-mk-l"},["{{m.label}}",["small",{},["{{m.pool}}"]]]],["div",{"class":"bt-opts","role":"group","aria-label":"{{m.aria}}"},[["sc-for",{"list":"{{m.opts}}","as":"o","hint-placeholder-count":"4"},[["button",{"type":"button","class":"bt-opt {{o.cls}}","aria-pressed":"{{o.on}}","disabled":"{{o.off}}","onClick":"{{o.pick}}"},["{{o.label}}",["small",{},["{{o.share}}"]]]]]]]],["sc-if",{"value":"{{m.showSlip}}","hint-placeholder-val":"{{ true }}"},[["div",{"class":"bt-slip"},[["label",{"style":"display: inline-flex; align-items: center; gap: 8px"},["Chips ",["input",{"type":"number","inputmode":"numeric","min":"10","max":"500","step":"10","value":"{{m.stake}}","onChange":"{{m.setStake}}","aria-label":"{{m.stakeAria}}"},[]]]],["button",{"type":"button","class":"bt-btn","disabled":"{{m.noPlace}}","onClick":"{{m.place}}"},["{{m.placeLabel}}"]],["sc-if",{"value":"{{m.canTakeBack}}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","class":"bt-btn ghost","onClick":"{{m.takeBack}}"},["Take back"]]]],["span",{},["{{m.est}}"]]]]]],["sc-if",{"value":"{{m.hasNote}}","hint-placeholder-val":"{{ false }}"},[["div",{"class":"bt-slip"},[["span",{"class":"{{m.noteCls}}"},["{{m.note}}"]]]]]]]]]]]]]]]]]]]]]]]],["aside",{"style":"flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px"},[["section",{"class":"bt-side","aria-labelledby":"bt-lb"},[["h2",{"id":"bt-lb","class":"bt-h"},["Most Chips"]],["div",{},[["sc-for",{"list":"{{bt.leaders}}","as":"l","hint-placeholder-count":"5"},[["div",{"class":"bt-row","style":"color: {{l.color}}"},[["span",{"style":"width: 22px; color: #93a9aa"},["{{l.rank}}"]],["sc-if",{"value":"{{l.hasPic}}","hint-placeholder-val":"{{ false }}"},[["img",{"class":"bt-av","src":"{{l.pic}}","alt":""},[]]]],["sc-if",{"value":"{{l.noPic}}","hint-placeholder-val":"{{ true }}"},[["span",{"class":"bt-av","aria-hidden":"true"},["{{l.initial}}"]]]],["span",{"style":"min-width: 0; overflow-wrap: anywhere"},["{{l.name}}"]],["b",{},["{{l.balance}}"]]]]]],["sc-if",{"value":"{{bt.noLeaders}}","hint-placeholder-val":"{{ false }}"},[["p",{"class":"bt-msg"},["Nobody has bet yet."]]]]]]]],["sc-if",{"value":"{{bt.signedIn}}","hint-placeholder-val":"{{ true }}"},[["section",{"class":"bt-side","aria-labelledby":"bt-hist"},[["h2",{"id":"bt-hist","class":"bt-h"},["Your settled bets"]],["div",{},[["sc-for",{"list":"{{bt.history}}","as":"h","hint-placeholder-count":"4"},[["div",{"class":"bt-row"},[["span",{"style":"min-width: 0"},[["span",{"style":"display: block; font-weight: 600"},["{{h.what}}"]],["span",{"style":"display: block; font-size: 12px; color: #93a9aa"},["{{h.series}} · {{h.stake}} Chips"]]]],["b",{"class":"{{h.cls}}"},["{{h.result}}"]]]]]],["sc-if",{"value":"{{bt.noHistory}}","hint-placeholder-val":"{{ false }}"},[["p",{"class":"bt-msg"},["Your bets show here once their series is over."]]]]]]]]]]]]]]]],["footer",{"style":"border-top: 1px solid #2a3a3e"},[["div",{"style":"max-width: 1280px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa"},[["span",{},["fantasy.pcmt.gg · Plat Chat Members Tourney"]],["span",{"data-pcmt-version":""},["Version 1.3"]],["span",{"style":"display: flex; flex-wrap: wrap; gap: 6px 18px"},[["a",{"href":"#privacy","data-pcmt-privacy":""},["Privacy notice"]],["a",{"href":"#account","data-pcmt-account":""},["Account"]],["a",{"href":"#settings","data-pcmt-settings":""},["Settings"]],["a",{"href":"https://pcmt.gg","target":"_blank","rel":"noopener"},["Stats on PCMT.gg"]]]]]],["p",{"style":"max-width: 1280px; margin: 0 auto; padding: 0 24px 22px; font-family: 'National Park', system-ui, sans-serif; font-size: 11px; line-height: 1.6; color: #93a9aa"},[["span",{"style":"display: block; margin-bottom: 6px; font-size: 12px; color: #c4d4d4"},["A ",["b",{"style":"font-weight: 700; color: #eaf4f4"},["PCMT"]]," product"]],"fantasy.pcmt.gg was created under Riot Games' ",["a",{"href":"https://www.riotgames.com/en/legal","target":"_blank","rel":"noopener","style":"color: #a5dcdd"},["\"Legal Jibber Jabber\""]]," policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project."]]]]]]]</script>
+<script type="application/json" id="dc-props">{}</script>
+<script type="text/plain" id="dc-logic">
+// Bets (setup/bets.sql): pool betting with Chips on every listed PCMT series (bets_state / place_bet).
+// Markets: 'score' (e.g. 'FNC 2-1'), 'map1'..'mapN' (a team code), 'mvp<N>:<team>' (a player id: most kills on that map).
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var rg = 'ALL';
+    try { rg = window.localStorage.getItem('pcmt-bets-region') || 'ALL'; } catch (e) {}
+    this.state = { tick: 0 };
+    this._bt = { data: null, err: '', msg: '', msgCls: '', open: {}, sel: {}, stake: {}, busy: false, region: rg };
+  }
+  componentDidMount() {
+    var self = this, start = Date.now();
+    if (this._pageDidMount) this._pageDidMount();
+    this._btLoad();
+    this._btClock = setInterval(function () { self.setState({ tick: Date.now() }); }, 30000);
+    this._navClick = function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target === '_blank') return;
+      var root = a.closest('[data-pcmt-root]');
+      if (!root || root.getAttribute('data-pcmt-root') !== 'Bets') return;
+      if (!/\.html(#|$|\?)/.test(a.getAttribute('href'))) return;
+      try { window.sessionStorage.setItem('pcmt-nav', String(Date.now())); } catch (err) {}
+    };
+    document.addEventListener('click', this._navClick, true);
+    function imagesReady() {
+      var imgs = Array.prototype.slice.call(document.images || []);
+      return Promise.all(imgs.map(function (im) {
+        return im.complete ? null : new Promise(function (res) { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); });
+      }));
+    }
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var cap = new Promise(function (res) { self._loaderCap = setTimeout(res, 5000); });
+    Promise.race([Promise.all([fonts, imagesReady()]), cap]).then(function () {
+      self._loaderMin = setTimeout(function () { self.hideLoader(); }, Math.max(0, 1200 - (Date.now() - start)));
+    });
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this._loaderCap); clearTimeout(this._loaderMin); clearTimeout(this._loaderFade); clearTimeout(this._loaderBuf); clearTimeout(this._loaderNav); clearTimeout(this._navHide);
+    if (this._navClick) document.removeEventListener('click', this._navClick, true);
+    if (this._pageWillUnmount) this._pageWillUnmount();
+    clearInterval(this._btClock);
+  }
+
+  showLoader(label) {
+    clearTimeout(this._loaderFade);
+    this.setState({ loaderPhase: 'on', loaderLabel: label || 'Loading' });
+  }
+
+  hideLoader() {
+    var self = this;
+    if ((this.state && this.state.loaderPhase) === 'gone') return;
+    this.setState({ loaderPhase: 'fade' });
+    clearTimeout(this._loaderFade);
+    this._loaderFade = setTimeout(function () { self.setState({ loaderPhase: 'gone' }); }, 420);
+  }
+
+  bufferFor(label, ms, done) {
+    var self = this;
+    this.showLoader(label);
+    clearTimeout(this._loaderBuf);
+    this._loaderBuf = setTimeout(function () { if (done) done(); self.hideLoader(); }, ms);
+  }
+
+  renderVals() {
+    if (this._arrived === undefined) {
+      this._arrived = false;
+      try {
+        var t = Number(window.sessionStorage.getItem('pcmt-nav') || 0);
+        if (t && Date.now() - t < 4000) { this._arrived = true; window.sessionStorage.removeItem('pcmt-nav'); }
+      } catch (err) {}
+    }
+    var phase = (this.state && this.state.loaderPhase) || (this._arrived ? 'gone' : 'on');
+    return Object.assign(this._pageVals(), {
+      loaderOn: phase !== 'gone',
+      loaderOpacity: phase === 'on' ? 1 : 0,
+      loaderPointer: phase === 'on' ? 'auto' : 'none',
+      loaderLabel: ((this.state && this.state.loaderLabel) || 'Loading').toUpperCase()
+    });
+  }
+
+  _btLoad() {
+    var self = this, B = this._bt, L = window.PCMT_LEAGUE;
+    if (!L) { B.err = 'Bets couldn\'t load.'; this.setState({ tick: Date.now() }); return Promise.resolve(); }
+    return L.api('/rest/v1/rpc/bets_state', { method: 'POST', body: {} }).then(function (d) {
+      if (!d || !Array.isArray(d.series)) throw new Error('');
+      B.data = d; B.err = '';
+      if (!Object.keys(B.open).length) { var first = d.series.filter(function (s) { return s.open; })[0]; if (first) B.open[first.id] = true; }
+    }).catch(function (e) { B.err = 'Bets couldn\'t load right now.' + (e && e.message ? ' ' + e.message : ''); })
+      .then(function () { self.setState({ tick: Date.now() }); });
+  }
+  _btTeam(code) {
+    var T = (window.PCMT_SITE_TEAMS || []).filter(function (t) { return t.code === code; });
+    var t = T.filter(function (x) { return !x.retired; })[0] || T[T.length - 1] || {}, logo = t.logo || '';
+    // PCMT.gg's team logos for the current seasons (season-teams.js) when players.js has none
+    (window.PCMT_SEASON_TEAMS || []).forEach(function (ev) { (ev.teams || []).forEach(function (x) { if (!logo && (x.label || x.code) === code && x.logo) logo = x.logo; }); });
+    return { name: t.name || code, logo: logo, color: t.color || '#a5dcdd' };
+  }
+  _btPlace(s, m, pick, stake) {
+    var self = this, B = this._bt, L = window.PCMT_LEAGUE;
+    if (B.busy) return;
+    B.busy = true; B.msg = stake ? 'Placing your bet…' : 'Taking it back…'; B.msgCls = ''; this.setState({ tick: Date.now() });
+    L.api('/rest/v1/rpc/place_bet', { method: 'POST', body: { p_series: s.id, p_market: m, p_pick: pick, p_stake: stake || 0 } }).then(function () {
+      B.msg = stake ? 'Bet placed: ' + stake + ' Chips.' : 'Bet taken back. Your Chips are back.'; B.msgCls = 'ok';
+      delete B.sel[s.id + '|' + m];
+      return self._btLoad();
+    }).catch(function (e) { B.msg = 'Couldn\'t save that bet: ' + (e && e.message || 'try again.'); B.msgCls = 'err'; })
+      .then(function () { B.busy = false; self.setState({ tick: Date.now() }); });
+  }
+  _pageVals() {
+    var self = this, B = this._bt, d = B.data, now = Date.now();
+    function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function left(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd >= 1 ? dd + 'd ' + (h % 24) + 'h' : h >= 1 ? h + 'h ' + (m % 60) + 'm' : m + 'm'; }
+    var regions = [['ALL', 'All'], ['NA', 'NA'], ['EMEA', 'EMEA']].map(function (r) {
+      return { label: r[1], on: B.region === r[0], pick: function () { B.region = r[0]; try { window.localStorage.setItem('pcmt-bets-region', r[0]); } catch (e) {} self.setState({ tick: Date.now() }); } };
+    });
+    var list = d ? d.series.filter(function (s) { return B.region === 'ALL' || s.region === B.region; }) : [];
+    var signed = !!(d && d.signed_in);
+    var series = list.map(function (s) {
+      var A = self._btTeam(s.a), Bt = self._btTeam(s.b), start = Date.parse(s.start), open = !!B.open[s.id], live = s.open && signed;
+      var pools = s.pools || {}, mine = s.mine || {}, result = null;
+      var total = Object.keys(pools).reduce(function (n, k) { return n + (+pools[k].total || 0); }, 0);
+      var name = function (code) { return code === s.a ? A.name : code === s.b ? Bt.name : code; };
+      var players = {}; [s.a, s.b].forEach(function (c) { ((s.rosters || {})[c] || []).forEach(function (p) { players[p.id] = p.name; }); });
+      function market(key, label, picks, labelOf) {
+        var P = pools[key] || { total: 0, picks: {} }, my = mine[key], selKey = s.id + '|' + key;
+        var sel = B.sel[selKey] !== undefined ? B.sel[selKey] : (my ? my.pick : null);
+        var stake = B.stake[selKey] !== undefined ? B.stake[selKey] : (my ? my.stake : 50);
+        var changed = !my || sel !== my.pick || +stake !== my.stake;
+        var okStake = +stake >= 10 && +stake <= 500 && Math.round(+stake) === +stake;
+        var est = '';
+        if (sel && okStake) {
+          var tot = (+P.total || 0) - (my ? my.stake : 0) + +stake, on = (+(P.picks || {})[sel] || 0) - (my && my.pick === sel ? my.stake : 0) + +stake;
+          est = 'If it wins now: ' + fmt(Math.floor(tot * stake / on)) + ' Chips';
+        }
+        var settled = my && my.status !== 'open';
+        return {
+          label: label, pool: (+P.total ? fmt(P.total) + ' Chips in the pool' : 'Empty pool'), aria: label,
+          opts: picks.map(function (p) {
+            var amt = +(P.picks || {})[p] || 0;
+            return {
+              label: labelOf(p), share: amt ? Math.round(100 * amt / P.total) + '% of the pool' : 'No bets yet',
+              on: sel === p, off: !live, cls: my && my.pick === p ? 'mine' : '',
+              pick: function () { if (!live) return; B.sel[selKey] = p; self.setState({ tick: Date.now() }); }
+            };
+          }),
+          showSlip: live && !!sel, stake: String(stake), stakeAria: 'Chips on ' + label,
+          setStake: function (e) { B.stake[selKey] = e && e.target ? e.target.value : ''; self.setState({ tick: Date.now() }); },
+          noPlace: B.busy || !okStake || !changed, placeLabel: my ? 'Change bet' : 'Place bet',
+          place: function () { if (sel && okStake) self._btPlace(s, key, sel, +stake); },
+          canTakeBack: !!my && live, takeBack: function () { self._btPlace(s, key, null, 0); },
+          est: !okStake ? '10 to 500 Chips' : est,
+          hasNote: !!my && (!live || settled), noteCls: settled ? (my.status === 'won' ? 'bt-won' : my.status === 'lost' ? 'bt-lost' : 'bt-mine') : 'bt-mine',
+          note: !my ? '' : settled ? (my.status === 'won' ? 'You won ' + fmt(my.payout) + ' Chips on ' + labelOf(my.pick) : my.status === 'lost' ? 'Lost: ' + labelOf(my.pick) + ', ' + fmt(my.stake) + ' Chips' : 'Refunded: ' + fmt(my.stake) + ' Chips') : 'Your bet: ' + labelOf(my.pick) + ', ' + fmt(my.stake) + ' Chips'
+        };
+      }
+      var need = Math.floor(s.bo / 2) + 1, scores = [];
+      [s.a, s.b].forEach(function (t) { for (var l = 0; l < need; l++) scores.push(t + ' ' + need + '-' + l); });
+      var groups = [{ title: 'Series score', markets: [market('score', 'Final score', scores, function (p) { var i = p.lastIndexOf(' '); return p.slice(0, i) + ' ' + p.slice(i + 1).replace('-', '–'); })] }];
+      var maps = [], mvps = [];
+      for (var n = 1; n <= s.bo; n++) {
+        maps.push(market('map' + n, 'Map ' + n, [s.a, s.b], function (c) { return c; }));
+        [s.a, s.b].forEach(function (t) {
+          var ids = ((s.rosters || {})[t] || []).map(function (p) { return p.id; });
+          mvps.push(market('mvp' + n + ':' + t, 'Map ' + n + ' · ' + t, ids, function (id) { return players[id] || id; }));
+        });
+      }
+      groups.push({ title: 'Map winners', markets: maps });
+      groups.push({ title: 'MVP: most kills on each team, each map', markets: mvps });
+      var tag = s.status === 'settled' ? 'Final' : s.status === 'void' ? 'Refunded' : s.open ? 'Locks in ' + left(start - now) : 'Live · locked';
+      return {
+        open: open, toggle: function () { B.open[s.id] = !B.open[s.id]; self.setState({ tick: Date.now() }); },
+        aName: A.name, bName: Bt.name, aLogo: A.logo, bLogo: Bt.logo, aHasLogo: !!A.logo, bHasLogo: !!Bt.logo, vs: 'VS',
+        when: s.region + ' · Bo' + s.bo + ' · ' + new Date(start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
+        poolLine: fmt(total) + ' Chips bet', tag: tag, tagCls: s.status === 'open' ? (s.open ? '' : 'lock') : 'done', groups: groups
+      };
+    });
+    var leaders = d ? (d.leaders || []).map(function (l, i) {
+      return { rank: i + 1, name: l.name, balance: fmt(l.balance), pic: l.avatar || '', hasPic: !!l.avatar, noPic: !l.avatar, initial: String(l.name || '?').charAt(0).toUpperCase(), color: l.me ? '#a5dcdd' : '#eaf4f4' };
+    }) : [];
+    function what(h) {
+      var m = h.market, mm = /^mvp(\d+):(.*)$/.exec(m), mp = /^map(\d+)$/.exec(m);
+      return m === 'score' ? 'Score: ' + h.pick : mp ? 'Map ' + mp[1] + ': ' + h.pick : mm ? 'Map ' + mm[1] + ' ' + mm[2] + ' MVP' : m;
+    }
+    var history = d ? (d.history || []).map(function (h) {
+      return { what: what(h), series: h.a + ' vs ' + h.b, stake: fmt(h.stake), result: h.status === 'won' ? '+' + fmt(h.payout) : h.status === 'lost' ? '−' + fmt(h.stake) : 'Refund', cls: h.status === 'won' ? 'bt-won' : h.status === 'lost' ? 'bt-lost' : '' };
+    }) : [];
+    return { bt: {
+      signedIn: signed, signedOut: !!d && !signed, balance: d ? fmt(d.balance) : '',
+      regions: regions, series: series, empty: !series.length,
+      emptyText: B.err || (!d ? 'Loading bets…' : 'No series to bet on right now. New series show up here as PCMT schedules them.'),
+      msg: B.err ? '' : B.msg, msgCls: B.msgCls,
+      leaders: leaders, noLeaders: !!d && !leaders.length, history: history, noHistory: !history.length
+    } };
+  }
+}
+</script>
+<script src="season-teams.js"></script>
+<script src="data.js"></script>
+<script src="players.js"></script>
+<script src="tiers.js"></script>
+<script src="league.js"></script>
+<script src="dc-lite.js"></script>
+</body>
+</html>

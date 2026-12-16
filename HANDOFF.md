@@ -62,6 +62,13 @@ The LoserQ Patch doesn't have the page bar link to Deck Breakdown: whichever of 
 
 **Comp games** (Nov 27 2026) was removed Dec 1 2026: no backend page, no scheduled job (setup/comp-games-remove.sql). The HenrikDev key is used only by the 4K/5K job, which now also fills in missing puuids.
 
+**Bets** (branch `betting`, held; made Dec 16 2026). Run `setup/bets.sql` in Supabase when it ships (tables chips_wallets, chips_ledger, bet_series, bets; place_bet, bets_state, bets_sync; pg_cron `pcmt-bets` at minute 47; adds the `bets` row to site_pages, not launched). bets.html (Bets board) waits for launch on the backend's Pages tab like LosersQ; the menu link and Guide § 9 show once it's launched.
+- Chips (play money, no cash value): 1,000 to start, +250 each Monday (Eastern) the first time the page is opened that week. Bets 10 to 500, one per market, changeable until the series starts.
+- Markets per series in data.js PCMT_MATCHES (next 14 days): final score ('FNC 2-1'), each map's winner ('map1'.. a team code), each team's MVP on each map ('mvp1:FNC', a player id: most kills, ties count for everyone tied). Rosters come from players.js + deck_players when the series is listed and stay current until it starts.
+- Pools: each market is a pool; when PCMT_RESULTS has the series, everyone right shares the whole pool by stake (rounded down). Nobody right: the house keeps it. Maps not played, or a series with no result 4 days after its start, are refunded.
+- data.js maps now carry `t: { <team code>: [player ids] }` (tools/pcmt-api.js), so a sub's kills count for the right team's MVP; maps saved before have no `t` and use the rosters.
+- Test: `node tools/bets-test.js "psql -h /tmp/pg -p 5499 -U postgres"`.
+
 **LoserQ Patch** (branch `losersq-patch`, held; main merged in Nov 27 2026):
 
 | Part | Section | Database |

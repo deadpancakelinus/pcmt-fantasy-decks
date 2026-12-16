@@ -26,7 +26,7 @@ const regionOf = event => (/-emea$/.test(event) ? 'EMEA' : /-na$/.test(event) ? 
 const pageUrl = (event, id) => BASE + '/events/' + event + '/' + id;
 
 // One finished match -> one PCMT_RESULTS entry (same format the site and the server score).
-// stats: { <player id>: [K, D, A, FK, ACS, KAST %, ADR, rating] }, maps: [{ map, a, b, k: { <player id>: kills },
+// stats: { <player id>: [K, D, A, FK, ACS, KAST %, ADR, rating] }, maps: [{ map, a, b, k: { <player id>: kills }, t: { <team code>: [player ids] },
 // s: { <player id>: [assists, first bloods] } }] (s from Nov 27 2026, for the Deck Breakdown page).
 // PCMT.gg names map to player ids on the same team (name or id, any case, the backend's name, or NAME_ALIASES); anyone else
 // is kept as "~" + name.
@@ -54,9 +54,11 @@ function toResult(M, event, players) {
     stats[key(p.Player, t.team)] = [p.K, p.D, p.A, p.FK, Math.round(p.ACS), Math.round(p.KAST * 100), r1(p.ADR), p['R1.0']];
   }));
   const maps = (M.mapDetails || []).map(md => {
-    const k = {}, s = {};
-    (md.stats || []).forEach(t => (t.players || []).forEach(p => { const id = key(p.Player, t.team); k[id] = p.K; s[id] = [p.A || 0, p.FK || 0]; }));
-    return { map: md.name, a: md.score1, b: md.score2, k, s };
+    const k = {}, s = {}, tm = {};
+    (md.stats || []).forEach(t => (t.players || []).forEach(p => {
+      const id = key(p.Player, t.team); k[id] = p.K; s[id] = [p.A || 0, p.FK || 0]; (tm[t.team] = tm[t.team] || []).push(id);
+    }));
+    return { map: md.name, a: md.score1, b: md.score2, k, s, t: tm };
   });
   return { region: regionOf(event), start: M.date, a: M.team1, b: M.team2, winner: M.score1 > M.score2 ? M.team1 : M.team2,
            url: pageUrl(event, M.id), stats, maps };

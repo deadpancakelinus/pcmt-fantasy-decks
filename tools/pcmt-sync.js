@@ -100,6 +100,7 @@ results.forEach(r => {
     if (!p || p.id in r.stats) return;
     r.stats[p.id] = r.stats[k]; delete r.stats[k];
     (r.maps || []).forEach(m => ['k', 's'].forEach(f => { if (m[f] && k in m[f]) { m[f][p.id] = m[f][k]; delete m[f][k]; } }));
+    (r.maps || []).forEach(m => Object.keys(m.t || {}).forEach(c => { m.t[c] = m.t[c].map(x => x === k ? p.id : x); }));
     log.push('Match player: ' + n + ' is ' + p.id + ' (' + r.a + ' vs ' + r.b + ')');
   });
 });
