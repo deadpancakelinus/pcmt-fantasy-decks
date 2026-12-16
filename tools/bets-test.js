@@ -45,6 +45,11 @@ check(bet(1, 's1', 'map1', 'FNC', 100) === '900', 'placing a bet takes the stake
 check(bet(1, 's1', 'map1', 'WBG', 200) === '800' && bal(1) === 800, 'changing a bet swaps the stake (one bet per market)');
 check(bet(1, 's1', 'map1', null, 0) === '1000', 'taking a bet back refunds it');
 check(fails(as(U(1), `select public.place_bet('s2', 'map1', 'FNC', 50);`), /locked/), 'no bets once the series has started');
+sql(`update public.bet_series set start = now() + interval '9 minutes' where id = 's2';`);
+check(fails(as(U(1), `select public.place_bet('s2', 'map1', 'FNC', 50);`), /locked/), 'bets lock 10 minutes before the start');
+sql(`update public.bet_series set start = now() + interval '11 minutes' where id = 's2';`);
+check(bet(1, 's2', 'map1', 'FNC', 10) === '990' && bet(1, 's2', 'map1', null, 0) === '1000', 'still open 11 minutes before');
+sql(`update public.bet_series set start = now() - interval '1 hour' where id = 's2';`);
 check(fails(as(U(1), `select public.place_bet('s1', 'map4', 'FNC', 50);`), /isn't a bet/), 'no map 4 in a Bo3');
 check(fails(as(U(1), `select public.place_bet('s1', 'map1', 'TANK', 50);`), /pick isn't/), 'map picks are the two teams');
 check(fails(as(U(1), `select public.place_bet('s1', 'score', 'FNC 3-0', 50);`), /pick isn't/), 'Bo3 scores are 2-0 / 2-1');

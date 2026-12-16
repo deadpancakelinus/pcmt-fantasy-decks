@@ -61,6 +61,50 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .pk-fan-team:focus-visible{outline:2px solid #a5dcdd;outline-offset:-2px}
 @media (max-width:640px){.pk-fan-prev{left:22px}.pk-fan-next{left:calc(100% - 22px)}.pk-fan-arrow:disabled{opacity:0}.pk-fan{padding:24px 16px 24px;margin-top:0}.pk-fan-card:hover,.pk-fan-card:focus-within{transform:translateY(-14px) rotate(0deg) scale(1.03)}.pk-fan-card{flex-basis:236px}.pk-fan-card+.pk-fan-card{margin-left:-158px}}
 @media (prefers-reduced-motion:reduce){.pk-fan-card{transition:none}}
+.bt-pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #3a4f53;background:transparent;color:#eaf4f4;font:600 13px 'National Park',system-ui,sans-serif;cursor:pointer}
+.bt-pill[aria-pressed=true]{background:#a5dcdd;border-color:#a5dcdd;color:#000}
+.bt-card{border:1px solid #2a3a3e;border-radius:14px;background:#172124;overflow:hidden}
+.bt-card[data-open=true]{border-color:#3a4f53}
+.bt-head{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:18px 22px}
+.bt-head:focus-visible{outline:2px solid #a5dcdd;outline-offset:-2px}
+.bt-team{display:flex;align-items:center;gap:12px;min-width:0;font:700 18px 'National Park',system-ui,sans-serif}
+.bt-team.r{justify-content:flex-end;text-align:right}
+.bt-team img{width:40px;height:40px;object-fit:contain;flex:none}
+.bt-team span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.bt-mid b{font:700 22px 'Cabin Sketch',cursive;color:#a5dcdd}
+.bt-mid small{font-size:12px;color:#93a9aa;letter-spacing:.04em}
+.bt-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#13292b;color:#a5dcdd}
+.bt-tag.lock{background:#2a2112;color:#f3c57a}.bt-tag.done{background:#1a2628;color:#93a9aa}
+.bt-body{border-top:1px solid #2a3a3e;padding:18px 22px 22px;display:flex;flex-direction:column;gap:18px}
+.bt-h{margin:0;font:700 13px 'National Park',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#93a9aa}
+.bt-mk{display:grid;grid-template-columns:130px 1fr;gap:10px 18px;align-items:start;padding:12px 0;border-top:1px dashed #2a3a3e}
+.bt-mk:first-of-type{border-top:0}
+.bt-mk-l{font-weight:700;font-size:14px;padding-top:9px}
+.bt-mk-l small{display:block;font-weight:400;color:#93a9aa;font-size:12px;margin-top:2px}
+.bt-opts{display:flex;flex-wrap:wrap;gap:8px}
+.bt-opt{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #3a4f53;background:#111a1c;color:#eaf4f4;cursor:pointer;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font:600 14px 'National Park',system-ui,sans-serif;text-align:left}
+.bt-opt small{font-size:11px;font-weight:400;color:#93a9aa}
+.bt-opt:hover{border-color:#a5dcdd}
+.bt-opt[aria-pressed=true]{border-color:#a5dcdd;background:#13292b;box-shadow:0 0 0 1px #a5dcdd inset}
+.bt-opt.mine{border-color:#e0a43a}.bt-opt.win{border-color:#1f8a5b;background:#10261c}
+.bt-opt:disabled{cursor:default;opacity:.85}
+.bt-slip{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#c4d4d4}
+.bt-slip input{width:96px;height:40px;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid #3a4f53;background:#0f1719;color:#eaf4f4;font:600 15px 'National Park',system-ui,sans-serif}
+.bt-btn{min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #a5dcdd;background:#a5dcdd;color:#000;font:700 13px 'National Park',system-ui,sans-serif;cursor:pointer}
+.bt-btn.ghost{background:transparent;color:#a5dcdd;border-color:#3a4f53}
+.bt-btn:disabled{opacity:.45;cursor:default}
+.bt-mine{color:#f3c57a;font-weight:600}.bt-won{color:#5fd39a;font-weight:700}.bt-lost{color:#e07a6e}
+.bt-side{display:flex;flex-direction:column;gap:14px;border:1px solid #2a3a3e;border-radius:14px;background:#172124;padding:18px 20px}
+.bt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #22302f;font-size:14px}
+.bt-row:first-of-type{border-top:0}
+.bt-row b{margin-left:auto;font-weight:700}
+.bt-av{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;background:#13292b;display:grid;place-items:center;color:#a5dcdd;font-size:12px;font-weight:700}
+.bt-msg{font-size:13px;color:#c4d4d4;margin:0}.bt-msg.err{color:#e07a6e}.bt-msg.ok{color:#5fd39a}
+.bt-chips{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;border:1px solid #a5dcdd;background:#13292b;font:700 20px 'Cabin Sketch',cursive;color:#a5dcdd}
+.bt-chips small{font:600 12px 'National Park',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa}
+@media (max-width:640px){.bt-head{grid-template-columns:1fr;gap:8px;padding:16px}.bt-team.r{justify-content:flex-start;text-align:left}.bt-mid{align-items:flex-start;text-align:left}.bt-mk{grid-template-columns:1fr}.bt-slip{grid-column:1}.bt-body{padding:16px}}
+@media (prefers-reduced-motion:reduce){.bt-opt{transition:none}}
 </style>
 </helmet>
 <div data-pcmt-root="Pickems" style="position: relative; min-height: 100vh; background: #0d1416; color: #eaf4f4; font-family: 'National Park', system-ui, sans-serif">
@@ -85,7 +129,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <a href="Main.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">The Deck</a>
 <a href="MvpVs.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">MVP VS</a>
 <a href="LosersQ.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">LosersQ</a>
-<a href="Bets.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Bets</a>
 <a href="Customization.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
 <a href="Rules.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
 <a href="DeckBreakdown.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>
@@ -368,6 +411,84 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 
 </div>
 </sc-if>
+
+<section id="bets" data-pcmt-launch="bets" aria-labelledby="bets-h" style="max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 32px; border-top: 1px solid #2a3a3e">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 720px">
+<h2 id="bets-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 48px; line-height: 1">Bets</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #c4d4d4">Bet Chips on the series score, each map's winner and each team's MVP (most kills) on every map. Every bet is a pool: when the series ends, everyone who picked right shares it by how much they put in.</p>
+<span style="font-size: 12px; color: #93a9aa">{{bt.regionLine}} Chips are play money with no cash value. <a href="Rules.dc.html#bets">How Bets works</a></span>
+</div>
+<sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
+<div class="bt-chips" aria-live="polite"><small>Chips</small>{{bt.balance}}</div>
+</sc-if>
+<sc-if value="{{bt.signedOut}}" hint-placeholder-val="{{ false }}">
+<a href="Login.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 8px; background: #4752C4; color: #fff; font-weight: 600; text-decoration: none">Log in with Discord to bet</a>
+</sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<section aria-label="Series" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<p class="bt-msg {{bt.msgCls}}" role="status" aria-live="polite">{{bt.msg}}</p>
+<sc-if value="{{bt.empty}}" hint-placeholder-val="{{ false }}">
+<div class="bt-card" style="padding: 28px; text-align: center; color: #93a9aa">{{bt.emptyText}}</div>
+</sc-if>
+<sc-for list="{{bt.series}}" as="s" hint-placeholder-count="3">
+<article class="bt-card" data-open="{{s.open}}">
+<button type="button" class="bt-head" aria-expanded="{{s.open}}" onClick="{{s.toggle}}">
+<span class="bt-team"><sc-if value="{{s.aHasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{s.aLogo}}" alt=""></sc-if><span>{{s.aName}}</span></span>
+<span class="bt-mid"><span class="bt-tag {{s.tagCls}}">{{s.tag}}</span><b>{{s.vs}}</b><small>{{s.when}}</small><small>{{s.poolLine}}</small></span>
+<span class="bt-team r"><span>{{s.bName}}</span><sc-if value="{{s.bHasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{s.bLogo}}" alt=""></sc-if></span>
+</button>
+<sc-if value="{{s.open}}" hint-placeholder-val="{{ true }}">
+<div class="bt-body">
+<sc-for list="{{s.groups}}" as="gr" hint-placeholder-count="3">
+<div>
+<h3 class="bt-h">{{gr.title}}</h3>
+<sc-for list="{{gr.markets}}" as="m" hint-placeholder-count="2">
+<div class="bt-mk">
+<div class="bt-mk-l">{{m.label}}<small>{{m.pool}}</small></div>
+<div class="bt-opts" role="group" aria-label="{{m.aria}}">
+<sc-for list="{{m.opts}}" as="o" hint-placeholder-count="4"><button type="button" class="bt-opt {{o.cls}}" aria-pressed="{{o.on}}" disabled="{{o.off}}" onClick="{{o.pick}}">{{o.label}}<small>{{o.share}}</small></button></sc-for>
+</div>
+<sc-if value="{{m.showSlip}}" hint-placeholder-val="{{ true }}">
+<div class="bt-slip">
+<label style="display: inline-flex; align-items: center; gap: 8px">Chips <input type="number" inputmode="numeric" min="10" max="500" step="10" value="{{m.stake}}" onChange="{{m.setStake}}" aria-label="{{m.stakeAria}}"></label>
+<button type="button" class="bt-btn" disabled="{{m.noPlace}}" onClick="{{m.place}}">{{m.placeLabel}}</button>
+<sc-if value="{{m.canTakeBack}}" hint-placeholder-val="{{ false }}"><button type="button" class="bt-btn ghost" onClick="{{m.takeBack}}">Take back</button></sc-if>
+<span>{{m.est}}</span>
+</div>
+</sc-if>
+<sc-if value="{{m.hasNote}}" hint-placeholder-val="{{ false }}"><div class="bt-slip"><span class="{{m.noteCls}}">{{m.note}}</span></div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="bt-side" aria-labelledby="bt-lb">
+<h2 id="bt-lb" class="bt-h">Most Chips</h2>
+<div>
+<sc-for list="{{bt.leaders}}" as="l" hint-placeholder-count="5"><div class="bt-row" style="color: {{l.color}}"><span style="width: 22px; color: #93a9aa">{{l.rank}}</span><sc-if value="{{l.hasPic}}" hint-placeholder-val="{{ false }}"><img class="bt-av" src="{{l.pic}}" alt=""></sc-if><sc-if value="{{l.noPic}}" hint-placeholder-val="{{ true }}"><span class="bt-av" aria-hidden="true">{{l.initial}}</span></sc-if><span style="min-width: 0; overflow-wrap: anywhere">{{l.name}}</span><b>{{l.balance}}</b></div></sc-for>
+<sc-if value="{{bt.noLeaders}}" hint-placeholder-val="{{ false }}"><p class="bt-msg">Nobody has bet yet.</p></sc-if>
+</div>
+</section>
+<sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
+<section class="bt-side" aria-labelledby="bt-hist">
+<h2 id="bt-hist" class="bt-h">Your settled bets</h2>
+<div>
+<sc-for list="{{bt.history}}" as="h" hint-placeholder-count="4"><div class="bt-row"><span style="min-width: 0"><span style="display: block; font-weight: 600">{{h.what}}</span><span style="display: block; font-size: 12px; color: #93a9aa">{{h.series}} · {{h.stake}} Chips</span></span><b class="{{h.cls}}">{{h.result}}</b></div></sc-for>
+<sc-if value="{{bt.noHistory}}" hint-placeholder-val="{{ false }}"><p class="bt-msg">Your bets show here once their series is over.</p></sc-if>
+</div>
+</section>
+</sc-if>
+</aside>
+</div>
+</section>
 </main>
 
 <footer style="border-top: 1px solid #2a3a3e">
@@ -614,6 +735,7 @@ class Component extends DCLogic {
     try { var v = window.localStorage.getItem('pcmt-pickems-view'); if (v === 'na-s4-soon') v = 'na-s4'; if (v && PCMT_PICKEMS_DATA.some(function (b) { return b.id === v; })) view = v; } catch (e) {}
     var lbOpen = false; try { lbOpen = window.location.hash === '#leaderboard'; } catch (e) {}
     this.state = { view: view, picksBy: picksBy, savedBy: savedBy, saving: false, search: '', lbOpen: lbOpen };
+    this._bt = { data: null, err: '', msg: '', msgCls: '', open: {}, sel: {}, stake: {}, busy: false };   // Bets (setup/bets.sql)
   }
   bracket(id) {
     id = id || this.state.view;
@@ -648,6 +770,8 @@ class Component extends DCLogic {
     // the page can draw the hand again from scratch (data arriving): scroll each new one to its newest card too
     if (window.MutationObserver) { this._fanObs = new MutationObserver(function () { if (document.querySelector('.pk-fan:not([data-end])')) self._fanEnd(); else self._fanArrows(); }); this._fanObs.observe(document.body, { childList: true, subtree: true }); }
     if (this._pageDidMount) this._pageDidMount();
+    this._btLoad();
+    this._btClock = setInterval(function () { self.setState({ btTick: Date.now() }); }, 30000);
     // arrows: slide the hand most of a width at a time
     this._fanArrowClick = function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.pk-fan-arrow') : null; if (!b) return;
@@ -711,7 +835,7 @@ class Component extends DCLogic {
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
     if (this._lbHash) window.removeEventListener('hashchange', this._lbHash);
-    clearTimeout(this._draftT);
+    clearTimeout(this._draftT); clearInterval(this._btClock);
     if (this._pageWillUnmount) this._pageWillUnmount();
   }
 
@@ -728,6 +852,119 @@ class Component extends DCLogic {
     this._loaderFade = setTimeout(function () { self.setState({ loaderPhase: 'gone' }); }, 420);
   }
 
+  _btLoad() {
+    var self = this, B = this._bt, L = window.PCMT_LEAGUE;
+    if (!L) { B.err = 'Bets couldn\'t load.'; this.setState({ tick: Date.now() }); return Promise.resolve(); }
+    return L.api('/rest/v1/rpc/bets_state', { method: 'POST', body: {} }).then(function (d) {
+      if (!d || !Array.isArray(d.series)) throw new Error('');
+      B.data = d; B.err = '';
+      if (!Object.keys(B.open).length) { var first = d.series.filter(function (s) { return s.open; })[0]; if (first) B.open[first.id] = true; }
+    }).catch(function (e) { B.err = 'Bets couldn\'t load right now.' + (e && e.message ? ' ' + e.message : ''); })
+      .then(function () { self.setState({ tick: Date.now() }); });
+  }
+  _btTeam(code) {
+    var T = (window.PCMT_SITE_TEAMS || []).filter(function (t) { return t.code === code; });
+    var t = T.filter(function (x) { return !x.retired; })[0] || T[T.length - 1] || {}, logo = t.logo || '';
+    // PCMT.gg's team logos for the current seasons (season-teams.js) when players.js has none
+    (window.PCMT_SEASON_TEAMS || []).forEach(function (ev) { (ev.teams || []).forEach(function (x) { if (!logo && (x.label || x.code) === code && x.logo) logo = x.logo; }); });
+    return { name: t.name || code, logo: logo, color: t.color || '#a5dcdd' };
+  }
+  _btPlace(s, m, pick, stake) {
+    var self = this, B = this._bt, L = window.PCMT_LEAGUE;
+    if (B.busy) return;
+    B.busy = true; B.msg = stake ? 'Placing your bet…' : 'Taking it back…'; B.msgCls = ''; this.setState({ tick: Date.now() });
+    L.api('/rest/v1/rpc/place_bet', { method: 'POST', body: { p_series: s.id, p_market: m, p_pick: pick, p_stake: stake || 0 } }).then(function () {
+      B.msg = stake ? 'Bet placed: ' + stake + ' Chips.' : 'Bet taken back. Your Chips are back.'; B.msgCls = 'ok';
+      delete B.sel[s.id + '|' + m];
+      return self._btLoad();
+    }).catch(function (e) { B.msg = 'Couldn\'t save that bet: ' + (e && e.message || 'try again.'); B.msgCls = 'err'; })
+      .then(function () { B.busy = false; self.setState({ tick: Date.now() }); });
+  }
+  _btVals() {
+    var self = this, B = this._bt, d = B.data, now = Date.now();
+    function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function left(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd >= 1 ? dd + 'd ' + (h % 24) + 'h' : h >= 1 ? h + 'h ' + (m % 60) + 'm' : m + 'm'; }
+    var region = String(this.bracket().region || 'NA').toUpperCase();   // follows the bracket picked above
+    var list = d ? d.series.filter(function (s) { return s.region === region; }) : [];
+    var signed = !!(d && d.signed_in);
+    var series = list.map(function (s) {
+      var A = self._btTeam(s.a), Bt = self._btTeam(s.b), start = Date.parse(s.start), open = !!B.open[s.id], live = s.open && signed;
+      var pools = s.pools || {}, mine = s.mine || {}, result = null;
+      var total = Object.keys(pools).reduce(function (n, k) { return n + (+pools[k].total || 0); }, 0);
+      var name = function (code) { return code === s.a ? A.name : code === s.b ? Bt.name : code; };
+      var players = {}; [s.a, s.b].forEach(function (c) { ((s.rosters || {})[c] || []).forEach(function (p) { players[p.id] = p.name; }); });
+      function market(key, label, picks, labelOf) {
+        var P = pools[key] || { total: 0, picks: {} }, my = mine[key], selKey = s.id + '|' + key;
+        var sel = B.sel[selKey] !== undefined ? B.sel[selKey] : (my ? my.pick : null);
+        var stake = B.stake[selKey] !== undefined ? B.stake[selKey] : (my ? my.stake : 50);
+        var changed = !my || sel !== my.pick || +stake !== my.stake;
+        var okStake = +stake >= 10 && +stake <= 500 && Math.round(+stake) === +stake;
+        var est = '';
+        if (sel && okStake) {
+          var tot = (+P.total || 0) - (my ? my.stake : 0) + +stake, on = (+(P.picks || {})[sel] || 0) - (my && my.pick === sel ? my.stake : 0) + +stake;
+          est = 'If it wins now: ' + fmt(Math.floor(tot * stake / on)) + ' Chips';
+        }
+        var settled = my && my.status !== 'open';
+        return {
+          label: label, pool: (+P.total ? fmt(P.total) + ' Chips in the pool' : 'Empty pool'), aria: label,
+          opts: picks.map(function (p) {
+            var amt = +(P.picks || {})[p] || 0;
+            return {
+              label: labelOf(p), share: amt ? Math.round(100 * amt / P.total) + '% of the pool' : 'No bets yet',
+              on: sel === p, off: !live, cls: my && my.pick === p ? 'mine' : '',
+              pick: function () { if (!live) return; B.sel[selKey] = p; self.setState({ tick: Date.now() }); }
+            };
+          }),
+          showSlip: live && !!sel, stake: String(stake), stakeAria: 'Chips on ' + label,
+          setStake: function (e) { B.stake[selKey] = e && e.target ? e.target.value : ''; self.setState({ tick: Date.now() }); },
+          noPlace: B.busy || !okStake || !changed, placeLabel: my ? 'Change bet' : 'Place bet',
+          place: function () { if (sel && okStake) self._btPlace(s, key, sel, +stake); },
+          canTakeBack: !!my && live, takeBack: function () { self._btPlace(s, key, null, 0); },
+          est: !okStake ? '10 to 500 Chips' : est,
+          hasNote: !!my && (!live || settled), noteCls: settled ? (my.status === 'won' ? 'bt-won' : my.status === 'lost' ? 'bt-lost' : 'bt-mine') : 'bt-mine',
+          note: !my ? '' : settled ? (my.status === 'won' ? 'You won ' + fmt(my.payout) + ' Chips on ' + labelOf(my.pick) : my.status === 'lost' ? 'Lost: ' + labelOf(my.pick) + ', ' + fmt(my.stake) + ' Chips' : 'Refunded: ' + fmt(my.stake) + ' Chips') : 'Your bet: ' + labelOf(my.pick) + ', ' + fmt(my.stake) + ' Chips'
+        };
+      }
+      var need = Math.floor(s.bo / 2) + 1, scores = [];
+      [s.a, s.b].forEach(function (t) { for (var l = 0; l < need; l++) scores.push(t + ' ' + need + '-' + l); });
+      var groups = [{ title: 'Series score', markets: [market('score', 'Final score', scores, function (p) { var i = p.lastIndexOf(' '); return p.slice(0, i) + ' ' + p.slice(i + 1).replace('-', '–'); })] }];
+      var maps = [], mvps = [];
+      for (var n = 1; n <= s.bo; n++) {
+        maps.push(market('map' + n, 'Map ' + n, [s.a, s.b], function (c) { return c; }));
+        [s.a, s.b].forEach(function (t) {
+          var ids = ((s.rosters || {})[t] || []).map(function (p) { return p.id; });
+          mvps.push(market('mvp' + n + ':' + t, 'Map ' + n + ' · ' + t, ids, function (id) { return players[id] || id; }));
+        });
+      }
+      groups.push({ title: 'Map winners', markets: maps });
+      groups.push({ title: 'MVP: most kills on each team, each map', markets: mvps });
+      var tag = s.status === 'settled' ? 'Final' : s.status === 'void' ? 'Refunded' : s.open ? 'Locks in ' + left(start - 600000 - now) : 'Locked';
+      return {
+        open: open, toggle: function () { B.open[s.id] = !B.open[s.id]; self.setState({ tick: Date.now() }); },
+        aName: A.name, bName: Bt.name, aLogo: A.logo, bLogo: Bt.logo, aHasLogo: !!A.logo, bHasLogo: !!Bt.logo, vs: 'VS',
+        when: s.region + ' · Bo' + s.bo + ' · ' + new Date(start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
+        poolLine: fmt(total) + ' Chips bet', tag: tag, tagCls: s.status === 'open' ? (s.open ? '' : 'lock') : 'done', groups: groups
+      };
+    });
+    var leaders = d ? (d.leaders || []).map(function (l, i) {
+      return { rank: i + 1, name: l.name, balance: fmt(l.balance), pic: l.avatar || '', hasPic: !!l.avatar, noPic: !l.avatar, initial: String(l.name || '?').charAt(0).toUpperCase(), color: l.me ? '#a5dcdd' : '#eaf4f4' };
+    }) : [];
+    function what(h) {
+      var m = h.market, mm = /^mvp(\d+):(.*)$/.exec(m), mp = /^map(\d+)$/.exec(m);
+      return m === 'score' ? 'Score: ' + h.pick : mp ? 'Map ' + mp[1] + ': ' + h.pick : mm ? 'Map ' + mm[1] + ' ' + mm[2] + ' MVP' : m;
+    }
+    var history = d ? (d.history || []).map(function (h) {
+      return { what: what(h), series: h.a + ' vs ' + h.b, stake: fmt(h.stake), result: h.status === 'won' ? '+' + fmt(h.payout) : h.status === 'lost' ? '−' + fmt(h.stake) : 'Refund', cls: h.status === 'won' ? 'bt-won' : h.status === 'lost' ? 'bt-lost' : '' };
+    }) : [];
+    return {
+      signedIn: signed, signedOut: !!d && !signed, balance: d ? fmt(d.balance) : '',
+      regionLine: region + ' series, same as the bracket above.', series: series, empty: !series.length,
+      emptyText: B.err || (!d ? 'Loading bets…' : 'No ' + region + ' series to bet on right now. New series show up here as PCMT schedules them.'),
+      msg: B.err ? '' : B.msg, msgCls: B.msgCls,
+      leaders: leaders, noLeaders: !!d && !leaders.length, history: history, noHistory: !history.length
+    };
+  }
+
   renderVals() {
     if (this._arrived === undefined) {
       this._arrived = false;
@@ -737,7 +974,7 @@ class Component extends DCLogic {
       } catch (err) {}
     }
     var phase = (this.state && this.state.loaderPhase) || (this._arrived ? 'gone' : 'on');
-    return Object.assign(this._pageVals(), {
+    return Object.assign(this._pageVals(), { bt: this._btVals() }, {
       loaderOn: phase !== 'gone',
       loaderOpacity: phase === 'on' ? 1 : 0,
       loaderPointer: phase === 'on' ? 'auto' : 'none',

@@ -8,7 +8,7 @@
 -- Each market is its own pool. When the series is over (data.js PCMT_RESULTS) the whole pool is shared by everyone who
 -- picked right, in proportion to their stake (rounded down). Nobody right: the house keeps the pool. A map that wasn't
 -- played, or a series that never happens (no result 4 days after its start), is refunded.
--- Bets open when a series is listed and lock when it starts. A bet can be changed or taken back until then.
+-- Bets open when a series is listed and lock 10 minutes before it starts. A bet can be changed or taken back until then.
 -- Chips: 1,000 to start, +250 every Monday (Eastern, the first time you open the page that week). Stakes 10 to 500.
 -- bets_sync() runs every hour (pg_cron 'pcmt-bets'): lists new series, updates rosters and start times, settles.
 
@@ -114,7 +114,7 @@ begin
   if u is null then raise exception 'Log in with Discord to bet.'; end if;
   select * into s from public.bet_series where id = p_series;
   if not found then raise exception 'That series isn''t open for bets.'; end if;
-  if s.status <> 'open' or now() >= s.start then raise exception 'Bets on this series are locked.'; end if;
+  if s.status <> 'open' or now() >= s.start - interval '10 minutes' then raise exception 'Bets on this series are locked.'; end if;
   ok := public.bet_picks(s, p_market);
   if ok is null then raise exception 'That isn''t a bet on this series.'; end if;
   perform public.chips_wallet(u);
@@ -275,7 +275,7 @@ begin
     'signed_in', u is not null, 'balance', bal, 'min', 10, 'max', 500,
     'series', coalesce((select jsonb_agg(jsonb_build_object(
         'id', s.id, 'region', s.region, 'a', s.a, 'b', s.b, 'bo', s.bo, 'start', s.start, 'status', s.status, 'rosters', s.rosters,
-        'open', s.status = 'open' and now() < s.start,
+        'open', s.status = 'open' and now() < s.start - interval '10 minutes', 'lock_at', s.start - interval '10 minutes',
         'pools', coalesce((select jsonb_object_agg(market, jsonb_build_object('total', tot, 'picks', picks)) from (
             select market, sum(n) tot, jsonb_object_agg(pick, n) picks
             from (select market, pick, sum(stake) n from public.bets where series = s.id group by market, pick) q group by market) z), '{}'),
@@ -293,10 +293,10 @@ begin
         from (select * from public.chips_wallets order by balance desc limit 20) w left join public.profiles p on p.id = w.user_id), '[]'));
 end $$;
 
--- The page waits for launch on the backend (Pages tab), like LosersQ.
+-- Bets sits under the brackets on the Pick'ems page and stays hidden until it's launched on the backend (Pages tab).
 do $$ begin
   if to_regclass('public.site_pages') is not null then
-    insert into public.site_pages (id, name, path, sort, launched) values ('bets', 'Bets', 'bets.html', 5, false) on conflict (id) do nothing;
+    insert into public.site_pages (id, name, path, sort, launched) values ('bets', 'Bets', 'pickems.html', 5, false) on conflict (id) do nothing;
   end if;
 end $$;
 
