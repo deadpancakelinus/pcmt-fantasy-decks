@@ -337,6 +337,7 @@ $$;
 
 revoke all on function public.chips_wallet(uuid), public.bet_pay(text, text, text[]), public.bet_settle(text, jsonb), public.bet_void(text),
   public.bet_rosters(text), public.bets_sync() from public, anon, authenticated;
+revoke all on function public.place_bet(text, text, text, int), public.bets_win_seen() from public, anon;
 grant execute on function public.place_bet(text, text, text, int) to authenticated;
 grant execute on function public.bets_state() to anon, authenticated;
 grant execute on function public.bets_win_seen() to authenticated;
