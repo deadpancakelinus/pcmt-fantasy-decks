@@ -423,11 +423,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 
 <section id="bets" data-pcmt-launch="bets" aria-labelledby="bets-h" style="max-width: 1280px; margin: 0 auto; padding: 8px 24px 64px; display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 32px; border-top: 1px solid #2a3a3e">
-<div style="display: flex; flex-direction: column; gap: 8px; max-width: 720px">
 <h2 id="bets-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 48px; line-height: 1">Bets</h2>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #c4d4d4">Bet Chips on the series score, each map's winner and each team's MVP (most kills) on every map. Every bet is a pool: when the series ends, everyone who picked right shares it by how much they put in.</p>
-<span style="font-size: 12px; color: #93a9aa">{{bt.regionLine}} Chips are play money with no cash value. <a href="Rules.dc.html#bets">How Bets works</a></span>
-</div>
 <sc-if value="{{bt.signedIn}}" hint-placeholder-val="{{ true }}">
 <div class="bt-chips" aria-live="polite"><small>Chips</small>{{bt.balance}}</div>
 </sc-if>
@@ -497,6 +493,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </sc-if>
 </aside>
 </div>
+<p style="margin: 0; font-size: 12px; line-height: 1.6; color: #93a9aa">{{bt.regionLine}} Chips are play money with no cash value. <a href="Rules.dc.html#bets">How Bets works</a></p>
 </section>
 </main>
 
@@ -869,7 +866,7 @@ class Component extends DCLogic {
       B.data = d; B.err = '';
       if (d.win && !B.winShown) { B.winShown = true; self._btWinWhenLaunched(d.win); }
       if (!Object.keys(B.open).length) { var first = d.series.filter(function (s) { return s.open; })[0]; if (first) B.open[first.id] = true; }
-    }).catch(function (e) { B.err = 'Bets couldn\'t load right now.' + (e && e.message ? ' ' + e.message : ''); })
+    }).catch(function () { B.err = 'Bets couldn\'t load right now. Try again in a bit.'; })
       .then(function () { self.setState({ tick: Date.now() }); });
   }
   // The payout window: the most recent series paid out since last time (bets_state 'win'), with chips carrying both
