@@ -105,11 +105,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 .bt-chips small{font:600 12px 'National Park',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#93a9aa}
 @media (max-width:640px){.bt-head{grid-template-columns:1fr;gap:8px;padding:16px}.bt-team.r{justify-content:flex-start;text-align:left}.bt-mid{align-items:flex-start;text-align:left}.bt-mk{grid-template-columns:1fr}.bt-slip{grid-column:1}.bt-body{padding:16px}}
 @media (prefers-reduced-motion:reduce){.bt-opt{transition:none}}
-.bt-win{position:fixed;left:50%;top:50%;z-index:60;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 32px;border-radius:18px;border:1px solid #e5383b;background:#172124;box-shadow:0 24px 70px #000c;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .25s ease,transform .25s ease}
+.bt-win{position:fixed;left:50%;top:50%;z-index:60;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 32px;border-radius:18px;border:1px solid #a5dcdd;background:#172124;box-shadow:0 24px 70px #000c;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .25s ease,transform .25s ease}
 .bt-win.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .bt-win-text{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-width:0}
 .bt-win-k{font:700 52px/1 'Cabin Sketch',cursive;color:#eaf4f4}
-.bt-win-amt{font:700 38px/1.1 'National Park',system-ui,sans-serif;color:#e5383b;letter-spacing:.01em}
+.bt-win-amt{font:700 38px/1.1 'National Park',system-ui,sans-serif;color:#a5dcdd;letter-spacing:.01em}
 .bt-win-sub{font:500 13px 'National Park',system-ui,sans-serif;color:#93a9aa}
 .bt-win canvas{flex:0 0 46%;width:46%;height:360px;max-height:70vh;display:block}
 @media (max-width:480px){.bt-win{padding-left:20px}.bt-win-k{font-size:40px}.bt-win-amt{font-size:28px}.bt-win canvas{height:300px}}
@@ -898,7 +898,7 @@ class Component extends DCLogic {
       box.querySelector('.bt-win-amt').textContent = '+' + payout.toLocaleString('en-US') + ' Chips';
       box.querySelector('.bt-win-sub').textContent = win.a + ' vs ' + win.b;
       document.body.appendChild(box);
-      var fx = ChipWin(box.querySelector('canvas'), { color: ['#e5383b', '#fff'], logos: logos });
+      var fx = ChipWin(box.querySelector('canvas'), { color: ['#a5dcdd', '#fff'], logos: logos });
       var done = false, timer;
       function close() {
         if (done) return; done = true; clearTimeout(timer); fx.stop();
