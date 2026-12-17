@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-03T21:00:00Z",
-    "a": "GENG",
-    "b": "XLG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/geng-vs-xlg-s4-group-d-2026-12-03"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-04T02:00:00Z",
     "a": "CR",
     "b": "EDG",
