@@ -7,24 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-02T23:30:00Z",
-    "a": "PRX",
-    "b": "DRX",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/prx-vs-drx-s4-group-c-2026-12-02"
-  },
-  {
-    "region": "NA",
-    "start": "2026-12-03T02:00:00Z",
-    "a": "WBG",
-    "b": "LOUD",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/wbg-vs-loud-s4-group-a-2026-12-03"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-03T21:00:00Z",
     "a": "GENG",
     "b": "XLG",
@@ -6802,6 +6784,509 @@ var PCMT_RESULTS = [
           "corina-s4": [
             7,
             1
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "EMEA",
+    "start": "2026-12-16T19:00:00Z",
+    "a": "NIP",
+    "b": "HOT",
+    "winner": "HOT",
+    "url": "https://pcmt.gg/events/s2-emea/nip-vs-hot-s2-playoffs-2026-12-16",
+    "stats": {
+      "kai": [
+        114,
+        61,
+        27,
+        20,
+        313,
+        79,
+        197.9,
+        1.459
+      ],
+      "~jamit": [
+        100,
+        70,
+        23,
+        13,
+        288,
+        72,
+        194.7,
+        1.304
+      ],
+      "goofy": [
+        46,
+        64,
+        25,
+        2,
+        149,
+        74,
+        96.6,
+        0.804
+      ],
+      "~kara": [
+        52,
+        80,
+        31,
+        8,
+        156,
+        69,
+        103.6,
+        0.778
+      ],
+      "jinno": [
+        41,
+        73,
+        33,
+        1,
+        124,
+        64,
+        84.5,
+        0.69
+      ],
+      "~otaka": [
+        5,
+        12,
+        5,
+        0,
+        100,
+        65,
+        79.3,
+        0.618
+      ],
+      "shipty": [
+        94,
+        75,
+        22,
+        24,
+        261,
+        75,
+        171.5,
+        1.198
+      ],
+      "tonnoman": [
+        84,
+        71,
+        39,
+        9,
+        233,
+        76,
+        143.7,
+        1.133
+      ],
+      "bi0": [
+        66,
+        68,
+        34,
+        4,
+        188,
+        77,
+        126,
+        0.995
+      ],
+      "duck": [
+        64,
+        67,
+        32,
+        12,
+        189,
+        71,
+        129.3,
+        0.973
+      ],
+      "hioz": [
+        52,
+        77,
+        25,
+        7,
+        146,
+        73,
+        103.2,
+        0.789
+      ]
+    },
+    "maps": [
+      {
+        "map": "Ascent",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "kai": 29,
+          "~jamit": 20,
+          "jinno": 13,
+          "~kara": 8,
+          "goofy": 7,
+          "shipty": 18,
+          "tonnoman": 15,
+          "bi0": 13,
+          "hioz": 11,
+          "duck": 5
+        },
+        "s": {
+          "kai": [
+            4,
+            4
+          ],
+          "~jamit": [
+            4,
+            3
+          ],
+          "jinno": [
+            10,
+            0
+          ],
+          "~kara": [
+            5,
+            3
+          ],
+          "goofy": [
+            4,
+            0
+          ],
+          "shipty": [
+            3,
+            5
+          ],
+          "tonnoman": [
+            7,
+            1
+          ],
+          "bi0": [
+            9,
+            2
+          ],
+          "hioz": [
+            3,
+            1
+          ],
+          "duck": [
+            7,
+            1
+          ]
+        },
+        "t": {
+          "NIP": [
+            "kai",
+            "~jamit",
+            "jinno",
+            "~kara",
+            "goofy"
+          ],
+          "HOT": [
+            "shipty",
+            "tonnoman",
+            "bi0",
+            "hioz",
+            "duck"
+          ]
+        }
+      },
+      {
+        "map": "Haven",
+        "a": 9,
+        "b": 13,
+        "k": {
+          "~jamit": 20,
+          "kai": 18,
+          "goofy": 10,
+          "jinno": 12,
+          "~kara": 10,
+          "duck": 27,
+          "tonnoman": 23,
+          "shipty": 17,
+          "bi0": 9,
+          "hioz": 9
+        },
+        "s": {
+          "~jamit": [
+            6,
+            2
+          ],
+          "kai": [
+            3,
+            5
+          ],
+          "goofy": [
+            7,
+            1
+          ],
+          "jinno": [
+            1,
+            0
+          ],
+          "~kara": [
+            5,
+            1
+          ],
+          "duck": [
+            9,
+            4
+          ],
+          "tonnoman": [
+            13,
+            4
+          ],
+          "shipty": [
+            7,
+            4
+          ],
+          "bi0": [
+            6,
+            0
+          ],
+          "hioz": [
+            2,
+            1
+          ]
+        },
+        "t": {
+          "NIP": [
+            "~jamit",
+            "kai",
+            "goofy",
+            "jinno",
+            "~kara"
+          ],
+          "HOT": [
+            "duck",
+            "tonnoman",
+            "shipty",
+            "bi0",
+            "hioz"
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 5,
+        "k": {
+          "kai": 28,
+          "~jamit": 18,
+          "goofy": 14,
+          "~kara": 14,
+          "jinno": 5,
+          "duck": 16,
+          "hioz": 11,
+          "bi0": 12,
+          "tonnoman": 8,
+          "shipty": 9
+        },
+        "s": {
+          "kai": [
+            7,
+            5
+          ],
+          "~jamit": [
+            9,
+            0
+          ],
+          "goofy": [
+            6,
+            0
+          ],
+          "~kara": [
+            6,
+            1
+          ],
+          "jinno": [
+            5,
+            0
+          ],
+          "duck": [
+            3,
+            3
+          ],
+          "hioz": [
+            7,
+            2
+          ],
+          "bi0": [
+            4,
+            1
+          ],
+          "tonnoman": [
+            10,
+            0
+          ],
+          "shipty": [
+            2,
+            6
+          ]
+        },
+        "t": {
+          "NIP": [
+            "kai",
+            "~jamit",
+            "goofy",
+            "~kara",
+            "jinno"
+          ],
+          "HOT": [
+            "duck",
+            "hioz",
+            "bi0",
+            "tonnoman",
+            "shipty"
+          ]
+        }
+      },
+      {
+        "map": "Split",
+        "a": 7,
+        "b": 13,
+        "k": {
+          "~jamit": 21,
+          "kai": 15,
+          "goofy": 15,
+          "~kara": 9,
+          "jinno": 6,
+          "shipty": 24,
+          "bi0": 15,
+          "tonnoman": 16,
+          "duck": 11,
+          "hioz": 12
+        },
+        "s": {
+          "~jamit": [
+            2,
+            5
+          ],
+          "kai": [
+            6,
+            2
+          ],
+          "goofy": [
+            7,
+            1
+          ],
+          "~kara": [
+            10,
+            1
+          ],
+          "jinno": [
+            3,
+            0
+          ],
+          "shipty": [
+            2,
+            3
+          ],
+          "bi0": [
+            10,
+            1
+          ],
+          "tonnoman": [
+            1,
+            3
+          ],
+          "duck": [
+            8,
+            3
+          ],
+          "hioz": [
+            4,
+            1
+          ]
+        },
+        "t": {
+          "NIP": [
+            "~jamit",
+            "kai",
+            "goofy",
+            "~kara",
+            "jinno"
+          ],
+          "HOT": [
+            "shipty",
+            "bi0",
+            "tonnoman",
+            "duck",
+            "hioz"
+          ]
+        }
+      },
+      {
+        "map": "Summit",
+        "a": 7,
+        "b": 13,
+        "k": {
+          "kai": 24,
+          "~jamit": 21,
+          "~kara": 11,
+          "~otaka": 5,
+          "jinno": 5,
+          "goofy": 0,
+          "shipty": 26,
+          "tonnoman": 22,
+          "bi0": 17,
+          "hioz": 9,
+          "duck": 5
+        },
+        "s": {
+          "kai": [
+            7,
+            4
+          ],
+          "~jamit": [
+            2,
+            3
+          ],
+          "~kara": [
+            5,
+            2
+          ],
+          "~otaka": [
+            5,
+            0
+          ],
+          "jinno": [
+            14,
+            1
+          ],
+          "goofy": [
+            1,
+            0
+          ],
+          "shipty": [
+            8,
+            6
+          ],
+          "tonnoman": [
+            8,
+            1
+          ],
+          "bi0": [
+            5,
+            0
+          ],
+          "hioz": [
+            9,
+            2
+          ],
+          "duck": [
+            5,
+            1
+          ]
+        },
+        "t": {
+          "NIP": [
+            "kai",
+            "~jamit",
+            "~kara",
+            "~otaka",
+            "jinno",
+            "goofy"
+          ],
+          "HOT": [
+            "shipty",
+            "tonnoman",
+            "bi0",
+            "hioz",
+            "duck"
           ]
         }
       }

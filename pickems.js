@@ -188,7 +188,10 @@ var PCMT_PICKEMS = [
         "b": "W12",
         "bo": 5,
         "start": "2026-12-16T19:00:00Z",
-        "score": null,
+        "score": [
+          2,
+          3
+        ],
         "url": "https://pcmt.gg/events/s2-emea/nip-vs-hot-s2-playoffs-2026-12-16"
       },
       {

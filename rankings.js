@@ -2,7 +2,7 @@
 var PCMT_POWER = {
   "s2-emea": {
     "event": "s2-emea",
-    "updated": "2026-12-09T19:30:00Z",
+    "updated": "2026-12-16T19:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -20,25 +20,25 @@ var PCMT_POWER = {
         "rank": 2,
         "code": "HOT",
         "name": "Honestly Outrageous Temperatures",
-        "rating": 1535,
-        "change": 45,
-        "last": 6,
-        "w": 4,
+        "rating": 1555,
+        "change": 44,
+        "last": 3,
+        "w": 5,
         "l": 4,
-        "streak": "4W",
-        "lastPlayed": "2026-12-09T19:30:00Z"
+        "streak": "5W",
+        "lastPlayed": "2026-12-16T19:00:00Z"
       },
       {
         "rank": 3,
         "code": "NIP",
         "name": "Name in Progress",
-        "rating": 1531,
-        "change": 0,
+        "rating": 1511,
+        "change": -20,
         "last": 2,
         "w": 4,
-        "l": 2,
-        "streak": "1L",
-        "lastPlayed": "2026-11-29T14:00:00Z"
+        "l": 3,
+        "streak": "2L",
+        "lastPlayed": "2026-12-16T19:00:00Z"
       },
       {
         "rank": 4,
@@ -57,8 +57,8 @@ var PCMT_POWER = {
         "code": "SOG",
         "name": "The SOG",
         "rating": 1486,
-        "change": -21,
-        "last": 3,
+        "change": 0,
+        "last": 6,
         "w": 3,
         "l": 3,
         "streak": "3L",
