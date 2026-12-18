@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-04T02:00:00Z",
-    "a": "CR",
-    "b": "EDG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/cr-vs-edg-s4-group-b-2026-12-04"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-06T01:00:00Z",
     "a": "EDM",
     "b": "DEI",
