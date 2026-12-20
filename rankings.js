@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-12-20T02:30:00Z",
+    "updated": "2026-12-20T03:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -438,6 +438,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 10,
+        "code": "BLG",
+        "name": "Bartho Lomew Gaming",
+        "rating": 1496,
+        "change": 16,
+        "last": 13,
+        "w": 1,
+        "l": 1,
+        "streak": "1W",
+        "lastPlayed": "2026-12-20T03:00:00Z"
+      },
+      {
+        "rank": 11,
         "code": "GENG",
         "name": "Generally Goofy",
         "rating": 1496,
@@ -449,7 +461,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T02:00:00Z"
       },
       {
-        "rank": 11,
+        "rank": 12,
         "code": "DEI",
         "name": "Doofenshmirtz Evil Inc.",
         "rating": 1488,
@@ -461,31 +473,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-20T02:30:00Z"
       },
       {
-        "rank": 12,
-        "code": "XLG",
-        "name": "Xtremely Lacking Gamesense",
-        "rating": 1484,
-        "change": 0,
-        "last": 11,
-        "w": 0,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-12-03T21:00:00Z"
-      },
-      {
         "rank": 13,
-        "code": "BLG",
-        "name": "Bartho Lomew Gaming",
-        "rating": 1480,
-        "change": 0,
-        "last": 13,
-        "w": 0,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-11-23T02:00:00Z"
-      },
-      {
-        "rank": 14,
         "code": "DRX",
         "name": "Doing Rails of X",
         "rating": 1468,
@@ -495,6 +483,18 @@ var PCMT_POWER = {
         "l": 2,
         "streak": "2L",
         "lastPlayed": "2026-12-02T23:30:00Z"
+      },
+      {
+        "rank": 14,
+        "code": "XLG",
+        "name": "Xtremely Lacking Gamesense",
+        "rating": 1468,
+        "change": -16,
+        "last": 11,
+        "w": 0,
+        "l": 2,
+        "streak": "2L",
+        "lastPlayed": "2026-12-20T03:00:00Z"
       },
       {
         "rank": 15,

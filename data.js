@@ -7601,5 +7601,342 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-20T03:00:00Z",
+    "a": "BLG",
+    "b": "XLG",
+    "winner": "BLG",
+    "url": "https://pcmt.gg/events/s4-na/blg-vs-xlg-s4-group-d-2026-12-20",
+    "stats": {
+      "stingray-s4": [
+        80,
+        54,
+        17,
+        11,
+        328,
+        77,
+        227.8,
+        1.457
+      ],
+      "phuzzy-s4": [
+        62,
+        41,
+        7,
+        18,
+        242,
+        70,
+        151.4,
+        1.149
+      ],
+      "amara-s4": [
+        47,
+        45,
+        24,
+        9,
+        192,
+        77,
+        128.2,
+        1.025
+      ],
+      "asher-s4": [
+        39,
+        43,
+        24,
+        3,
+        159,
+        73,
+        109.6,
+        0.915
+      ],
+      "caesparz-s4": [
+        36,
+        46,
+        27,
+        3,
+        159,
+        74,
+        107.5,
+        0.881
+      ],
+      "night-s4": [
+        58,
+        53,
+        21,
+        8,
+        238,
+        70,
+        157.9,
+        1.104
+      ],
+      "nova-s4": [
+        45,
+        55,
+        22,
+        4,
+        197,
+        71,
+        126.7,
+        0.918
+      ],
+      "longclaw-s4": [
+        43,
+        49,
+        23,
+        3,
+        171,
+        71,
+        113.6,
+        0.911
+      ],
+      "skye-s4": [
+        49,
+        51,
+        11,
+        5,
+        198,
+        59,
+        126.6,
+        0.902
+      ],
+      "ender-s4": [
+        34,
+        56,
+        17,
+        5,
+        153,
+        59,
+        102.3,
+        0.711
+      ]
+    },
+    "maps": [
+      {
+        "map": "Lotus",
+        "a": 12,
+        "b": 14,
+        "k": {
+          "stingray-s4": 27,
+          "amara-s4": 22,
+          "asher-s4": 15,
+          "phuzzy-s4": 18,
+          "caesparz-s4": 10,
+          "night-s4": 21,
+          "nova-s4": 17,
+          "ender-s4": 20,
+          "longclaw-s4": 16,
+          "skye-s4": 16
+        },
+        "s": {
+          "stingray-s4": [
+            7,
+            2
+          ],
+          "amara-s4": [
+            8,
+            5
+          ],
+          "asher-s4": [
+            12,
+            1
+          ],
+          "phuzzy-s4": [
+            4,
+            6
+          ],
+          "caesparz-s4": [
+            14,
+            0
+          ],
+          "night-s4": [
+            9,
+            4
+          ],
+          "nova-s4": [
+            10,
+            1
+          ],
+          "ender-s4": [
+            4,
+            4
+          ],
+          "longclaw-s4": [
+            9,
+            3
+          ],
+          "skye-s4": [
+            4,
+            0
+          ]
+        },
+        "t": {
+          "BLG": [
+            "stingray-s4",
+            "amara-s4",
+            "asher-s4",
+            "phuzzy-s4",
+            "caesparz-s4"
+          ],
+          "XLG": [
+            "night-s4",
+            "nova-s4",
+            "ender-s4",
+            "longclaw-s4",
+            "skye-s4"
+          ]
+        }
+      },
+      {
+        "map": "Abyss",
+        "a": 13,
+        "b": 7,
+        "k": {
+          "stingray-s4": 25,
+          "phuzzy-s4": 23,
+          "asher-s4": 15,
+          "amara-s4": 14,
+          "caesparz-s4": 7,
+          "night-s4": 17,
+          "skye-s4": 14,
+          "longclaw-s4": 10,
+          "nova-s4": 10,
+          "ender-s4": 6
+        },
+        "s": {
+          "stingray-s4": [
+            4,
+            5
+          ],
+          "phuzzy-s4": [
+            1,
+            8
+          ],
+          "asher-s4": [
+            7,
+            1
+          ],
+          "amara-s4": [
+            6,
+            3
+          ],
+          "caesparz-s4": [
+            6,
+            1
+          ],
+          "night-s4": [
+            7,
+            1
+          ],
+          "skye-s4": [
+            1,
+            0
+          ],
+          "longclaw-s4": [
+            7,
+            0
+          ],
+          "nova-s4": [
+            3,
+            1
+          ],
+          "ender-s4": [
+            4,
+            0
+          ]
+        },
+        "t": {
+          "BLG": [
+            "stingray-s4",
+            "phuzzy-s4",
+            "asher-s4",
+            "amara-s4",
+            "caesparz-s4"
+          ],
+          "XLG": [
+            "night-s4",
+            "skye-s4",
+            "longclaw-s4",
+            "nova-s4",
+            "ender-s4"
+          ]
+        }
+      },
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 10,
+        "k": {
+          "stingray-s4": 28,
+          "phuzzy-s4": 21,
+          "caesparz-s4": 19,
+          "amara-s4": 11,
+          "asher-s4": 9,
+          "skye-s4": 19,
+          "night-s4": 20,
+          "nova-s4": 18,
+          "longclaw-s4": 17,
+          "ender-s4": 8
+        },
+        "s": {
+          "stingray-s4": [
+            6,
+            4
+          ],
+          "phuzzy-s4": [
+            2,
+            4
+          ],
+          "caesparz-s4": [
+            7,
+            2
+          ],
+          "amara-s4": [
+            10,
+            1
+          ],
+          "asher-s4": [
+            5,
+            1
+          ],
+          "skye-s4": [
+            6,
+            5
+          ],
+          "night-s4": [
+            5,
+            3
+          ],
+          "nova-s4": [
+            9,
+            2
+          ],
+          "longclaw-s4": [
+            7,
+            0
+          ],
+          "ender-s4": [
+            9,
+            1
+          ]
+        },
+        "t": {
+          "BLG": [
+            "stingray-s4",
+            "phuzzy-s4",
+            "caesparz-s4",
+            "amara-s4",
+            "asher-s4"
+          ],
+          "XLG": [
+            "skye-s4",
+            "night-s4",
+            "nova-s4",
+            "longclaw-s4",
+            "ender-s4"
+          ]
+        }
+      }
+    ]
   }
 ];
