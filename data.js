@@ -6,15 +6,6 @@
 
 var PCMT_MATCHES = [
   {
-    "region": "NA",
-    "start": "2026-12-06T01:00:00Z",
-    "a": "EDM",
-    "b": "DEI",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/edm-vs-dei-s4-group-b-2026-12-06"
-  },
-  {
     "region": "EMEA",
     "start": "2026-12-09T19:30:00Z",
     "a": "HOT",
@@ -7269,6 +7260,343 @@ var PCMT_RESULTS = [
             "bi0",
             "hioz",
             "duck"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-20T02:30:00Z",
+    "a": "DEI",
+    "b": "EDG",
+    "winner": "EDG",
+    "url": "https://pcmt.gg/events/s4-na/dei-vs-edg-s4-group-b-2026-12-20",
+    "stats": {
+      "haych-s4": [
+        63,
+        44,
+        16,
+        15,
+        294,
+        79,
+        188.2,
+        1.317
+      ],
+      "lazy-s4": [
+        48,
+        48,
+        25,
+        3,
+        211,
+        75,
+        146.4,
+        1.072
+      ],
+      "snowfall-s4": [
+        46,
+        47,
+        20,
+        6,
+        205,
+        65,
+        140.7,
+        0.999
+      ],
+      "teklo-s4": [
+        42,
+        49,
+        23,
+        9,
+        201,
+        72,
+        132,
+        0.96
+      ],
+      "slow-s4": [
+        27,
+        43,
+        16,
+        2,
+        127,
+        68,
+        85.1,
+        0.718
+      ],
+      "izz-s4": [
+        67,
+        52,
+        25,
+        11,
+        308,
+        78,
+        189.6,
+        1.328
+      ],
+      "ethan-s4": [
+        57,
+        45,
+        19,
+        8,
+        260,
+        76,
+        180.7,
+        1.24
+      ],
+      "neckolas-s4": [
+        36,
+        42,
+        25,
+        3,
+        168,
+        78,
+        108.1,
+        0.923
+      ],
+      "xyn-s4": [
+        34,
+        47,
+        34,
+        5,
+        168,
+        70,
+        109.9,
+        0.884
+      ],
+      "dunkn-s4": [
+        36,
+        40,
+        25,
+        1,
+        147,
+        75,
+        81.6,
+        0.861
+      ]
+    },
+    "maps": [
+      {
+        "map": "Corrode",
+        "a": 13,
+        "b": 3,
+        "k": {
+          "snowfall-s4": 21,
+          "haych-s4": 18,
+          "lazy-s4": 16,
+          "teklo-s4": 15,
+          "slow-s4": 6,
+          "izz-s4": 18,
+          "neckolas-s4": 9,
+          "dunkn-s4": 11,
+          "ethan-s4": 10,
+          "xyn-s4": 4
+        },
+        "s": {
+          "snowfall-s4": [
+            4,
+            4
+          ],
+          "haych-s4": [
+            5,
+            3
+          ],
+          "lazy-s4": [
+            8,
+            1
+          ],
+          "teklo-s4": [
+            9,
+            4
+          ],
+          "slow-s4": [
+            5,
+            0
+          ],
+          "izz-s4": [
+            6,
+            2
+          ],
+          "neckolas-s4": [
+            8,
+            0
+          ],
+          "dunkn-s4": [
+            7,
+            0
+          ],
+          "ethan-s4": [
+            2,
+            1
+          ],
+          "xyn-s4": [
+            8,
+            1
+          ]
+        },
+        "t": {
+          "DEI": [
+            "snowfall-s4",
+            "haych-s4",
+            "lazy-s4",
+            "teklo-s4",
+            "slow-s4"
+          ],
+          "EDG": [
+            "izz-s4",
+            "neckolas-s4",
+            "dunkn-s4",
+            "ethan-s4",
+            "xyn-s4"
+          ]
+        }
+      },
+      {
+        "map": "Lotus",
+        "a": 12,
+        "b": 14,
+        "k": {
+          "haych-s4": 23,
+          "lazy-s4": 22,
+          "teklo-s4": 19,
+          "snowfall-s4": 16,
+          "slow-s4": 13,
+          "izz-s4": 25,
+          "ethan-s4": 24,
+          "xyn-s4": 20,
+          "neckolas-s4": 16,
+          "dunkn-s4": 15
+        },
+        "s": {
+          "haych-s4": [
+            10,
+            8
+          ],
+          "lazy-s4": [
+            7,
+            1
+          ],
+          "teklo-s4": [
+            8,
+            4
+          ],
+          "snowfall-s4": [
+            9,
+            1
+          ],
+          "slow-s4": [
+            8,
+            1
+          ],
+          "izz-s4": [
+            11,
+            3
+          ],
+          "ethan-s4": [
+            7,
+            5
+          ],
+          "xyn-s4": [
+            10,
+            2
+          ],
+          "neckolas-s4": [
+            12,
+            0
+          ],
+          "dunkn-s4": [
+            6,
+            1
+          ]
+        },
+        "t": {
+          "DEI": [
+            "haych-s4",
+            "lazy-s4",
+            "teklo-s4",
+            "snowfall-s4",
+            "slow-s4"
+          ],
+          "EDG": [
+            "izz-s4",
+            "ethan-s4",
+            "xyn-s4",
+            "neckolas-s4",
+            "dunkn-s4"
+          ]
+        }
+      },
+      {
+        "map": "Summit",
+        "a": 8,
+        "b": 13,
+        "k": {
+          "haych-s4": 22,
+          "lazy-s4": 10,
+          "slow-s4": 8,
+          "snowfall-s4": 9,
+          "teklo-s4": 8,
+          "ethan-s4": 23,
+          "izz-s4": 24,
+          "xyn-s4": 10,
+          "dunkn-s4": 10,
+          "neckolas-s4": 11
+        },
+        "s": {
+          "haych-s4": [
+            1,
+            4
+          ],
+          "lazy-s4": [
+            10,
+            1
+          ],
+          "slow-s4": [
+            3,
+            1
+          ],
+          "snowfall-s4": [
+            7,
+            1
+          ],
+          "teklo-s4": [
+            6,
+            1
+          ],
+          "ethan-s4": [
+            10,
+            2
+          ],
+          "izz-s4": [
+            8,
+            6
+          ],
+          "xyn-s4": [
+            16,
+            2
+          ],
+          "dunkn-s4": [
+            12,
+            0
+          ],
+          "neckolas-s4": [
+            5,
+            3
+          ]
+        },
+        "t": {
+          "DEI": [
+            "haych-s4",
+            "lazy-s4",
+            "slow-s4",
+            "snowfall-s4",
+            "teklo-s4"
+          ],
+          "EDG": [
+            "ethan-s4",
+            "izz-s4",
+            "xyn-s4",
+            "dunkn-s4",
+            "neckolas-s4"
           ]
         }
       }
