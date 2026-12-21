@@ -652,7 +652,10 @@ var PCMT_PICKEMS = [
         "b": "PRX",
         "bo": 3,
         "start": "2026-12-20T20:00:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/nbr-vs-prx-s4-group-c-2026-12-20"
       }
     ]

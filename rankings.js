@@ -326,7 +326,7 @@ var PCMT_POWER = {
   },
   "s4-na": {
     "event": "s4-na",
-    "updated": "2026-12-20T03:00:00Z",
+    "updated": "2026-12-20T20:00:00Z",
     "teams": [
       {
         "rank": 1,
@@ -378,6 +378,18 @@ var PCMT_POWER = {
       },
       {
         "rank": 5,
+        "code": "PRX",
+        "name": "Perfect RetaXe",
+        "rating": 1520,
+        "change": 20,
+        "last": 8,
+        "w": 2,
+        "l": 1,
+        "streak": "2W",
+        "lastPlayed": "2026-12-20T20:00:00Z"
+      },
+      {
+        "rank": 6,
         "code": "EDG",
         "name": "EggheaD Gaming",
         "rating": 1516,
@@ -389,7 +401,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-20T02:30:00Z"
       },
       {
-        "rank": 6,
+        "rank": 7,
         "code": "FNC",
         "name": "Freaks Need Caesparz",
         "rating": 1504,
@@ -401,7 +413,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T03:00:00Z"
       },
       {
-        "rank": 7,
+        "rank": 8,
         "code": "WBG",
         "name": "We Been Gaming",
         "rating": 1500,
@@ -413,31 +425,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-03T02:00:00Z"
       },
       {
-        "rank": 8,
-        "code": "PRX",
-        "name": "Perfect RetaXe",
-        "rating": 1500,
-        "change": 0,
-        "last": 8,
-        "w": 1,
-        "l": 1,
-        "streak": "1W",
-        "lastPlayed": "2026-12-02T23:30:00Z"
-      },
-      {
         "rank": 9,
-        "code": "NBR",
-        "name": "Namebrand Ramyeon",
-        "rating": 1496,
-        "change": 0,
-        "last": 9,
-        "w": 1,
-        "l": 1,
-        "streak": "1L",
-        "lastPlayed": "2026-12-12T01:00:00Z"
-      },
-      {
-        "rank": 10,
         "code": "BLG",
         "name": "Bartho Lomew Gaming",
         "rating": 1496,
@@ -449,7 +437,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-20T03:00:00Z"
       },
       {
-        "rank": 11,
+        "rank": 10,
         "code": "GENG",
         "name": "Generally Goofy",
         "rating": 1496,
@@ -461,7 +449,7 @@ var PCMT_POWER = {
         "lastPlayed": "2026-12-11T02:00:00Z"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "code": "DEI",
         "name": "Doofenshmirtz Evil Inc.",
         "rating": 1488,
@@ -471,6 +459,18 @@ var PCMT_POWER = {
         "l": 2,
         "streak": "2L",
         "lastPlayed": "2026-12-20T02:30:00Z"
+      },
+      {
+        "rank": 12,
+        "code": "NBR",
+        "name": "Namebrand Ramyeon",
+        "rating": 1476,
+        "change": -20,
+        "last": 9,
+        "w": 1,
+        "l": 2,
+        "streak": "2L",
+        "lastPlayed": "2026-12-20T20:00:00Z"
       },
       {
         "rank": 13,

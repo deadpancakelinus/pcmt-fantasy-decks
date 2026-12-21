@@ -7938,5 +7938,267 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-20T20:00:00Z",
+    "a": "NBR",
+    "b": "PRX",
+    "winner": "PRX",
+    "url": "https://pcmt.gg/events/s4-na/nbr-vs-prx-s4-group-c-2026-12-20",
+    "stats": {
+      "josh-s4": [
+        44,
+        26,
+        11,
+        3,
+        257,
+        74,
+        170.9,
+        1.287
+      ],
+      "platy-s4": [
+        33,
+        37,
+        8,
+        9,
+        210,
+        65,
+        134.3,
+        0.919
+      ],
+      "makya-s4": [
+        29,
+        38,
+        15,
+        4,
+        171,
+        63,
+        104.3,
+        0.814
+      ],
+      "art-s4": [
+        26,
+        33,
+        6,
+        9,
+        174,
+        63,
+        114.1,
+        0.806
+      ],
+      "lore-s4": [
+        15,
+        39,
+        23,
+        1,
+        109,
+        65,
+        74.3,
+        0.61
+      ],
+      "crocman-s4": [
+        48,
+        26,
+        13,
+        6,
+        288,
+        80,
+        182.2,
+        1.393
+      ],
+      "toastemup-s4": [
+        41,
+        29,
+        26,
+        2,
+        274,
+        80,
+        188.7,
+        1.362
+      ],
+      "jaden-s4": [
+        44,
+        28,
+        4,
+        8,
+        256,
+        70,
+        159.6,
+        1.191
+      ],
+      "tawn-s4": [
+        25,
+        32,
+        12,
+        2,
+        163,
+        70,
+        111.4,
+        0.847
+      ],
+      "hankyjanky-s4": [
+        15,
+        32,
+        13,
+        2,
+        111,
+        56,
+        88.1,
+        0.633
+      ]
+    },
+    "maps": [
+      {
+        "map": "Bind",
+        "a": 9,
+        "b": 13,
+        "k": {
+          "josh-s4": 22,
+          "platy-s4": 18,
+          "makya-s4": 15,
+          "art-s4": 10,
+          "lore-s4": 10,
+          "toastemup-s4": 17,
+          "jaden-s4": 22,
+          "crocman-s4": 17,
+          "tawn-s4": 16,
+          "hankyjanky-s4": 9
+        },
+        "s": {
+          "josh-s4": [
+            6,
+            1
+          ],
+          "platy-s4": [
+            2,
+            6
+          ],
+          "makya-s4": [
+            9,
+            2
+          ],
+          "art-s4": [
+            5,
+            2
+          ],
+          "lore-s4": [
+            9,
+            1
+          ],
+          "toastemup-s4": [
+            12,
+            1
+          ],
+          "jaden-s4": [
+            2,
+            5
+          ],
+          "crocman-s4": [
+            6,
+            3
+          ],
+          "tawn-s4": [
+            3,
+            1
+          ],
+          "hankyjanky-s4": [
+            7,
+            0
+          ]
+        },
+        "t": {
+          "NBR": [
+            "josh-s4",
+            "platy-s4",
+            "makya-s4",
+            "art-s4",
+            "lore-s4"
+          ],
+          "PRX": [
+            "toastemup-s4",
+            "jaden-s4",
+            "crocman-s4",
+            "tawn-s4",
+            "hankyjanky-s4"
+          ]
+        }
+      },
+      {
+        "map": "Haven",
+        "a": 11,
+        "b": 13,
+        "k": {
+          "josh-s4": 22,
+          "platy-s4": 15,
+          "art-s4": 16,
+          "makya-s4": 14,
+          "lore-s4": 5,
+          "crocman-s4": 31,
+          "toastemup-s4": 24,
+          "jaden-s4": 22,
+          "tawn-s4": 9,
+          "hankyjanky-s4": 6
+        },
+        "s": {
+          "josh-s4": [
+            5,
+            2
+          ],
+          "platy-s4": [
+            6,
+            3
+          ],
+          "art-s4": [
+            1,
+            7
+          ],
+          "makya-s4": [
+            6,
+            2
+          ],
+          "lore-s4": [
+            14,
+            0
+          ],
+          "crocman-s4": [
+            7,
+            3
+          ],
+          "toastemup-s4": [
+            14,
+            1
+          ],
+          "jaden-s4": [
+            2,
+            3
+          ],
+          "tawn-s4": [
+            9,
+            1
+          ],
+          "hankyjanky-s4": [
+            6,
+            2
+          ]
+        },
+        "t": {
+          "NBR": [
+            "josh-s4",
+            "platy-s4",
+            "art-s4",
+            "makya-s4",
+            "lore-s4"
+          ],
+          "PRX": [
+            "crocman-s4",
+            "toastemup-s4",
+            "jaden-s4",
+            "tawn-s4",
+            "hankyjanky-s4"
+          ]
+        }
+      }
+    ]
   }
 ];
