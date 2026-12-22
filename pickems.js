@@ -657,6 +657,16 @@ var PCMT_PICKEMS = [
           2
         ],
         "url": "https://pcmt.gg/events/s4-na/nbr-vs-prx-s4-group-c-2026-12-20"
+      },
+      {
+        "n": 20,
+        "round": "Group D",
+        "a": "BLG",
+        "b": "GENG",
+        "bo": 3,
+        "start": "2026-12-23T02:00:00Z",
+        "score": null,
+        "extra": 1
       }
     ]
   }

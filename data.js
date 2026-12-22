@@ -115,6 +115,15 @@ var PCMT_MATCHES = [
   },
   {
     "region": "NA",
+    "start": "2026-12-23T02:00:00Z",
+    "a": "BLG",
+    "b": "GENG",
+    "bo": 3,
+    "hours": 3,
+    "extra": 1
+  },
+  {
+    "region": "NA",
     "start": "2027-06-08T04:59:00Z",
     "a": "WOOD",
     "b": "WING",
