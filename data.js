@@ -6,15 +6,6 @@
 
 var PCMT_MATCHES = [
   {
-    "region": "EMEA",
-    "start": "2026-12-09T19:30:00Z",
-    "a": "HOT",
-    "b": "SEAL",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s2-emea/hot-vs-seal-s2-playoffs-2026-12-09"
-  },
-  {
     "region": "NA",
     "start": "2026-12-11T02:00:00Z",
     "a": "TANK",
