@@ -665,8 +665,12 @@ var PCMT_PICKEMS = [
         "b": "GENG",
         "bo": 3,
         "start": "2026-12-23T02:00:00Z",
-        "score": null,
-        "extra": 1
+        "score": [
+          1,
+          2
+        ],
+        "extra": 1,
+        "url": "https://pcmt.gg/events/s4-na/geng-vs-blg-s4-group-d-2026-12-23"
       }
     ]
   }

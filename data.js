@@ -120,7 +120,8 @@ var PCMT_MATCHES = [
     "b": "GENG",
     "bo": 3,
     "hours": 3,
-    "extra": 1
+    "extra": 1,
+    "url": "https://pcmt.gg/events/s4-na/geng-vs-blg-s4-group-d-2026-12-23"
   },
   {
     "region": "NA",
@@ -8205,6 +8206,343 @@ var PCMT_RESULTS = [
             "jaden-s4",
             "tawn-s4",
             "hankyjanky-s4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-23T02:00:00Z",
+    "a": "BLG",
+    "b": "GENG",
+    "winner": "GENG",
+    "url": "https://pcmt.gg/events/s4-na/geng-vs-blg-s4-group-d-2026-12-23",
+    "stats": {
+      "derpid-s4": [
+        57,
+        40,
+        11,
+        9,
+        240,
+        73,
+        157.7,
+        1.178
+      ],
+      "abstracq-s4": [
+        50,
+        46,
+        25,
+        4,
+        230,
+        76,
+        151.1,
+        1.12
+      ],
+      "masao-s4": [
+        50,
+        45,
+        24,
+        8,
+        235,
+        76,
+        144.9,
+        1.108
+      ],
+      "timothy-s4": [
+        40,
+        43,
+        23,
+        3,
+        177,
+        79,
+        114.3,
+        0.964
+      ],
+      "krspy-s4": [
+        35,
+        48,
+        14,
+        4,
+        155,
+        62,
+        100.6,
+        0.765
+      ],
+      "stingray-s4": [
+        54,
+        48,
+        18,
+        8,
+        246,
+        68,
+        167.7,
+        1.132
+      ],
+      "phuzzy-s4": [
+        51,
+        43,
+        5,
+        19,
+        225,
+        78,
+        142.7,
+        1.061
+      ],
+      "~jooah": [
+        46,
+        45,
+        10,
+        3,
+        196,
+        65,
+        129.8,
+        0.95
+      ],
+      "asher-s4": [
+        41,
+        44,
+        12,
+        4,
+        176,
+        70,
+        121.3,
+        0.914
+      ],
+      "caesparz-s4": [
+        30,
+        52,
+        38,
+        1,
+        187,
+        70,
+        141.6,
+        0.908
+      ]
+    },
+    "maps": [
+      {
+        "map": "Sunset",
+        "a": 13,
+        "b": 8,
+        "k": {
+          "abstracq-s4": 19,
+          "derpid-s4": 17,
+          "timothy-s4": 11,
+          "masao-s4": 13,
+          "krspy-s4": 10,
+          "stingray-s4": 23,
+          "~jooah": 19,
+          "asher-s4": 15,
+          "phuzzy-s4": 16,
+          "caesparz-s4": 10
+        },
+        "s": {
+          "abstracq-s4": [
+            8,
+            2
+          ],
+          "derpid-s4": [
+            2,
+            3
+          ],
+          "timothy-s4": [
+            8,
+            1
+          ],
+          "masao-s4": [
+            4,
+            2
+          ],
+          "krspy-s4": [
+            3,
+            1
+          ],
+          "stingray-s4": [
+            6,
+            3
+          ],
+          "~jooah": [
+            3,
+            2
+          ],
+          "asher-s4": [
+            3,
+            2
+          ],
+          "phuzzy-s4": [
+            0,
+            5
+          ],
+          "caesparz-s4": [
+            12,
+            0
+          ]
+        },
+        "t": {
+          "GENG": [
+            "abstracq-s4",
+            "derpid-s4",
+            "timothy-s4",
+            "masao-s4",
+            "krspy-s4"
+          ],
+          "BLG": [
+            "stingray-s4",
+            "~jooah",
+            "asher-s4",
+            "phuzzy-s4",
+            "caesparz-s4"
+          ]
+        }
+      },
+      {
+        "map": "Abyss",
+        "a": 8,
+        "b": 13,
+        "k": {
+          "derpid-s4": 23,
+          "timothy-s4": 18,
+          "masao-s4": 18,
+          "krspy-s4": 17,
+          "abstracq-s4": 11,
+          "phuzzy-s4": 20,
+          "caesparz-s4": 12,
+          "stingray-s4": 12,
+          "asher-s4": 12,
+          "~jooah": 13
+        },
+        "s": {
+          "derpid-s4": [
+            6,
+            4
+          ],
+          "timothy-s4": [
+            8,
+            0
+          ],
+          "masao-s4": [
+            9,
+            2
+          ],
+          "krspy-s4": [
+            5,
+            3
+          ],
+          "abstracq-s4": [
+            10,
+            1
+          ],
+          "phuzzy-s4": [
+            4,
+            7
+          ],
+          "caesparz-s4": [
+            11,
+            0
+          ],
+          "stingray-s4": [
+            5,
+            2
+          ],
+          "asher-s4": [
+            7,
+            1
+          ],
+          "~jooah": [
+            3,
+            1
+          ]
+        },
+        "t": {
+          "GENG": [
+            "derpid-s4",
+            "timothy-s4",
+            "masao-s4",
+            "krspy-s4",
+            "abstracq-s4"
+          ],
+          "BLG": [
+            "phuzzy-s4",
+            "caesparz-s4",
+            "stingray-s4",
+            "asher-s4",
+            "~jooah"
+          ]
+        }
+      },
+      {
+        "map": "Summit",
+        "a": 8,
+        "b": 13,
+        "k": {
+          "masao-s4": 19,
+          "abstracq-s4": 20,
+          "derpid-s4": 17,
+          "timothy-s4": 11,
+          "krspy-s4": 8,
+          "stingray-s4": 19,
+          "phuzzy-s4": 15,
+          "asher-s4": 14,
+          "~jooah": 14,
+          "caesparz-s4": 8
+        },
+        "s": {
+          "masao-s4": [
+            11,
+            4
+          ],
+          "abstracq-s4": [
+            7,
+            1
+          ],
+          "derpid-s4": [
+            3,
+            2
+          ],
+          "timothy-s4": [
+            7,
+            2
+          ],
+          "krspy-s4": [
+            6,
+            0
+          ],
+          "stingray-s4": [
+            7,
+            3
+          ],
+          "phuzzy-s4": [
+            1,
+            7
+          ],
+          "asher-s4": [
+            2,
+            1
+          ],
+          "~jooah": [
+            4,
+            0
+          ],
+          "caesparz-s4": [
+            15,
+            1
+          ]
+        },
+        "t": {
+          "GENG": [
+            "masao-s4",
+            "abstracq-s4",
+            "derpid-s4",
+            "timothy-s4",
+            "krspy-s4"
+          ],
+          "BLG": [
+            "stingray-s4",
+            "phuzzy-s4",
+            "asher-s4",
+            "~jooah",
+            "caesparz-s4"
           ]
         }
       }
