@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-11T02:00:00Z",
-    "a": "TANK",
-    "b": "GENG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/tank-vs-geng-s4-group-d-2026-12-11"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-11T03:00:00Z",
     "a": "FNC",
     "b": "SRG",
