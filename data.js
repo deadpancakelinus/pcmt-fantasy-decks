@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-11T03:00:00Z",
-    "a": "FNC",
-    "b": "SRG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/fnc-vs-srg-s4-group-a-2026-12-11"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-12T01:00:00Z",
     "a": "NBR",
     "b": "NRG",
