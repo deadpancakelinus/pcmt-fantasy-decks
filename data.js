@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-12T01:00:00Z",
-    "a": "NBR",
-    "b": "NRG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/nbr-vs-nrg-s4-group-c-2026-12-12"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-12T03:00:00Z",
     "a": "BLG",
     "b": "XLG",
