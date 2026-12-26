@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-12T03:00:00Z",
-    "a": "BLG",
-    "b": "XLG",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/blg-vs-xlg-s4-group-d-2026-12-12"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-13T00:30:00Z",
     "a": "DEI",
     "b": "EDM",
