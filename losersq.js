@@ -340,7 +340,7 @@
     return { seed: seed, league: L, weeks: weeks, groupWeeks: nWeeks, tables: tables, seeds: seeds, playoffs: playoffs, place: place, stats: stats, champion: champion };
   }
 
-  // The bot's preseason read: plays n quick seasons (no box scores) and counts how far your team gets.
+  // Odds for a team, used by losersq/test.js: plays n quick seasons (no box scores) and counts how far your team gets.
   function project(pool, opts, n, seed, D) {
     var r = rng(seed || 1), out = { n: n, playoffs: 0, title: 0, final: 0, top4: 0, groupPlace: 0, places: {} };
     for (var i = 0; i < n; i++) {
@@ -385,7 +385,7 @@
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
   var ui = { region: REGIONS[0] || 'NA', screen: 'build', name: 'Losers Queue', players: [], roles: {}, coach: 'tactician', replace: '',
-    role: '', team: '', q: '', sort: 'r', proj: null, projKey: '', season: null, code: '', step: 0, timer: null, tab: 'you' };
+    role: '', team: '', q: '', sort: 'r', season: null, code: '', step: 0, timer: null, tab: 'you' };
   var SAVED = {};
   try { SAVED = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
   // Loads a region: its season and pool, and the team saved for it (ids that left the pool are dropped).
@@ -400,7 +400,7 @@
     ui.replace = D.teams[saved.replace] ? saved.replace : (lastGroup ? lastGroup.teams[lastGroup.teams.length - 1] : '');
     ui.roles = {};
     Object.keys(saved.roles || {}).forEach(function (id) { if (ui.players.indexOf(id) >= 0 && canPlay(BY_ID[id], saved.roles[id])) ui.roles[id] = saved.roles[id]; });
-    ui.team = ''; ui.proj = null; ui.projKey = ''; _range = null;
+    ui.team = ''; _range = null;
   }
   function save() {
     SAVED[ui.region] = { name: ui.name, players: ui.players, roles: ui.roles, coach: ui.coach, replace: ui.replace };
@@ -491,7 +491,6 @@
       }).join('') + '</div>' +
       '<label class="lq-field lq-spot"><span>Your spot in the season (you replace this team; its players go back in the pool)</span><select id="lq-replace">' + spotOpts + '</select></label>' +
       '<div class="lq-meter">' + meter(str, mine.length) + '</div>' +
-      '<div class="lq-proj" id="lq-proj">' + projHTML(mine.length) + '</div>' +
       '<button type="button" class="tt-btn lq-go" data-act="sim"' + (mine.length < 5 ? ' disabled' : '') + '>' + (mine.length < 5 ? 'Pick ' + (5 - mine.length) + ' more' : 'Sim the season') + '</button>' +
       '</section></div>';
     return html;
@@ -516,34 +515,7 @@
     return _range;
   }
 
-  function projHTML(n) {
-    if (n < 5) return '<p class="lq-dim lq-small">Once you have 5, the bot plays 200 quick seasons with your team and tells you what to expect.</p>';
-    var p = ui.proj;
-    if (!p || ui.projKey !== projKey()) return '<p class="lq-dim lq-small">The bot is reading your team…</p>';
-    function pct(x) { return Math.round(100 * x / p.n) + '%'; }
-    return '<div class="lq-proj-grid"><div><span class="lq-kicker">Playoffs</span><b>' + pct(p.playoffs) + '</b></div><div><span class="lq-kicker">Final</span><b>' + pct(p.final) + '</b></div><div><span class="lq-kicker">Title</span><b>' + pct(p.title) + '</b></div><div><span class="lq-kicker">Group finish</span><b>' + p.groupPlace.toFixed(1) + '</b></div></div>' +
-      '<p class="lq-bot">' + esc(botTake(p)) + '</p>';
-  }
-  function botTake(p) {
-    var t = p.title / p.n, po = p.playoffs / p.n;
-    if (t >= 0.35) return 'Bot: this is the team to beat. Anything short of a trophy is a choke.';
-    if (t >= 0.15) return 'Bot: real contender. Win the upper bracket and you control your own fate.';
-    if (po >= 0.75) return 'Bot: playoff team for sure. The title needs some luck on the Bo5s.';
-    if (po >= 0.45) return 'Bot: coin flip to get out of groups. Every map counts.';
-    if (po >= 0.2) return 'Bot: you\'ll need to steal a few series to make playoffs.';
-    return 'Bot: honestly? This one lives up to the name.';
-  }
-  function projKey() { var rl = myRoles(); return ui.region + ':' + ui.players.slice().sort().map(function (id) { return id + (rl[id] ? '@' + rl[id] : ''); }).join(',') + '|' + ui.coach + '|' + ui.replace; }
-  var projTimer = null;
-  function queueProj() {
-    clearTimeout(projTimer);
-    if (ui.players.length < 5 || ui.projKey === projKey()) return;
-    projTimer = setTimeout(function () {
-      var k = projKey();
-      ui.proj = project(POOL, opts(), 200, hash(k), D); ui.projKey = k;
-      var el = $('lq-proj'); if (el && ui.screen === 'build') el.innerHTML = projHTML(ui.players.length);
-    }, 60);
-  }
+  function draftKey() { var rl = myRoles(); return ui.region + ':' + ui.players.slice().sort().map(function (id) { return id + (rl[id] ? '@' + rl[id] : ''); }).join(',') + '|' + ui.coach + '|' + ui.replace; }
 
   // ---------- season screen ----------
   function involves(s) { return s.a === 'YOU' || s.b === 'YOU'; }
@@ -707,13 +679,12 @@
     var focus = document.activeElement && document.activeElement.id, pos = focus && document.activeElement.selectionStart;
     app.innerHTML = ui.screen === 'build' ? renderBuild() : renderSeason();
     if (focus && $(focus)) { var el = $(focus); el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (e) {} }
-    if (ui.screen === 'build') queueProj();
   }
   function stop() { if (ui.timer) { clearInterval(ui.timer); ui.timer = null; } }
   function startSeason(code) {
     stop();
     ui.code = code || newCode();
-    ui.season = simSeason(POOL, opts(), hash('LQ:' + ui.region + ':' + ui.code + ':' + projKey()), true, D);
+    ui.season = simSeason(POOL, opts(), hash('LQ:' + ui.region + ':' + ui.code + ':' + draftKey()), true, D);
     ui.step = 0; ui.screen = 'season';
     render(); window.scrollTo({ top: 0 });
   }
@@ -781,7 +752,6 @@
     back.innerHTML = '<div class="lq-warn" role="alertdialog" aria-modal="true" aria-labelledby="lq-warn-t" aria-describedby="lq-warn-d">' +
       '<h2 id="lq-warn-t">WARNING</h2>' +
       '<p id="lq-warn-d">This is for fun and built with a made up system that may or may not make logical sense. This is nowhere near a perfect game and we do not intend on improving it.</p>' +
-      '<p class="lq-warn-sig">- Mark</p>' +
       '<button type="button" class="tt-btn" data-warn-ok>OK</button></div>';
     function close() {
       try { localStorage.setItem(KEY, '1'); } catch (e) {}

@@ -129,6 +129,85 @@
       })
     };
   };
+  // The Swiss stage of a game-by-game season (NA Season 4): 16 teams from 4 groups of 4, 4 wins go through, 4 losses go out.
+  // The group counts as the first win or loss: a team with 2 group wins starts 1-0, one with 2 group losses 0-1.
+  // Nothing here decides who plays who. Each game that isn't a group or playoff game goes in the pool its teams' records
+  // put it in, and teams with no game yet are listed as waiting in their pool.
+  //   rounds: [{ name, pools: [{ key, name, games: [series], empty: [{ a, aText, bText, maybe }], waiting: [codes],
+  //              undecided: [[code, code]], note }] }], through / out: [codes], record: { code: [wins, losses] }
+  var POOLS = [
+    [['1-0', 4], ['0-1', 4]],
+    [['2-0', 2], ['1-1', 4], ['0-2', 2]],
+    [['3-0', 1], ['2-1', 3], ['1-2', 3], ['0-3', 1]],
+    [['3-1', 2], ['2-2', 3], ['1-3', 2]],
+    [['3-2', 2], ['3-2 vs 2-3', 1], ['2-3', 2]],
+    [['3-3', 3]]
+  ];
+  F.swiss = function (series) {
+    var group = {}, rec = {}, busy = {}, through = [], out = [], pools = {}, cross = null;
+    var isGroup = function (s) { return /^group\b/i.test(s.round || '') && !/^group stage$/i.test(s.round || ''); };
+    var isPlayoff = function (s) { return /playoff|upper|lower|quarter|semi|final|bracket/i.test(s.round || ''); };
+    var won = function (s, side) { return s.score ? (s.score[0] > s.score[1]) === (side === 'a') : null; };
+    var add = function (list, code) { if (list.indexOf(code) < 0) list.push(code); };
+    series.filter(isGroup).forEach(function (s) {
+      ['a', 'b'].forEach(function (k) {
+        var g = group[s[k]] = group[s[k]] || { name: s.round, w: 0, l: 0 };
+        if (s.score) { if (won(s, k)) g.w++; else g.l++; }
+      });
+    });
+    var codes = Object.keys(group);
+    codes.forEach(function (c) { var g = group[c]; if (g.w >= 2) rec[c] = [1, 0]; else if (g.l >= 2) rec[c] = [0, 1]; });
+    var rounds = POOLS.map(function (R, i) {
+      return { name: 'Round ' + (i + 1), pools: R.map(function (p) {
+        return pools[p[0]] = { key: p[0], name: p[0], size: p[1], round: i, games: [], empty: [], waiting: [], undecided: [], note: '' };
+      }) };
+    });
+    var key = function (r) { return r[0] + '-' + r[1]; };
+    series.filter(function (s) { return !isGroup(s) && !isPlayoff(s) && group[s.a] && group[s.b]; })
+      .sort(function (x, y) { return (x.start ? Date.parse(x.start) : Infinity) - (y.start ? Date.parse(y.start) : Infinity) || x.n - y.n; })
+      .forEach(function (s) {
+        var ra = rec[s.a], rb = rec[s.b];
+        if (!ra && !rb) return;   // neither team is out of its group yet
+        var ka = ra && key(ra), kb = rb && key(rb), k = ka || kb;
+        if (ka && kb && ka !== kb) k = (ka === '3-2' && kb === '2-3') || (ka === '2-3' && kb === '3-2') ? '3-2 vs 2-3' : ka;
+        if (!pools[k]) return;
+        pools[k].games.push(s);
+        if (k === '3-2 vs 2-3' && s.score) cross = won(s, 'a') ? ka : kb;
+        [['a', ra], ['b', rb]].forEach(function (x) {
+          var c = s[x[0]], r = x[1];
+          if (!s.score) { busy[c] = true; return; }
+          if (!r) return;
+          r[won(s, x[0]) ? 0 : 1]++;
+          if (r[0] === 4) add(through, c); else if (r[1] === 4) add(out, c);
+        });
+      });
+    codes.forEach(function (c) { if (rec[c] && !busy[c] && pools[key(rec[c])]) pools[key(rec[c])].waiting.push(c); });
+    // Two teams of a group still at 1-1 play the group's last game: its winner starts 1-0, its loser 0-1.
+    var open = {};
+    codes.forEach(function (c) { var g = group[c]; if (!rec[c]) (open[g.name] = open[g.name] || []).push(c); });
+    Object.keys(open).forEach(function (g) {
+      var o = open[g];
+      if (o.length === 2 && o.every(function (c) { return group[c].w === 1 && group[c].l === 1; })) { pools['1-0'].undecided.push(o); pools['0-1'].undecided.push(o); }
+    });
+    Object.keys(pools).forEach(function (k) {
+      var p = pools[k], left = p.size - p.games.length, seeds = [], i;
+      // Round 1 pairs a 2-0 team with a 2-1 team, and a 1-2 team with a 0-2 team.
+      if (k === '1-0') seeds = p.waiting.filter(function (c) { return group[c].l === 0; });
+      if (k === '0-1') seeds = p.waiting.filter(function (c) { return group[c].w === 0; });
+      if (k === '3-3' && cross === '3-2') left--;   // the 3-2 team won the crossover: only two games in round 6
+      for (i = 0; i < left; i++) {
+        var e = { a: seeds[i] || '', aText: 'TBD', bText: 'TBD', maybe: false };
+        if (k === '1-0') { e.aText = 'Group 2-0'; e.bText = 'Group 2-1'; }
+        if (k === '0-1') { e.aText = 'Group 0-2'; e.bText = 'Group 1-2'; }
+        if (k === '3-2 vs 2-3') { e.aText = '3-2 team'; e.bText = '2-3 team'; }
+        if (k === '3-3' && !cross && i === left - 1) e.maybe = true;
+        p.empty.push(e);
+      }
+      if (seeds.length) p.waiting = p.waiting.filter(function (c) { return seeds.slice(0, Math.max(0, left)).indexOf(c) < 0; });
+      if (k === '3-3' && !cross) p.note = 'The last game is only played if the 2-3 team wins 3-2 vs 2-3.';
+    });
+    return { rounds: rounds, through: through, out: out, record: rec, size: codes.length / 2 };
+  };
   F.list = function () { return Object.keys(F).filter(function (k) { return F[k] && F[k].series; }); };
   if (typeof module !== 'undefined' && module.exports) module.exports = F;
   else root.PCMT_PICKEM_FORMATS = F;

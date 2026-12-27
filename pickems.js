@@ -385,6 +385,7 @@ var PCMT_PICKEMS = [
     "name": "NA Season 4",
     "region": "NA",
     "mode": "games",
+    "swiss": true,
     "event": "s4-na",
     "season": 4,
     "seeds": {

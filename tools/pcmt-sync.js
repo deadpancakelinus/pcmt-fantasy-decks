@@ -16,7 +16,7 @@
 //     seeds, which the playoff matching below then fills from PCMT.gg. A hand-made bracket (no "format") is left as is.
 //   * champions.js: each event's grand final winner for 15 days (or until the region's next event starts), for Home.
 //   * rankings.js: power rankings for each Pick'ems bracket's event (tools/pcmt-power.js) from every finished game of the event, for the Pick'ems page.
-// The arrays stay strict JSON (the server reads them). Exit code 0 even when nothing changed.
+// The arrays stay strict JSON (the server reads them). Exit code 0 even when nothing changed, 1 when PCMT.gg couldn't be read.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const A = require('./pcmt-api.js');
 
@@ -62,9 +62,30 @@ const matches = readArr(dataJs, 'PCMT_MATCHES').arr, results = readArr(dataJs, '
 const brackets = readArr(pkJs, 'PCMT_PICKEMS').arr;
 const log = [];
 
-const events = A.getJson('/api/matches.json').filter(ev => !ev.showmatch && /^(na|emea)$/i.test(ev.region));
+// PCMT.gg down (or answering with nothing): the events that can't be read are left exactly as they are, and the rest of
+// the run (games added on the backend, event labels) still goes through. Exit code 1 at the end, so the run shows red.
+const down = [];
+const short = e => String(e.stderr || e.message || e).trim().split('\n')[0];
+let events = [];
 const byEvent = {};
-events.forEach(ev => { byEvent[ev.id] = A.getJson(ev.url || '/api/matches/' + ev.id + '.json'); });
+try {
+  const all = A.getJson('/api/matches.json');
+  if (!Array.isArray(all) || !all.length) throw new Error('empty event list');
+  events = all.filter(ev => !ev.showmatch && /^(na|emea)$/i.test(ev.region));
+} catch (e) { down.push('event list: ' + short(e)); }
+events = events.filter(ev => {
+  if (down.length > 1) { down.push(ev.id + ': not tried'); return false; }   // two failed already: don't wait on every event
+  try {
+    const list = A.getJson(ev.url || '/api/matches/' + ev.id + '.json');
+    if (!Array.isArray(list) || (!list.length && ev.matchCount > 0)) throw new Error('empty match list');
+    byEvent[ev.id] = list; return true;
+  } catch (e) { down.push(ev.id + ': ' + short(e)); return false; }
+});
+if (down.length) {
+  console.error('PCMT.gg not read: ' + down.join('; '));
+  process.exitCode = 1;
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'down=1\n');
+}
 
 // ---- schedule and results ----
 events.forEach(ev => byEvent[ev.id].forEach(M => {
@@ -180,6 +201,28 @@ const labelOf = ev => labels.find(l => l.event === ev) || null;
   });
 })();
 
+// ---- Pick'ems game numbers ----
+// Picks are saved under a game's number (n), so a number is never given to another game: B.last is the highest ever used.
+// A game taken out before it's played is kept in B.dropped; if the same two teams are listed again within 21 days of its
+// old date it gets its number (and so its picks) back.
+const BACK = 21 * 864e5;
+function dropGame(B, i) {
+  const s = B.series[i];
+  B.last = Math.max(B.last || 0, ...B.series.map(x => x.n));
+  B.dropped = (B.dropped || []).filter(x => x.n !== s.n).concat({ n: s.n, a: s.a, b: s.b, start: s.start });
+  B.series.splice(i, 1);
+}
+function newGame(B, g) {
+  const at = (B.dropped || []).findIndex(x => ((x.a === g.a && x.b === g.b) || (x.a === g.b && x.b === g.a)) && Math.abs(Date.parse(x.start) - Date.parse(g.start)) < BACK);
+  const old = at >= 0 ? B.dropped.splice(at, 1)[0] : null;
+  const n = old ? old.n : Math.max(B.last || 0, ...B.series.map(x => x.n)) + 1;
+  B.last = Math.max(B.last || 0, n, ...B.series.map(x => x.n));
+  const s = Object.assign({ n }, g);
+  B.series.push(s);
+  if (old) log.push("Pick'ems game " + n + ' is back: ' + g.a + ' vs ' + g.b);
+  return s;
+}
+
 // ---- Pick'ems: game-by-game (mode "games", NA Season 4 on) ----
 // Every game PCMT.gg schedules for the event becomes a Pick'ems game: n stays the same for good (picks point at it),
 // a/b are team codes (seeds maps each code to itself), round is PCMT.gg's stage. A game PCMT.gg moves keeps its n
@@ -205,9 +248,7 @@ brackets.filter(B => B.mode === 'games').forEach(B => {
     });
     if (!s && frozen) return;
     if (!s) {
-      s = { n: B.series.reduce((m, x) => Math.max(m, x.n), 0) + 1, round: M.stage || 'Game', a: M.team1, b: M.team2,
-            bo: M.bestOf || 3, start: M.date, score: null, url };
-      B.series.push(s);
+      s = newGame(B, { round: M.stage || 'Game', a: M.team1, b: M.team2, bo: M.bestOf || 3, start: M.date, score: null, url });
       log.push("Pick'ems game: " + s.a + ' vs ' + s.b + ' (' + s.start + ')');
     } else if (s.start !== M.date || s.url !== url || s.bo !== (M.bestOf || s.bo) || s.round !== (M.stage || s.round)) {
       log.push("Pick'ems game " + s.n + ': ' + s.a + ' vs ' + s.b + ' at ' + M.date);
@@ -222,7 +263,7 @@ brackets.filter(B => B.mode === 'games').forEach(B => {
   for (let i = B.series.length - 1; i >= 0; i--) {
     const s = B.series[i];
     if (!frozen && !keep.has(s.n) && !s.score && s.url) {   // games staff added by hand (no url yet) stay until PCMT.gg lists them
-    log.push("Pick'ems game " + s.n + ' dropped: ' + s.a + ' vs ' + s.b); B.series.splice(i, 1); }
+    log.push("Pick'ems game " + s.n + ' dropped: ' + s.a + ' vs ' + s.b); dropGame(B, i); }
   }
   B.series.sort((x, y) => x.n - y.n);
 });
@@ -259,7 +300,7 @@ brackets.filter(B => B.mode === 'games').forEach(B => {
     if (!B) return;
     const si = B.series.findIndex(x => x.extra === g.id), s = B.series[si];
     if (g.removed || !g.pickem) {
-      if (s && !s.url && !s.score) { log.push("Pick'ems backend game removed: " + s.a + ' vs ' + s.b); B.series.splice(si, 1); }
+      if (s && !s.url && !s.score) { log.push("Pick'ems backend game removed: " + s.a + ' vs ' + s.b); dropGame(B, si); }
     } else if (s) {
       if (!s.url && !s.score && (s.start !== start || s.a !== g.a || s.b !== g.b || s.bo !== g.bo || s.round !== (g.round || s.round))) {
         Object.assign(s, { start, a: g.a, b: g.b, bo: g.bo, round: g.round || s.round }); log.push("Pick'ems backend game moved: " + g.a + ' vs ' + g.b);
@@ -267,7 +308,7 @@ brackets.filter(B => B.mode === 'games').forEach(B => {
     } else if (!B.series.some(x => near(x, g))) {
       B.seeds = B.seeds || {}; B.teams = B.teams || {};
       [g.a, g.b].forEach(c => { B.seeds[c] = c; if (!B.teams[c]) B.teams[c] = c; });
-      B.series.push({ n: B.series.reduce((m, x) => Math.max(m, x.n), 0) + 1, round: g.round || 'Game', a: g.a, b: g.b, bo: g.bo, start, score: null, extra: g.id });
+      newGame(B, { round: g.round || 'Game', a: g.a, b: g.b, bo: g.bo, start, score: null, extra: g.id });
       log.push("Pick'ems backend game: " + g.a + ' vs ' + g.b);
     }
     B.series.sort((x, y) => x.n - y.n);
@@ -317,7 +358,7 @@ const power = {};
 const rkJs = '// Power rankings for the Pick\'ems page, worked out from PCMT.gg results by tools/pcmt-sync.js. Don\'t edit by hand.\n' +
   'var PCMT_POWER = ' + JSON.stringify(power, null, 2) + ';\n';
 const rkOld = fs.existsSync(rkPath) ? fs.readFileSync(rkPath, 'utf8') : '';
-if (Object.keys(power).length && rkJs !== rkOld) log.push('Power rankings updated');
+if (!down.length && Object.keys(power).length && rkJs !== rkOld) log.push('Power rankings updated');
 
 // ---- champions (champions.js): the grand final winner of each event, shown on Home ----
 // The grand final is the last series of the event's Pick'ems bracket once it has a score, or, once PCMT.gg marks the
@@ -358,12 +399,12 @@ champions.sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
 const chJs = '// Champions on Home: each event\'s grand final winner, worked out from PCMT.gg by tools/pcmt-sync.js. Don\'t edit by hand.\n' +
   'var PCMT_CHAMPIONS = ' + JSON.stringify(champions, null, 2) + ';\n';
 const chOld = fs.existsSync(chPath) ? fs.readFileSync(chPath, 'utf8') : '';
-if (chJs !== chOld) log.push(champions.length ? 'Champions: ' + champions.map(c => c.teamName + ' (' + c.title + ')').join(', ') : 'Champions: none on Home');
+if (!down.length && chJs !== chOld) log.push(champions.length ? 'Champions: ' + champions.map(c => c.teamName + ' (' + c.title + ')').join(', ') : 'Champions: none on Home');
 
 // ---- write ----
-if (!log.length) { console.log('Nothing new on PCMT.gg.'); process.exit(0); }
+if (!log.length) { console.log(down.length ? 'Nothing to add.' : 'Nothing new on PCMT.gg.'); process.exit(); }
 log.forEach(l => console.log(l));
-if (DRY) { console.log('(dry run: nothing written)'); process.exit(0); }
+if (DRY) { console.log('(dry run: nothing written)'); process.exit(); }
 dataJs = writeArr(writeArr(dataJs, 'PCMT_MATCHES', matches), 'PCMT_RESULTS', results);
 pkJs = writeArr(pkJs, 'PCMT_PICKEMS', brackets);
 for (const [txt, names] of [[dataJs, ['PCMT_MATCHES', 'PCMT_RESULTS']], [pkJs, ['PCMT_PICKEMS']]]) {
@@ -371,8 +412,8 @@ for (const [txt, names] of [[dataJs, ['PCMT_MATCHES', 'PCMT_RESULTS']], [pkJs, [
   vm.runInNewContext(txt);
 }
 fs.writeFileSync(dataPath, dataJs); fs.writeFileSync(pkPath, pkJs);
-if (Object.keys(power).length) { vm.runInNewContext(rkJs); fs.writeFileSync(rkPath, rkJs); }
-if (chJs !== chOld) { vm.runInNewContext(chJs); fs.writeFileSync(chPath, chJs); }
+if (!down.length && Object.keys(power).length) { vm.runInNewContext(rkJs); fs.writeFileSync(rkPath, rkJs); }
+if (!down.length && chJs !== chOld) { vm.runInNewContext(chJs); fs.writeFileSync(chPath, chJs); }
 console.log('Wrote data.js, pickems.js, rankings.js and champions.js.');
 if (MSG) {   // e.g. "Add result: T1 vs SPG; Add match: NOOT vs SEAL; Pick'ems: series 8 result"
   const parts = [];

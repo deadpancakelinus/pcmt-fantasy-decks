@@ -60,7 +60,7 @@
   /* Sheets: a sidebar on the left, like Supabase's (Nov 26 2026); a scrolling row on small screens */
   main.bk-wide { max-width: 1480px; }
   #st-staff:not([hidden]) { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 0 28px; align-items: start; }
-  #st-staff > .side { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); max-height: calc(100vh - 32px); overflow: auto; }
+  #st-staff > .side { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 16px; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--chrome); max-height: calc(100vh - 32px); overflow: auto; }
   #st-staff > .pane { grid-column: 2; min-width: 0; }
   .side .side-h { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 8px; padding: 0 10px; color: var(--dim); font: 600 11px/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; }
   .side .side-h:first-child { margin-top: 0; }
@@ -343,7 +343,7 @@
   }
   @media (max-width: 900px) {
     #st-staff:not([hidden]) { min-height: 0; }
-    #st-staff > .side { position: fixed; z-index: 15; top: 48px; left: 0; bottom: 0; width: min(280px, 85vw); height: auto; border-right: 1px solid var(--line); box-shadow: 12px 0 40px rgba(0,0,0,.5); display: none; }
+    #st-staff > .side { position: fixed; z-index: 15; top: 48px; left: 0; bottom: 0; width: min(280px, 85vw); height: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); box-shadow: 12px 0 40px rgba(0,0,0,.5); display: none; }
     body.side-open #st-staff > .side { display: flex; }
     .menu-btn { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -8px; border: 0; border-radius: 5px; background: none; color: var(--ink); cursor: pointer; }
     .menu-btn svg { width: 20px; height: 20px; }

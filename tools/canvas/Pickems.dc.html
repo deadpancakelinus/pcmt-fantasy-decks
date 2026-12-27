@@ -31,6 +31,57 @@ button,input{font:inherit}
 .pk-groups:hover,.pk-groups:focus-visible{border-color:#a5dcdd !important;outline:none}
 .pk-groups:hover tfoot td,.pk-groups:focus-visible tfoot td{background:rgba(165,220,221,.08)}
 @media (max-width: 1300px){.pk-swipe{display:block}}
+.sw-scroll{overflow-x:auto;padding-bottom:6px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(140px,1fr)) repeat(2,minmax(104px,.72fr));gap:12px;min-width:1130px;align-items:start}
+.sw-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sw-col>h4{margin:0;text-align:center;font-family:'National Park',system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em;color:#a5dcdd}
+.sw-pool{display:flex;flex-direction:column;gap:8px;padding:10px 8px;border:1px solid #2a3a3e;border-radius:10px;background:#111a1c}
+.sw-pool>h5{margin:0;text-align:center;font-family:'National Park',system-ui,sans-serif;font-size:13px;font-weight:700;color:#eaf4f4}
+.sw-game{border:2px solid #3a4f53;border-radius:8px;overflow:hidden;background:#172124}
+.sw-game.sw-tbd{border-style:dashed}
+.sw-game.sw-maybe{opacity:.55}
+.sw-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;min-height:34px;padding:0 8px;font-size:14px}
+.sw-row+.sw-row{border-top:2px solid #3a4f53}
+button.sw-row{cursor:pointer;min-height:38px}
+button.sw-row:hover{filter:brightness(1.18)}
+button.sw-row:focus-visible{outline:2px solid #f5d76e;outline-offset:-2px}
+.sw-row img{width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.sw-row>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-note{margin:0;font-family:'National Park',system-ui,sans-serif;font-size:12px;line-height:1.35;color:#93a9aa}
+.sw-chips{display:flex;flex-wrap:wrap;gap:4px 8px}
+.sw-chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#c4d4d4}
+.sw-chip img{width:16px;height:16px;object-fit:contain}
+.sw-end{border-left:3px solid #8be4b7;border-radius:0}
+.sw-end.sw-out{border-left-color:#ef8f8f}
+.sw-slot{display:flex;align-items:center;gap:7px;min-height:30px;padding:0 5px;font-size:14px;font-weight:600;border-bottom:1px solid #2a3a3e}
+.sw-slot:last-child{border-bottom:0}
+.sw-slot img{width:20px;height:20px;object-fit:contain}
+@media (max-width: 1240px){.sw-swipe{display:block !important}}
+button.sw-end{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 8px;border:1px solid #2a3a3e;border-left:3px solid #8be4b7;background:#111a1c;cursor:pointer;font-size:14px}
+button.sw-end.sw-out{border-left-color:#ef8f8f}
+button.sw-end:hover{background:#172124;border-color:#8be4b7}
+button.sw-end.sw-out:hover{border-color:#ef8f8f}
+button.sw-end:focus-visible,.bp button:focus-visible{outline:2px solid #f5d76e;outline-offset:2px}
+.sw-cta{display:block;padding:8px 6px;border-radius:8px;background:#a5dcdd;color:#000;font-family:'National Park',system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1.25;text-align:center}
+.sw-cta.sw-done{background:transparent;color:#a5dcdd;border:1px solid #3a4f53}
+.pk-lb.bp{max-width:860px;padding-bottom:0;gap:16px}
+.bp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:8px}
+.bp-team{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #2a3a3e;border-radius:10px;background:#172124;min-width:0}
+.bp-team img{width:28px;height:28px;flex:0 0 28px;object-fit:contain}
+.bp-name{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-weight:600;font-size:15px}
+.bp-name small{font-family:'National Park',system-ui,sans-serif;font-size:11px;font-weight:400;color:#93a9aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-opts{flex:none;display:flex;gap:6px}
+.bp-opts button{all:unset;box-sizing:border-box;min-height:44px;padding:0 12px;display:flex;align-items:center;border:1px solid #3a4f53;border-radius:8px;font-family:'National Park',system-ui,sans-serif;font-size:13px;font-weight:600;color:#c4d4d4;cursor:pointer}
+.bp-opts button:hover:not(:disabled){border-color:#a5dcdd}
+.bp-opts button:disabled{cursor:default}
+.bp-opts .bp-q[aria-pressed=true]{background:#8be4b7;border-color:#8be4b7;color:#000}
+.bp-opts .bp-o[aria-pressed=true]{background:#ef8f8f;border-color:#ef8f8f;color:#000}
+.bp-mark{flex:none;font-family:'National Park',system-ui,sans-serif;font-size:12px;font-weight:700}
+.bp-foot{position:sticky;bottom:0;margin:0 -24px;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border-top:1px solid #2a3a3e;background:#0d1416}
+.bp-save{min-height:46px;padding:0 24px;border:0;border-radius:10px;background:#a5dcdd;color:#000;font-family:'National Park',system-ui,sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+.bp-save:disabled{background:#2a3a3e;color:#93a9aa;cursor:default}
+.bp-timer{margin-left:auto;text-align:right;font-family:'National Park',system-ui,sans-serif;font-size:12px;color:#93a9aa}
+.bp-timer b{display:block;font-size:20px;font-weight:700;color:#f5d76e;font-variant-numeric:tabular-nums}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !important;box-shadow:0 0 0 3px rgba(165,220,221,.3)}
 .lb-gold{position:relative;box-shadow:0 0 28px rgba(245,215,110,.22),inset 0 0 0 1px rgba(245,215,110,.55)}
 .lb-gold td{background:linear-gradient(180deg,rgba(245,215,110,.12),rgba(245,215,110,.04));padding-top:22px !important;padding-bottom:22px !important;font-size:17px;border-bottom-color:rgba(245,215,110,.45) !important}
@@ -236,8 +287,67 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <p style="margin: 0; max-width: 420px; color: #c4d4d4; line-height: 1.5">Games show up here as soon as they're scheduled on PCMT.gg.</p>
 </div>
 </sc-if>
+<sc-if value="{{hasSwiss}}" hint-placeholder-val="{{ true }}">
+<div style="order: 2; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h3 style="margin: 0; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #a5dcdd">SWISS STAGE</h3>
+<span class="sw-note">4 wins goes through, 4 losses goes out. The group stage counts as the first win or loss.</span>
+<span class="sw-note sw-swipe" style="display: none">Swipe the board sideways to see every round.</span>
+</div>
+<div class="sw-scroll" role="group" aria-label="Swiss stage board" tabindex="0">
+<div class="sw">
+<sc-for list="{{swissRounds}}" as="sr" hint-placeholder-count="6">
+<div class="sw-col">
+<h4>{{sr.name}}</h4>
+<sc-for list="{{sr.pools}}" as="sp" hint-placeholder-count="2">
+<div class="sw-pool" role="group" aria-label="{{sr.name}}, {{sp.name}}">
+<h5>{{sp.name}}</h5>
+<sc-for list="{{sp.boxes}}" as="sb" hint-placeholder-count="2">
+<div class="{{sb.cls}}" role="group" aria-label="{{sb.aria}}" data-pcmt-series="{{sb.series}}">
+<sc-for list="{{sb.rows}}" as="t" hint-placeholder-count="2">
+<sc-if value="{{t.canPick}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="sw-row" onClick="{{t.pick}}" aria-pressed="{{t.picked}}" aria-label="{{t.aria}}" title="{{t.full}}" data-pcmt-team="{{t.code}}" style="background: {{t.bg}}; color: {{t.color}}; font-weight: {{t.weight}}"><sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{t.logo}}" alt=""></sc-if><span>{{t.label}}</span></button>
+</sc-if>
+<sc-if value="{{t.fixed}}" hint-placeholder-val="{{ true }}">
+<div class="sw-row" aria-label="{{t.aria}}" title="{{t.full}}" data-pcmt-team="{{t.code}}" style="background: {{t.bg}}; color: {{t.color}}; font-weight: {{t.weight}}"><sc-if value="{{t.hasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{t.logo}}" alt=""></sc-if><span>{{t.label}}</span><sc-if value="{{t.hasScore}}" hint-placeholder-val="{{ false }}"><b>{{t.score}}</b></sc-if></div>
+</sc-if>
+</sc-for>
+</div>
+<sc-if value="{{sb.when}}" hint-placeholder-val="{{ false }}"><p class="sw-note" style="margin-top: -4px">{{sb.when}}</p></sc-if>
+</sc-for>
+<sc-if value="{{sp.hasWaiting}}" hint-placeholder-val="{{ true }}">
+<p class="sw-note">Waiting for a game</p>
+<div class="sw-chips">
+<sc-for list="{{sp.waiting}}" as="wt" hint-placeholder-count="2"><span class="sw-chip" title="{{wt.full}}"><sc-if value="{{wt.logo}}" hint-placeholder-val="{{ true }}"><img src="{{wt.logo}}" alt=""></sc-if>{{wt.label}}</span></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{sp.note}}" hint-placeholder-val="{{ false }}"><p class="sw-note">{{sp.note}}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<sc-for list="{{swissEnds}}" as="se" hint-placeholder-count="2">
+<div class="sw-col">
+<h4>{{se.name}}</h4>
+<sc-if value="{{se.closed}}" hint-placeholder-val="{{ false }}">
+<div class="{{se.cls}}" role="group" aria-label="{{se.name}}">
+<sc-for list="{{se.slots}}" as="sl" hint-placeholder-count="8"><div class="sw-slot" title="{{sl.full}}" style="color: {{sl.color}}; background: {{sl.bg}}; font-style: {{sl.italic}}"><sc-if value="{{sl.logo}}" hint-placeholder-val="{{ false }}"><img src="{{sl.logo}}" alt=""></sc-if>{{sl.label}}</div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{se.open}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="{{se.cls}}" onClick="{{se.pick}}" aria-haspopup="dialog" aria-label="{{se.aria}}">
+<sc-for list="{{se.slots}}" as="sl" hint-placeholder-count="8"><span class="sw-slot" title="{{sl.full}}" style="color: {{sl.color}}; background: {{sl.bg}}; font-style: {{sl.italic}}"><sc-if value="{{sl.logo}}" hint-placeholder-val="{{ false }}"><img src="{{sl.logo}}" alt=""></sc-if>{{sl.label}}</span></sc-for>
+<span class="{{se.ctaCls}}">{{se.cta}}</span>
+</button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
 <sc-for list="{{gameGroups}}" as="gg" hint-placeholder-count="2">
-<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="order: {{gg.order}}; display: flex; flex-direction: column; gap: 12px">
 <h3 style="margin: 0; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #a5dcdd">{{gg.title}}</h3>
 <sc-if value="{{gg.fan}}" hint-placeholder-val="{{ false }}">
 <p style="margin: -4px 0 0; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">Hover or tap a result to raise it. Click or tap a team for its players in that game.</p>
@@ -371,6 +481,35 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </div>
 </sc-if>
 
+<sc-if value="{{bp.open}}" hint-placeholder-val="{{ false }}">
+<div class="pk-lb-back" onClick="{{bp.back}}">
+<div class="pk-lb bp" role="dialog" aria-modal="true" aria-labelledby="bp-h">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+<h2 id="bp-h" style="margin: 0; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 40px; line-height: 1; color: #eaf4f4">Bold Predictions</h2>
+<button type="button" id="bp-x" onClick="{{bp.close}}" aria-label="Close Bold Predictions" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a4f53; background: #172124; color: #eaf4f4; font-size: 22px; line-height: 1; cursor: pointer">×</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; font-family: 'National Park', system-ui, sans-serif">
+<p style="margin: 0; color: #c4d4d4; line-height: 1.5">{{bp.intro}}</p>
+<p aria-live="polite" style="margin: 0; font-weight: 600; font-size: 14px"><span style="color: #8be4b7">Playoffs {{bp.nQ}}/8</span> · <span style="color: #ef8f8f">Out {{bp.nO}}/8</span></p>
+</div>
+<div class="bp-grid">
+<sc-for list="{{bp.teams}}" as="t" hint-placeholder-count="16">
+<div class="bp-team" role="group" aria-label="{{t.full}}">
+<sc-if value="{{t.logo}}" hint-placeholder-val="{{ true }}"><img src="{{t.logo}}" alt=""></sc-if>
+<span class="bp-name"><span>{{t.code}}</span><small>{{t.full}}</small></span>
+<sc-if value="{{t.mark}}" hint-placeholder-val="{{ false }}"><span class="bp-mark" style="color: {{t.markColor}}">{{t.mark}}</span></sc-if>
+<span class="bp-opts"><button type="button" class="bp-q" aria-pressed="{{t.q}}" disabled="{{bp.locked}}" onClick="{{t.setQ}}">Playoffs</button><button type="button" class="bp-o" aria-pressed="{{t.o}}" disabled="{{bp.locked}}" onClick="{{t.setO}}">Out</button></span>
+</div>
+</sc-for>
+</div>
+<div class="bp-foot">
+<sc-if value="{{bp.canSave}}" hint-placeholder-val="{{ true }}"><button type="button" class="bp-save" disabled="{{bp.saveOff}}" onClick="{{bp.save}}">{{bp.saveLabel}}</button></sc-if>
+<span aria-live="polite" style="flex: 1 1 160px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; line-height: 1.4; color: {{bp.noteColor}}">{{bp.note}}</span>
+<div class="bp-timer" role="timer">{{bp.timerLabel}}<b id="bp-time">{{bp.time}}</b></div>
+</div>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{lbOpen}}" hint-placeholder-val="{{ false }}">
 <div class="pk-lb-back" onClick="{{lbBack}}">
 <div class="pk-lb" role="dialog" aria-modal="true" aria-labelledby="pk-lb-h">
@@ -841,6 +980,7 @@ class Component extends DCLogic {
     try { var v = window.localStorage.getItem('pcmt-pickems-view'); if (v === 'na-s4-soon') v = 'na-s4'; if (v && PCMT_PICKEMS_DATA.some(function (b) { return b.id === v; })) view = v; } catch (e) {}
     var lbOpen = false; try { lbOpen = window.location.hash === '#leaderboard'; } catch (e) {}
     this.state = { view: view, picksBy: picksBy, savedBy: savedBy, saving: false, search: '', lbOpen: lbOpen };
+    this._bp = { ready: false, open: false, saved: null, pick: {}, closes: 0, skew: 0, busy: false, msg: '' };   // Bold Predictions (setup/bold-predictions.sql)
     this._bt = { data: null, err: '', msg: '', msgCls: '', open: {}, sel: {}, stake: {}, busy: false };   // Bets (setup/bets.sql)
   }
   bracket(id) {
@@ -877,6 +1017,7 @@ class Component extends DCLogic {
     if (window.MutationObserver) { this._fanObs = new MutationObserver(function () { if (document.querySelector('.pk-fan:not([data-end])')) self._fanEnd(); else self._fanArrows(); }); this._fanObs.observe(document.body, { childList: true, subtree: true }); }
     if (this._pageDidMount) this._pageDidMount();
     this._btLoad();
+    this._bpLoad();
     this._btClock = setInterval(function () { self.setState({ btTick: Date.now() }); }, 30000);
     // arrows: slide the hand most of a width at a time
     this._fanArrowClick = function (e) {
@@ -941,7 +1082,7 @@ class Component extends DCLogic {
     if (this._navClick) document.removeEventListener('click', this._navClick, true);
     if (this._lbKey) document.removeEventListener('keydown', this._lbKey, true);
     if (this._lbHash) window.removeEventListener('hashchange', this._lbHash);
-    clearTimeout(this._draftT); clearInterval(this._btClock); if (this._btWinClose) this._btWinClose(); if (this._btKey) document.removeEventListener('keydown', this._btKey, true);
+    clearTimeout(this._draftT); clearInterval(this._btClock); clearInterval(this._bp.clock); if (this._bpKey) document.removeEventListener('keydown', this._bpKey, true); if (this._btWinClose) this._btWinClose(); if (this._btKey) document.removeEventListener('keydown', this._btKey, true);
     if (this._pageWillUnmount) this._pageWillUnmount();
   }
 
@@ -1194,6 +1335,97 @@ class Component extends DCLogic {
   }
 
   // Game-by-game Pick'ems: a tap saves that one game's pick straight away (tap your pick again to clear it).
+  // ---------- Bold Predictions (setup/bold-predictions.sql): which 8 teams make playoffs and which 8 go out ----------
+  _bpLoad() {
+    var self = this, P = this._bp, L = window.PCMT_LEAGUE, b = PCMT_PICKEMS_DATA.filter(function (x) { return x.swiss; })[0];
+    if (!b) return;
+    P.event = b.id;
+    if (!L) { P.closes = Date.now() + 14 * 864e5; P.ready = true; return; }   // canvas preview
+    L.api('/rest/v1/rpc/bold_state', { method: 'POST', body: { p_event: b.id } }).then(function (d) {
+      if (!d || !d.closes_at) return;
+      P.closes = Date.parse(d.closes_at); P.skew = Date.parse(d.now) - Date.now(); P.saved = d.qualify || null; P.ready = true;
+      self._bpReset(); self.setState({ bpTick: Date.now() });
+    }).catch(function () {});   // not set up yet: the two boxes just show the teams
+  }
+  _bpTeams() { var b = this.bracket(this._bp.event), s = b.seeds || {}; return Object.keys(s).map(function (k) { return s[k]; }).filter(function (c, i, l) { return l.indexOf(c) === i; }).sort(); }
+  _bpReset() {
+    var P = this._bp; P.pick = {};
+    if (P.saved) this._bpTeams().forEach(function (c) { P.pick[c] = P.saved.indexOf(c) >= 0 ? 'q' : 'o'; });
+  }
+  _bpLeft() { var P = this._bp; return P.closes - (Date.now() + (P.skew || 0)); }
+  _bpTime() {
+    var ms = this._bpLeft(); if (ms <= 0) return 'Closed';
+    var s = Math.floor(ms / 1000), two = function (n) { return (n < 10 ? '0' : '') + n; }, d = Math.floor(s / 86400);
+    return (d ? d + 'd ' : '') + two(Math.floor(s / 3600) % 24) + 'h ' + two(Math.floor(s / 60) % 60) + 'm ' + two(s % 60) + 's';
+  }
+  _bpOpen(on) {
+    var self = this, P = this._bp;
+    clearInterval(P.clock);
+    if (on) P.from = document.activeElement;
+    try { document.documentElement.style.overflow = on ? 'hidden' : ''; } catch (e) {}
+    P.open = on; P.msg = ''; this.setState({ bpTick: Date.now() });
+    if (on) {
+      var was = this._bpLeft() > 0;
+      // only the clock's own text changes each second; the page is drawn again once, when time runs out
+      P.clock = setInterval(function () {
+        var el = document.getElementById('bp-time'); if (el && el.firstChild) el.firstChild.nodeValue = self._bpTime();
+        if (was && self._bpLeft() <= 0) { was = false; self._bpReset(); self.setState({ bpTick: Date.now() }); }
+      }, 1000);
+      setTimeout(function () { var x = document.getElementById('bp-x'); if (x) x.focus(); }, 30);
+    } else { var f = document.querySelector('button.sw-end' + (P.side ? '.sw-out' : '')); if (f) setTimeout(function () { f.focus(); }, 0); }
+    if (!this._bpKey) { this._bpKey = function (e) { if (e.key === 'Escape' && self._bp.open) { e.preventDefault(); self._bpOpen(false); } }; document.addEventListener('keydown', this._bpKey, true); }
+  }
+  _bpSet(code, v) {
+    var P = this._bp, L = window.PCMT_LEAGUE;
+    if (this._bpLeft() <= 0 || P.busy) return;
+    if (L && !L.signedIn) { P.msg = 'Log in with Discord to make your predictions.'; this.setState({ bpTick: Date.now() }); return; }
+    if (P.pick[code] === v) delete P.pick[code]; else P.pick[code] = v;
+    // 8 teams on one side: everyone not placed yet goes to the other
+    var T = this._bpTeams(), n = T.filter(function (c) { return P.pick[c] === v; }).length;
+    if (P.pick[code] === v && n === 8) T.forEach(function (c) { if (!P.pick[c]) P.pick[c] = v === 'q' ? 'o' : 'q'; });
+    P.msg = ''; this.setState({ bpTick: Date.now() });
+  }
+  _bpSave() {
+    var self = this, P = this._bp, L = window.PCMT_LEAGUE;
+    if (L && !L.signedIn) { L.signIn('pickems.html'); return; }
+    var q = this._bpTeams().filter(function (c) { return P.pick[c] === 'q'; });
+    if (P.busy || q.length !== 8) return;
+    if (!L) { P.saved = q; this.setState({ bpTick: Date.now() }); return; }
+    P.busy = true; P.msg = ''; this.setState({ bpTick: Date.now() });
+    L.api('/rest/v1/rpc/save_bold', { method: 'POST', body: { p_event: P.event, p_qualify: q } }).then(function () {
+      P.saved = q; P.busy = false; self.setState({ bpTick: Date.now() });
+    }, function (e) {
+      P.busy = false; P.msg = e && e.message ? e.message : 'Your predictions didn\'t save. Try again.'; self.setState({ bpTick: Date.now() });
+    });
+  }
+  // The window's values. through / out: the teams already decided (F.swiss).
+  _bpVals(b, through, out) {
+    var self = this, P = this._bp, L = window.PCMT_LEAGUE;
+    if (!P.ready || P.event !== b.id) return { on: false, open: false, teams: [] };
+    var T = this._bpTeams(), closed = this._bpLeft() <= 0, inn = !L || !!L.signedIn;
+    var nQ = T.filter(function (c) { return P.pick[c] === 'q'; }).length, nO = T.filter(function (c) { return P.pick[c] === 'o'; }).length;
+    var full = nQ === 8 && nO === 8, dirty = T.some(function (c) { return (P.pick[c] || '') !== (P.saved ? (P.saved.indexOf(c) >= 0 ? 'q' : 'o') : ''); });
+    var real = function (c) { return through.indexOf(c) >= 0 ? 'q' : out.indexOf(c) >= 0 ? 'o' : ''; };
+    var done = T.filter(function (c) { return P.saved && real(c); }).length, right = T.filter(function (c) { return P.saved && real(c) && real(c) === (P.saved.indexOf(c) >= 0 ? 'q' : 'o'); }).length;
+    var score = done ? right + ' of ' + done + ' right so far. ' : '';
+    var note = P.msg || (closed ? score + (P.saved ? 'Your predictions are locked in.' : 'You didn\'t make any predictions.') : !inn ? 'Log in with Discord to make your predictions.' : P.busy ? 'Saving…'
+      : dirty ? (full ? 'Not saved yet.' : nQ > 8 ? 'Too many in Playoffs: move ' + (nQ - 8) + ' to Out.' : nO > 8 ? 'Too many Out: move ' + (nO - 8) + ' to Playoffs.' : (16 - nQ - nO) + ' teams left to place.')
+      : P.saved ? score + 'You can change them until the timer runs out.' : 'Place all 16 teams to save.');
+    return {
+      on: true, open: !!P.open, saved: P.saved, closed: closed, locked: closed || !inn || P.busy, nQ: nQ, nO: nO,
+      intro: closed ? 'Predictions are closed.' : 'Pick the 8 teams that make playoffs and the 8 that go out.',
+      canSave: !closed, saveOff: inn && (P.busy || !full || !dirty), saveLabel: !inn ? 'Log in with Discord' : P.busy ? 'Saving…' : P.saved && !dirty ? 'Saved' : 'Save predictions',
+      note: note, noteColor: P.msg ? '#ef8f8f' : dirty && !closed ? '#f5d76e' : '#93a9aa',
+      timerLabel: closed ? '' : 'Closes in', time: this._bpTime(),
+      close: function () { self._bpOpen(false); }, back: function (e) { if (e && e.target === e.currentTarget) self._bpOpen(false); }, save: function () { self._bpSave(); },
+      teams: T.map(function (c) {
+        var t = PCMT_PICKEM_TEAMS[c], r = real(c), ok = r && P.saved && r === (P.saved.indexOf(c) >= 0 ? 'q' : 'o');
+        return { code: c, full: (b.teams && b.teams[c]) || (t && t.name) || c, logo: t && t.logo || '', q: P.pick[c] === 'q' ? 'true' : 'false', o: P.pick[c] === 'o' ? 'true' : 'false',
+          mark: r && P.saved ? (ok ? 'Right' : 'Wrong') : '', markColor: ok ? '#8be4b7' : '#ef8f8f',
+          setQ: function () { self._bpSet(c, 'q'); }, setO: function () { self._bpSet(c, 'o'); } };
+      })
+    };
+  }
   chooseGame(eventId, n, winner) {
     var self = this, L = window.PCMT_LEAGUE, before = this.state.picksBy[eventId] || {};
     var picks = Object.assign({}, before), clear = !!(picks[n] && picks[n].winner === winner);
@@ -1331,13 +1563,48 @@ class Component extends DCLogic {
       });
       var up = cards.filter(function (c) { return !c.done; }).sort(function (x, y) { return x.t - y.t || x.s.n - y.s.n; });
       var res = cards.filter(function (c) { return c.done; }).sort(function (x, y) { return y.t - x.t || y.s.n - x.s.n; });
-      if (up.length) gameGroups.push({ title: 'UPCOMING', grid: true, fan: false, games: up.map(function (c) { return c.card; }) });
+      if (up.length) gameGroups.push({ title: 'UPCOMING', order: 1, grid: true, fan: false, games: up.map(function (c) { return c.card; }) });
       // Results (Dec 2026): one straight, evenly overlapped row of cards, oldest on the left and the newest on top at the
       // right (the row opens scrolled to it), each older card showing its logos and team codes.
       var rn = res.length;
-      if (rn) gameGroups.push({ title: 'RESULTS', grid: false, fan: true, games: res.slice().reverse().map(function (c, i) {
+      if (rn) gameGroups.push({ title: 'RESULTS', order: 3, grid: false, fan: true, games: res.slice().reverse().map(function (c, i) {
         return Object.assign({}, c.card, { rot: 0, lift: 0, z: i + 1 });
       }) });
+    }
+    // The Swiss board (seasons with "swiss": true in pickems.js; pickem-formats.js works out who is where). A game can be
+    // picked on the board or on its card; both are the same pick.
+    var swissRounds = [], swissEnds = [], hasSwiss = false, bp = { on: false, open: false, teams: [] };
+    if (games && b.swiss && W.PCMT_PICKEM_FORMATS && W.PCMT_PICKEM_FORMATS.swiss) {
+      hasSwiss = true;
+      var SW = W.PCMT_PICKEM_FORMATS.swiss(b.series);
+      var chip = function (c) { var t = PCMT_PICKEM_TEAMS[c]; return { label: c, logo: t && t.logo || '', full: (b.teams && b.teams[c]) || c, color: '#eaf4f4' }; };
+      var blank = function (text) { return { label: text, code: '', full: '', aria: text, hasLogo: false, logo: '', canPick: false, fixed: true, picked: false, bg: 'transparent', color: '#93a9aa', weight: 500, hasScore: false, score: '', pick: function () {} }; };
+      swissRounds = SW.rounds.map(function (r) {
+        return { name: r.name, pools: r.pools.map(function (p) {
+          var bx = p.games.map(function (s) {
+            var info = R[s.n];
+            return { cls: 'sw-game', series: s.url || '', when: info.done ? '' : info.locked ? 'Live' : s.start ? pcmtPickemWhen(s.start) : 'Time to be announced',
+              aria: s.a + ' vs ' + s.b + (info.locked && !info.done ? ', locked' : ''), rows: [row(s.a, true, info, 'a', true), row(s.b, true, info, 'b', false)] };
+          }).concat(p.empty.map(function (e) {
+            var c = e.a && chip(e.a), first = blank(e.aText);
+            if (c) first = Object.assign(first, { label: c.label, code: e.a, full: c.full, aria: c.full, hasLogo: !!c.logo, logo: c.logo, color: '#eaf4f4', weight: 600 });
+            return { cls: 'sw-game sw-tbd' + (e.maybe ? ' sw-maybe' : ''), series: '', when: '', aria: (c ? c.label : e.aText) + ' vs ' + e.bText, rows: [first, blank(e.bText)] };
+          }));
+          var wait = p.waiting.map(chip).concat(p.undecided.map(function (o) { return { label: o.join(' or '), logo: '', full: (p.key === '1-0' ? 'Winner' : 'Loser') + ' of ' + o.join(' vs ') }; }));
+          return { name: p.name, boxes: bx, waiting: wait, hasWaiting: wait.length > 0, note: p.note };
+        }) };
+      });
+      bp = this._bpVals(b, SW.through, SW.out);
+      swissEnds = [['Qualified', SW.through, 'sw-pool sw-end'], ['Eliminated', SW.out, 'sw-pool sw-end sw-out']].map(function (x, i) {
+        var said = bp.saved ? Object.keys(b.seeds).map(function (k) { return b.seeds[k]; }).filter(function (c) { return (bp.saved.indexOf(c) >= 0) === (i === 0); }).sort() : null;
+        // Teams already decided (green: you called it, red: you didn't), then your own predictions in italics.
+        var slots = x[1].map(function (c) { var s = chip(c); if (said) { s.bg = said.indexOf(c) >= 0 ? '#8be4b7' : '#ef8f8f'; s.color = '#000'; } return s; });
+        if (said) said.forEach(function (c) { if (slots.length < SW.size && SW.through.indexOf(c) < 0 && SW.out.indexOf(c) < 0) slots.push(Object.assign(chip(c), { color: '#a5dcdd', italic: 'italic', full: 'Your prediction: ' + ((b.teams && b.teams[c]) || c) })); });
+        while (slots.length < SW.size) slots.push({ label: '-', logo: '', full: '', color: '#93a9aa' });
+        slots.forEach(function (s) { s.bg = s.bg || 'transparent'; s.italic = s.italic || 'normal'; });
+        var cta = bp.closed ? 'See your predictions' : bp.saved ? 'Change your predictions' : 'Make your Bold Predictions';
+        return { name: x[0], cls: x[2], slots: slots, open: bp.on, closed: !bp.on, cta: cta, ctaCls: 'sw-cta' + (bp.saved || bp.closed ? ' sw-done' : ''), aria: x[0] + '. ' + cta, pick: function () { self._bp.side = i; self._bpOpen(true); } };
+      });
     }
     var dirty = JSON.stringify(pcmtPickMap(myPicks)) !== this.state.savedBy[b.id];
     var left = bracketLocked ? 0 : totals.left, ready = !bracketLocked && left === 0 && dirty;
@@ -1431,6 +1698,7 @@ class Component extends DCLogic {
     return {
       gameWorth: 'A right pick earns ' + ev.credits_win + ' points. A wrong pick earns nothing.',
       gamesMode: games, bracketMode: !games, noGames: games && !b.series.length, gameGroups: gameGroups,
+      hasSwiss: hasSwiss, bp: bp, swissRounds: swissRounds, swissEnds: swissEnds,
       gameNote: !games ? '' : this.state.gameSaving ? 'Saving your pick…' : openLeft ? (openLeft === 1 ? '1 game' : openLeft + ' games') + ' left to pick' : b.series.length ? 'Every open game is picked' : '',
       gameNoteColor: openLeft ? '#f5d76e' : '#93a9aa',
       acc: acc,

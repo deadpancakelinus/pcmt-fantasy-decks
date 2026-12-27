@@ -133,12 +133,6 @@
   .lq-rolechip img { width: 14px; height: 14px; }
   .lq-rolechip.miss { border-color: var(--q); color: var(--q); }
   .lq-warn { color: var(--q) !important; font-size: 13px; margin-bottom: 6px !important; }
-  .lq-proj { margin-top: 12px; }
-  .lq-proj p { margin: 0; }
-  .lq-proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line2); border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; }
-  .lq-proj-grid div { background: var(--panel); padding: 10px 12px; }
-  .lq-proj-grid .lq-kicker { font-size: 9.5px; color: var(--dim); }
-  .lq-proj-grid b { font: 700 24px/1.1 'Cabin Sketch', cursive; }
   .lq-bot { margin-top: 10px !important; padding-left: 10px; border-left: 2px solid var(--q); color: #c4d4d4; font-size: 14px; }
   .lq-go { width: 100%; margin-top: 16px; min-height: 50px; font-size: 14px; }
 
@@ -243,18 +237,16 @@
   @media (max-width: 640px) {
     main { padding-block-start: 24px; }
     .lq-panel { padding: 14px; }
-    .lq-proj-grid { grid-template-columns: repeat(2, 1fr); }
     .lq-place { font-size: 72px; }
   }
   @media (max-width: 420px) { .hide-xs { display: none; } .lq-meter-top { flex-wrap: wrap; } .lq-break { gap: 10px; } }
 
   /* first-open warning */
   .lq-warn-back { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .7); display: grid; place-items: center; padding: 20px; }
-  .lq-warn { width: min(480px, 100%); background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #f5d76e; border-radius: 12px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
-  .lq-warn h2 { margin: 0 0 12px; font: 700 26px/1 'Cabin Sketch', cursive; color: #f5d76e; letter-spacing: .04em; }
-  .lq-warn p { margin: 0; color: var(--ink); line-height: 1.55; }
-  .lq-warn .lq-warn-sig { margin: 14px 0 22px; color: var(--dim); font-style: italic; }
-  .lq-warn .tt-btn { min-width: 120px; }
+  .lq-warn-back .lq-warn { width: min(480px, 100%); background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #f5d76e; border-radius: 12px; padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+  .lq-warn-back .lq-warn h2 { margin: 0 0 12px; font: 700 26px/1 'Cabin Sketch', cursive; color: #f5d76e; letter-spacing: .04em; }
+  .lq-warn-back .lq-warn p { margin: 0 0 22px; color: var(--ink); line-height: 1.55; }
+  .lq-warn-back .lq-warn .tt-btn { min-width: 120px; }
   /* region toggle, season line, four group tables */
   .lq-season-line { margin: 8px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
   .lq-season-line span { color: var(--dim); font-weight: 400; }

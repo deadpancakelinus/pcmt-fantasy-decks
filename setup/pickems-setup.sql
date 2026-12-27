@@ -2,7 +2,7 @@
 -- Paste this whole file into Supabase → SQL Editor → New query → Run. Safe to run more than once.
 -- Needs setup/vp-setup.sql (staff list, Credits ledger, vp_extract) first.
 --
---   * The brackets live in pickems.js on the site. pickem_sync() fetches it every hour (minute 37), keeps a copy
+--   * The brackets live in pickems.js on the site. pickem_sync() fetches it every 5 minutes, keeps a copy
 --     in pickem_state, and pays Credits for every finished series.
 --   * A pick is the series winner (no score). The whole bracket locks 6 hours before the next game (pickem_events.lock_at,
 --     saved the first time it applies) and stays locked to the end. Picks are saved together with save_bracket(); everyone reads only their own.
@@ -288,6 +288,6 @@ revoke all on function public.pickem_ingest(text, timestamptz) from public, anon
 revoke all on function public.pickem_sync() from public, anon, authenticated;
 
 -- [supabase-only] ===================== Hourly job =====================
-select cron.schedule('pcmt-pickems', '37 * * * *', 'select public.pickem_sync()');
+select cron.schedule('pcmt-pickems', '2-59/5 * * * *', 'select public.pickem_sync()');
 -- Run once now. It fails until pickems.js is on the live site.
 select public.pickem_sync();

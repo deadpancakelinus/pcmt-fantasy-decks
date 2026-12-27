@@ -1,0 +1,41 @@
+// Checks Bold Predictions (setup/bold-predictions.sql) in a throwaway Postgres database.
+//   node tools/bold-test.js <psql command, e.g. "psql -h /tmp/pg -p 5499 -U postgres">
+const fs = require('fs'), { execFileSync } = require('child_process');
+const PSQL = process.argv[2].split(' ');
+const sql = (q, db = 'boldtest') => execFileSync(PSQL[0], PSQL.slice(1).concat(['-d', db, '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1']), { input: q, encoding: 'utf8', maxBuffer: 1 << 28 });
+let bad = 0;
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) bad++; };
+const fails = (q, re) => { try { sql(q); return false; } catch (e) { return re.test(String(e.stderr || e.message)); } };
+const as = (uid, q) => `set role authenticated; set test.uid = '${uid}'; ${q}`;
+const P1 = '00000000-0000-0000-0000-000000000001', P2 = '00000000-0000-0000-0000-000000000002';
+const B = new Function(fs.readFileSync(__dirname + '/../pickems.js', 'utf8') + ';return PCMT_PICKEMS')().find(b => b.id === 'na-s4'), T = Object.values(B.seeds).sort();
+const arr = l => 'array[' + l.map(t => t === null ? 'null' : `'${t}'`).join(',') + ']::text[]';
+
+sql('drop database if exists boldtest;', 'postgres'); sql('create database boldtest;', 'postgres');
+sql(`create schema auth; create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+do $$ begin create role anon; exception when duplicate_object then null; end $$;
+do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
+create table public.pickem_state (event text primary key, data jsonb);
+insert into public.pickem_state values ('na-s4', '${JSON.stringify({ seeds: B.seeds })}');
+insert into auth.users values ('${P1}'), ('${P2}');`);
+const f = fs.readFileSync(__dirname + '/../setup/bold-predictions.sql', 'utf8'); sql(f);
+sql(`grant usage on schema public, auth to anon, authenticated; update public.bold_events set closes_at = now() + interval '1 day';`); sql(f);
+check(/^t/.test(sql(`select closes_at < now() + interval '2 days' from public.bold_events;`)), 'running it again keeps the close date');
+const save = (u, l) => sql(as(u, `select public.save_bold('na-s4', ${arr(l)});`)).trim();
+const state = u => JSON.parse(sql(u ? as(u, `select public.bold_state('na-s4');`) : `set role anon; select public.bold_state('na-s4');`).trim());
+check(T.length === 16, '16 teams');
+check(state(null).qualify === null && !!state(null).closes_at, 'logged out: sees the close date only');
+check(fails(`set role anon; select public.save_bold('na-s4', ${arr(T.slice(0, 8))});`, /permission denied/), 'logged out can\'t save');
+check(save(P1, T.slice(0, 8)) === 't' && state(P1).qualify.join() === T.slice(0, 8).join(), 'saves 8 teams');
+check(save(P1, T.slice(8)) === 't' && state(P1).qualify.join() === T.slice(8).join(), 'can be changed');
+check(state(P2).qualify === null, 'nobody else sees it');
+check(fails(as(P2, `select * from public.bold_predictions;`), /permission denied/) , 'the table can\'t be read directly');
+for (const [l, m] of [[T.slice(0, 7), '7 teams'], [T.slice(0, 9), '9 teams'], [T.slice(0, 7).concat(T[0]), 'a team twice'], [T.slice(0, 8).concat(T[0]), '9 with a repeat'], [T.slice(0, 7).concat(null), 'a blank']]) check(fails(as(P2, `select public.save_bold('na-s4', ${arr(l)});`), /exactly 8/), m + ' is refused');
+check(fails(as(P2, `select public.save_bold('na-s4', ${arr(T.slice(0, 7).concat('FaZe'))});`), /isn't in this season/), 'a team from elsewhere is refused');
+check(fails(as(P2, `select public.save_bold('emea-s2', ${arr(T.slice(0, 8))});`), /no Bold Predictions/), 'only for seasons that have it');
+sql(`update public.bold_events set closes_at = now() - interval '1 second';`);
+check(fails(as(P1, `select public.save_bold('na-s4', ${arr(T.slice(0, 8))});`), /closed/) && state(P1).qualify.join() === T.slice(8).join(), 'closed: no changes, still there to look at');
+sql(`delete from auth.users where id = '${P1}';`); check(sql('select count(*) from public.bold_predictions;').trim() === '0', 'deleting the account deletes it');
+sql('drop database boldtest;', 'postgres');
+console.log(bad ? bad + ' failed' : 'all ok'); process.exit(bad ? 1 : 0);
