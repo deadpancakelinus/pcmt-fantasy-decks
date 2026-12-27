@@ -7,15 +7,6 @@
 var PCMT_MATCHES = [
   {
     "region": "NA",
-    "start": "2026-12-13T00:30:00Z",
-    "a": "DEI",
-    "b": "EDM",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/dei-vs-edm-s4-group-b-2026-12-13"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-14T00:30:00Z",
     "a": "DEI",
     "b": "EDM",
