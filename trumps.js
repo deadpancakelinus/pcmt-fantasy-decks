@@ -285,11 +285,14 @@
     var c = BY_ID[id], region = id.split('-')[0], R = REGIONS[region], logo = c.logo || '';
     var g = o.game || shownGame(), keys = statsOf(g);
     var rows = keys.map(function (k) { return STAT_BY_KEY[k]; }).map(function (s) {
-      var cls = 'tt-stat' + (o.stat === s.k ? ' is-picked ' + (o.result || '') : '');
+      // After a round every stat shows how it would have gone (o.marks); the picked one keeps its own, stronger look.
+      var mark = o.marks && o.stat !== s.k ? o.marks[s.k] : '';
+      var cls = 'tt-stat' + (o.stat === s.k ? ' is-picked ' + (o.result || '') : mark ? ' would-' + mark : '');
       var star = s.low ? '<i title="Lower wins on this stat">lower wins</i>' : '';
       if (s.tip) star = '<span class="tt-sr"> (' + s.tip.toLowerCase() + ')</span>' + star;
       var v = s.k === 'splot' ? splotOf((g && g.seed) || 1, id) : (c[s.k] == null ? 0 : c[s.k]);
       var name = s.short ? '<span class="tt-lbl-full">' + s.label + '</span><span class="tt-lbl-short">' + s.short + '</span>' : s.label;
+      if (mark) star += '<span class="tt-sr"> (would have ' + { win: 'won', lose: 'lost', tie: 'tied' }[mark] + ')</span>';
       var inner = '<span class="tt-stat-l">' + name + star + '</span><span class="tt-stat-v">' + s.fmt(v) + '</span>';
       return o.pick ? '<button type="button" class="' + cls + '" data-stat="' + s.k + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
     }).join('');
@@ -433,6 +436,27 @@
     var who = seat === ui.me ? 'me' : 'them';
     return '<div class="tt-slot tt-slot-' + who + '" id="tt-slot-' + seat + '"><div class="tt-seat">' + esc(nameOf(seat)) + '</div>' + inner + '</div>';
   }
+  // How each stat on a seat's card would have done against every card on the table: { stat: 'win' | 'lose' | 'tie' }.
+  function marksFor(s, cards, seat) {
+    var m = {};
+    statsOf(s).forEach(function (k) { var top = bestSeats(cards, k, s); m[k] = top.indexOf(seat) < 0 ? 'lose' : top.length > 1 ? 'tie' : 'win'; });
+    return m;
+  }
+  // Only the player who picks next has to press Next round. Everyone else moves on by themselves after a few seconds
+  // (or at once with the button). At the end of a game that's everyone but the winner of the last round.
+  var AUTO_NEXT = 4000;
+  function movesOnAlone(s) { return (s.over ? s.last.winner : s.turn) !== ui.me; }
+  function autoNext(s) {
+    var key = s && s.last ? s.seed + ':' + s.last.round : '';
+    if (ui.autoKey === key) return;
+    clearTimeout(ui.autoTimer); ui.autoKey = key; ui.autoAt = Date.now();
+    if (!key || !movesOnAlone(s)) return;
+    ui.autoTimer = setTimeout(function () {
+      var now = ui.mode === 'online' && ui.final ? ui.final : ui.state;
+      if (ui.mode === 'lobby' || ui.collecting || !now || !now.last || now.seed + ':' + now.last.round !== key || now.last.round <= ui.seen) return;
+      collect();
+    }, AUTO_NEXT + ms(500));
+  }
   function outSlot(seat) { return slotHTML(seat, '<div class="tt-gone">Out of cards</div>'); }
   var REDUCED = (function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
   function ms(n) { return REDUCED ? 1 : n; }
@@ -472,10 +496,11 @@
         var id = last.cards[i];
         if (!id) { slots[i] = outSlot(i); continue; }
         var r = last.winner < 0 ? (top.indexOf(i) >= 0 ? 'tie' : 'lose') : last.winner === i ? 'win' : 'lose';
-        slots[i] = slotHTML(i, flipHTML(cardHTML(id, { stat: last.stat, result: r, deck: deckOf(i) }), i, i !== ui.me && ui.revealed !== last.round));
+        slots[i] = slotHTML(i, flipHTML(cardHTML(id, { stat: last.stat, result: r, deck: deckOf(i), marks: marksFor(s, last.cards, i) }), i, i !== ui.me && ui.revealed !== last.round));
       }
       html += tableHTML(s, d, slots);
-      html += '<div class="tt-actions"><button type="button" class="tt-btn" data-act="next"' + (ui.collecting ? ' disabled' : '') + '>' + (s.over ? 'See result' : 'Next round') + '</button></div>';
+      var alone = movesOnAlone(s);
+      html += '<div class="tt-actions"><button type="button" class="tt-btn' + (alone ? ' ghost tt-auto' : '') + '" data-act="next"' + (alone && ui.autoKey === s.seed + ':' + last.round ? ' style="--gone:-' + (Date.now() - ui.autoAt) + 'ms"' : '') + (ui.collecting ? ' disabled' : '') + '>' + (s.over ? 'See result' : 'Next round') + '</button></div>';
     } else if (s.over) {
       phase = 'over';
       var w = s.over.winner, title = w < 0 ? 'Draw' : w === ui.me ? 'You win!' : esc(nameOf(w)) + ' wins';
@@ -505,6 +530,7 @@
     if (ui.error) html += '<p class="tt-error" role="alert">' + esc(ui.error) + '</p>';
     root.innerHTML = html;
     animateIn(phase, s);
+    autoNext(phase === 'reveal' ? s : null);
     if (phase === 'pick' && s.turn !== ui.me && ui.mode === 'bot' && !ui.busy) {
       ui.busy = true;
       setTimeout(function () { ui.busy = false; if (ui.mode !== 'bot') return; ui.state = play(ui.state, botPick(ui.state, ui.state.turn)); render(); }, ms(1700));

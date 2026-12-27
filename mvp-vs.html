@@ -90,6 +90,10 @@
   .tt-btn.ghost:hover { border-color: var(--accent); }
   .tt-btn.discord { background: #4e5ad6; border-color: #4e5ad6; color: #fff; }
   .tt-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .tt-btn.tt-auto { position: relative; overflow: hidden; }   /* moves on by itself: the bar shows how long is left */
+  .tt-btn.tt-auto::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); transform-origin: left; animation: tt-auto 4.5s linear var(--gone, 0s) forwards; }
+  @keyframes tt-auto { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .tt-btn.tt-auto::after { display: none; } }
   .tt-actions.left { justify-content: flex-start; margin-top: 0; }
   .tt-join { margin-top: 18px; }
   .tt-join label { display: block; font: 600 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; margin-bottom: 8px; }
@@ -155,6 +159,11 @@
   .tt-stat.is-picked.lose { border-color: var(--lose); background: rgba(255, 90, 90, .14); }
   .tt-stat.is-picked.lose .tt-stat-v { color: var(--lose); }
   .tt-stat.is-picked.tie { border-color: var(--tie); }
+  .tt-stat.is-picked.tie .tt-stat-v { color: var(--tie); }
+  /* after a round: how the other stats would have gone, quieter than the picked one */
+  .tt-stat.would-win { box-shadow: inset 3px 0 0 rgba(85, 255, 143, .75); } .tt-stat.would-win .tt-stat-v { color: #a5f0bf; }
+  .tt-stat.would-lose { box-shadow: inset 3px 0 0 rgba(255, 90, 90, .75); } .tt-stat.would-lose .tt-stat-v { color: #f0a5a5; }
+  .tt-stat.would-tie { box-shadow: inset 3px 0 0 rgba(255, 233, 77, .75); } .tt-stat.would-tie .tt-stat-v { color: #f0e6a0; }
   .tt-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 26px; flex: none; }
   .tt-card-foot img { width: 24px; height: 24px; display: block; }
   .tt-hint { font: 600 11px/1 'National Park', system-ui, sans-serif; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
