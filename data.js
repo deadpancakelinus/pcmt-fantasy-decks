@@ -71,6 +71,51 @@ var PCMT_MATCHES = [
   },
   {
     "region": "NA",
+    "start": "2026-12-30T03:00:00Z",
+    "a": "BLG",
+    "b": "CR",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/blg-vs-cr-s4-swiss-stage-2026-12-30"
+  },
+  {
+    "region": "NA",
+    "start": "2027-01-03T00:00:00Z",
+    "a": "EDM",
+    "b": "GENG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/edm-vs-geng-s4-swiss-stage-2027-01-03"
+  },
+  {
+    "region": "NA",
+    "start": "2027-01-03T02:00:00Z",
+    "a": "DEI",
+    "b": "LOUD",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/dei-vs-loud-s4-swiss-stage-2027-01-03"
+  },
+  {
+    "region": "NA",
+    "start": "2027-01-03T03:00:00Z",
+    "a": "FNC",
+    "b": "WBG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/fnc-vs-wbg-s4-group-a-2027-01-03"
+  },
+  {
+    "region": "NA",
+    "start": "2027-01-04T01:00:00Z",
+    "a": "TANK",
+    "b": "EDG",
+    "bo": 3,
+    "hours": 3,
+    "url": "https://pcmt.gg/events/s4-na/tank-vs-edg-s4-swiss-stage-2027-01-04"
+  },
+  {
+    "region": "NA",
     "start": "2027-06-08T04:59:00Z",
     "a": "WOOD",
     "b": "WING",

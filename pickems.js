@@ -672,7 +672,58 @@ var PCMT_PICKEMS = [
         ],
         "extra": 1,
         "url": "https://pcmt.gg/events/s4-na/geng-vs-blg-s4-group-d-2026-12-23"
+      },
+      {
+        "n": 21,
+        "round": "Swiss Stage",
+        "a": "BLG",
+        "b": "CR",
+        "bo": 3,
+        "start": "2026-12-30T03:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/blg-vs-cr-s4-swiss-stage-2026-12-30"
+      },
+      {
+        "n": 22,
+        "round": "Swiss Stage",
+        "a": "EDM",
+        "b": "GENG",
+        "bo": 3,
+        "start": "2027-01-03T00:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/edm-vs-geng-s4-swiss-stage-2027-01-03"
+      },
+      {
+        "n": 23,
+        "round": "Swiss Stage",
+        "a": "DEI",
+        "b": "LOUD",
+        "bo": 3,
+        "start": "2027-01-03T02:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/dei-vs-loud-s4-swiss-stage-2027-01-03"
+      },
+      {
+        "n": 24,
+        "round": "Group A",
+        "a": "FNC",
+        "b": "WBG",
+        "bo": 3,
+        "start": "2027-01-03T03:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/fnc-vs-wbg-s4-group-a-2027-01-03"
+      },
+      {
+        "n": 25,
+        "round": "Swiss Stage",
+        "a": "TANK",
+        "b": "EDG",
+        "bo": 3,
+        "start": "2027-01-04T01:00:00Z",
+        "score": null,
+        "url": "https://pcmt.gg/events/s4-na/tank-vs-edg-s4-swiss-stage-2027-01-04"
       }
-    ]
+    ],
+    "last": 25
   }
 ];
