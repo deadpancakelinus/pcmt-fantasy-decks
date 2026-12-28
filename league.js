@@ -756,8 +756,8 @@
       }) });
     return out;
   }
-  // A manager's deck for the window on the leaderboard and in History: the deck that's scoring, so swaps someone locks in
-  // while decks are open stay out of it until they count. board: a saved board's id, or null for the live leaderboard.
+  // A manager's deck for the window on the leaderboard and in History. board: a saved board's id (the deck that board ended
+  // with), or null for the live leaderboard: their newest saved deck, even before it starts scoring.
   // { manager, avatar, squad, note, total, players: [{ slot, id, name, team, logo, color, role, igl, pts }], gone: [...] }
   function managerDeck(uid, region, board, now) {
     var m = MANAGERS[uid]; if (!m) return null;
@@ -781,9 +781,15 @@
         deck = st.at(S.atLock ? now : t);
         fromStage(st);
       } else { add(sc, function () { return true; }); deck = sc.length ? sc[sc.length - 1].deck : null; }
-      if (deck && m.subs.some(function (y) { return y.t > deck.t && (!y.region || y.region === region); })) note = 'They’ve changed their deck since. The new one shows here once it starts scoring.';
+      var newest = null;
+      m.subs.forEach(function (y) { if (y.t <= now && (!y.region || y.region === region) && (!newest || y.t >= newest.t) && validDeck(y.slots, y.t)) newest = y; });
+      if (newest && (!deck || newest.t > deck.t)) {
+        var same = deck && deck.igl === newest.igl && deckIds(deck.slots).sort().join() === deckIds(newest.slots).sort().join();
+        if (!same) note = 'This is their newest deck. It isn’t scoring yet' + (deck ? ', so the points here are from the deck before it.' : '.');
+        deck = newest;
+      }
     }
-    if (!deck) return Object.assign(managerRow(uid), { squad: '', players: [], gone: [], total: total, note: 'No deck has scored yet. It shows here once their deck is locked in and a game starts.' });
+    if (!deck) return Object.assign(managerRow(uid), { squad: '', players: [], gone: [], total: total, note: 'No deck yet. It shows here once they lock one in.' });
     function player(id, slot) {
       var p = BY_ID[id] || { name: id, team: '' }, t = teamCard(p);
       return { slot: slot, id: id, name: p.name, team: p.team, logo: t.logo || '', color: t.color || '', role: String(p.role || '').split('/')[0], igl: id === deck.igl, pts: earned[id] || 0 };
@@ -817,6 +823,15 @@
     inNaStage: function (r) { return inNaStage(r); },
     player: function (id) { return BY_ID[id] || null; },
     get players() { return PLAYERS; },
+    // backend.html, Patch notes tab: puts a picture (a Blob) in the public site-images bucket; gives back its address.
+    uploadImage: function (name, blob) {
+      return refreshIfNeeded().then(function () {
+        return fetch(SB_URL + '/storage/v1/object/site-images/' + name, { method: 'POST', headers: Object.assign(headers(), { 'Content-Type': blob.type, 'cache-control': '31536000' }), body: blob });
+      }).then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { var m = t; try { m = JSON.parse(t).message || t; } catch (e) {} throw new Error(m || ('upload failed (' + res.status + ')')); });
+        return SB_URL + '/storage/v1/object/public/site-images/' + name;
+      });
+    },
     applyStages: function (row) { applySeason(row); rescoreNA(); },   // backend.html, Seasons tab
     applyKept: function (rows) { applyKept(rows); rescoreNA(); },
     // backend.html, Decks tab: a deck's price at time t, and why it breaks a rule ('' = it scores).
@@ -2217,7 +2232,7 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
   window.PCMT_LEADERBOARD_WINDOW = { open: show, close: close };
 })();
 /* A manager's deck as a window (Dec 27 2026): opened from a row on the leaderboard and from a saved board on History.
-   Which deck it shows, and why it isn't always their newest save: managerDeck() above. */
+   Which deck it shows, and where its points come from: managerDeck() above. */
 (function () {
   if (!document.createElement) return;
   var ICON = { duelist: 'assets/3911a104cbddaf481d7a7bf070a2e696.png', initiator: 'assets/8f7fb7ffa93c48ba09a00fcd223c7f7c.png',

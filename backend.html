@@ -981,6 +981,14 @@
           <label class="field" style="flex: 0 1 260px"><span class="kicker">Current version</span><input id="ver-input" type="text" maxlength="20" placeholder="1.4"></label>
         </div>
         <label class="field"><span class="kicker">What's new (shown once to everyone in a window over the site; leave empty for no window)</span><textarea id="ver-note" maxlength="2000" placeholder="A short blurb about this update. A blank line starts a new paragraph." style="min-height: 110px; padding: 12px; border-radius: 8px; border: 1px solid var(--line2); background: var(--field); color: inherit; font: inherit; line-height: 1.55; resize: vertical; width: 100%; box-sizing: border-box"></textarea></label>
+        <div class="field"><span class="kicker" id="ver-img-l">Image (optional, shown on the right side of the window)</span>
+          <div class="bar" style="align-items: center">
+            <img id="ver-img-show" alt="The image for this update" hidden style="display: block; max-width: 200px; max-height: 130px; border-radius: 8px; border: 1px solid var(--line2)">
+            <button class="btn ghost" id="ver-img-pick" type="button" aria-describedby="ver-img-l">Choose image</button>
+            <button class="btn ghost" id="ver-img-off" type="button" hidden>Remove image</button>
+            <input id="ver-img" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+        </div>
         <div class="bar">
           <button class="btn" id="ver-save" type="submit">Update version</button>
           <button class="btn ghost" id="ver-preview" type="button">Preview window</button>
@@ -2658,26 +2666,62 @@
       verLast();
     }).catch(function () {});
   }
+  // The image: shrunk to 1400px at most and saved as WebP (or JPEG where the browser can't), uploaded when the version is saved.
+  var VER_IMG = null;   // { blob, url }
+  function verImage(x) {
+    if (VER_IMG) URL.revokeObjectURL(VER_IMG.url);
+    VER_IMG = x; $('ver-img').value = '';
+    $('ver-img-show').hidden = $('ver-img-off').hidden = !x; $('ver-img-show').style.display = x ? 'block' : 'none';
+    if (x) $('ver-img-show').src = x.url; else $('ver-img-show').removeAttribute('src');
+    $('ver-img-pick').textContent = x ? 'Change image' : 'Choose image';
+  }
+  verImage(null);
+  $('ver-img-pick').addEventListener('click', function () { $('ver-img').click(); });
+  $('ver-img-off').addEventListener('click', function () { verImage(null); $('ver-img-pick').focus(); });
+  $('ver-img').addEventListener('change', function () {
+    var f = this.files && this.files[0], msg = $('ver-msg'), bad = function (t) { msg.className = 'msg err'; msg.textContent = t; $('ver-img').value = ''; };
+    if (!f) return;
+    msg.className = 'msg'; msg.textContent = '';
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return bad('Pick a PNG, JPG or WebP image.');
+    var src = URL.createObjectURL(f), im = new Image();
+    im.onerror = function () { URL.revokeObjectURL(src); bad('That image couldn\'t be opened. Try another one.'); };
+    im.onload = function () {
+      var k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(src);
+      var done = function (b) { if (!b || b.size > 2097152) return bad('That image is too big. Try a smaller one.'); verImage({ blob: b, url: URL.createObjectURL(b) }); };
+      c.toBlob(function (b) {
+        if (b && b.type === 'image/webp') return done(b);
+        var g = c.getContext('2d'); g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#111a1c'; g.fillRect(0, 0, c.width, c.height);
+        c.toBlob(done, 'image/jpeg', .88);
+      }, 'image/webp', .88);
+    };
+    im.src = src;
+  });
   $('ver-preview').addEventListener('click', function () {
     var text = $('ver-note').value.trim(), v = $('ver-input').value.trim().replace(/^v(ersion)?\s*/i, '');
     if (!text) { $('ver-msg').className = 'msg err'; $('ver-msg').textContent = 'Write what\'s new first.'; $('ver-note').focus(); return; }
-    if (window.PCMT_SHOW_PATCH) window.PCMT_SHOW_PATCH({ version: v, text: text, at: 'preview' });
+    if (window.PCMT_SHOW_PATCH) window.PCMT_SHOW_PATCH({ version: v, text: text, at: 'preview', image: VER_IMG ? VER_IMG.url : '' });
   });
   $('ver-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = $('ver-input').value.trim().replace(/^v(ersion)?\s*/i, ''), btn = $('ver-save'), msg = $('ver-msg');
     if (!v) { msg.className = 'msg err'; msg.textContent = 'Type the version first.'; $('ver-input').focus(); return; }
     var text = $('ver-note').value.trim(), at = new Date().toISOString();
+    if (VER_IMG && !text) { msg.className = 'msg err'; msg.textContent = 'Write what\'s new to go with the image, or remove it.'; $('ver-note').focus(); return; }
     if (text && !confirm('Update to Version ' + v + ' and show the What\'s new window to everyone, once, on whatever page they open next?')) return;
     btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
     var body = [{ key: 'version', value: v, updated_at: at, updated_by: L.myId }];
-    if (text) body.push({ key: 'version_note', value: JSON.stringify({ version: v, text: text, at: at }), updated_at: at, updated_by: L.myId });
-    L.api('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-      body: body }).then(function (rows) {
+    var up = VER_IMG ? L.uploadImage('patch-' + Date.now().toString(36) + (VER_IMG.blob.type === 'image/webp' ? '.webp' : '.jpg'), VER_IMG.blob) : Promise.resolve('');
+    up.then(function (image) {
+      var note = { version: v, text: text, at: at }; if (image) note.image = image;
+      if (text) body.push({ key: 'version_note', value: JSON.stringify(note), updated_at: at, updated_by: L.myId });
+      return L.api('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: body });
+    }).then(function (rows) {
       if (!rows || !rows.length) throw new Error('not saved (is this account on the staff list?)');
       $('ver-input').value = v;
       if (window.PCMT_SET_VERSION) window.PCMT_SET_VERSION(v);
-      if (text) { VER_NOTE = { version: v, text: text, at: at }; $('ver-note').value = ''; verLast(); }
+      if (text) { VER_NOTE = { version: v, text: text, at: at }; $('ver-note').value = ''; verImage(null); verLast(); }
       msg.className = 'msg ok'; msg.textContent = 'Every page now says Version ' + v + '.' + (text ? ' Everyone gets the What\'s new window once.' : '');
     }).catch(function (err) { msg.className = 'msg err'; msg.textContent = 'Couldn\'t save: ' + err.message; })
       .then(function () { btn.disabled = false; });

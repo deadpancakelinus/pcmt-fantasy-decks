@@ -2,7 +2,7 @@
 // and kept in Supabase site_settings (key 'version'). The last one seen is remembered so it shows straight away next time.
 // league.js loads this on the built pages; the hand-written pages load it themselves.
 // Patch notes window: when staff update the version with a "What's new" note (site_settings key 'version_note':
-// { version, text, at }), every visitor gets it once in a window over whatever page they're on. Seen notes are kept in
+// { version, text, at, image }), every visitor gets it once in a window over whatever page they're on. Seen notes are kept in
 // localStorage 'pcmt-patch-seen' (the note's `at`), so it shows once per browser. Not on the backend.
 (function () {
   'use strict';
@@ -70,13 +70,30 @@
     h.id = 'pcmt-patch-h';
     h.style.cssText = "margin:0;font-family:'Cabin Sketch',cursive;font-weight:700;font-size:32px;line-height:1.1";
     h.textContent = note.version ? 'Patch Notes ' + note.version : 'Patch Notes';
-    box.appendChild(k); box.appendChild(h);
+    // With an image (backend, Patch notes tab) the words are on the left and the image on the right; on a phone it's on top.
+    var words = box, src = String(note.image || ''), ok0 = src.indexOf(URL0 + '/storage/v1/object/public/site-images/') === 0 || (preview && /^(blob|data):/.test(src));
+    if (ok0) {
+      if (!document.getElementById('pcmt-patch-css')) {
+        var css = document.createElement('style'); css.id = 'pcmt-patch-css';
+        css.textContent = '#pcmt-patch .pp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}#pcmt-patch .pp-words{display:flex;flex-direction:column;gap:14px;min-width:0}' +
+          '#pcmt-patch .pp-img{display:block;justify-self:end;max-width:100%;max-height:calc(100vh - 170px);border-radius:10px}' +
+          '@media (max-width:700px){#pcmt-patch .pp-two{grid-template-columns:minmax(0,1fr);gap:18px}#pcmt-patch .pp-img{order:-1;justify-self:center;max-height:38vh}}';
+        document.head.appendChild(css);
+      }
+      var two = document.createElement('div'), img = document.createElement('img');
+      two.className = 'pp-two'; words = document.createElement('div'); words.className = 'pp-words';
+      img.className = 'pp-img'; img.alt = '';
+      img.onerror = function () { img.remove(); two.className = ''; box.style.maxWidth = '560px'; };   // no picture: the plain window
+      img.src = src; box.style.maxWidth = '960px';
+      two.appendChild(words); two.appendChild(img); box.appendChild(two);
+    }
+    words.appendChild(k); words.appendChild(h);
     String(note.text).replace(/\r/g, '').split(/\n\s*\n/).forEach(function (para) {   // one paragraph per blank line
       if (!para.trim()) return;
       var p = document.createElement('p');
       p.style.cssText = 'margin:0;white-space:pre-line;overflow-wrap:anywhere';
       p.textContent = para.trim();
-      box.appendChild(p);
+      words.appendChild(p);
     });
     var ok = document.createElement('button');
     ok.type = 'button'; ok.textContent = 'OK';

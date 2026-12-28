@@ -11,7 +11,7 @@ create table if not exists public.site_settings (
 alter table public.site_settings drop constraint if exists site_settings_key_check, drop constraint if exists site_settings_value_check;
 alter table public.site_settings
   add constraint site_settings_key_check check (key ~ '^[a-z0-9_]{1,40}$'),
-  add constraint site_settings_value_check check (length(value) <= case when key = 'na_stages' then 20000 when key like 'stage\_decks\_%' then 1000000 else 200 end);
+  add constraint site_settings_value_check check (length(value) <= case when key = 'na_stages' then 20000 when key like 'stage\_decks\_%' then 1000000 when key = 'version_note' then 5000 else 200 end);
 alter table public.site_settings enable row level security;
 drop policy if exists "anyone reads site settings" on public.site_settings;
 create policy "anyone reads site settings" on public.site_settings for select using (true);

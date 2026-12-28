@@ -999,7 +999,8 @@ class Component extends DCLogic {
         };
       });
       var up = cards.filter(function (c) { return !c.done; }).sort(function (x, y) { return x.t - y.t || x.s.n - y.s.n; });
-      var res = cards.filter(function (c) { return c.done; }).sort(function (x, y) { return y.t - x.t || y.s.n - x.s.n; });
+      // Once a season is on its Swiss stage, finished group games are left out (Dec 28 2026). They still count for points.
+      var res = cards.filter(function (c) { return c.done && !(b.swiss && /^group\b/i.test(c.s.round || '')); }).sort(function (x, y) { return y.t - x.t || y.s.n - x.s.n; });
       if (up.length) gameGroups.push({ title: 'UPCOMING', order: 1, grid: true, fan: false, games: up.map(function (c) { return c.card; }) });
       // Results (Dec 2026): one straight, evenly overlapped row of cards, oldest on the left and the newest on top at the
       // right (the row opens scrolled to it), each older card showing its logos and team codes.

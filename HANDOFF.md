@@ -606,7 +606,7 @@ Also in update-3: the dashboard's site health list lost its Credits run line; a 
 
 ## History page and deck windows (Dec 27 2026)
 - history.html + history.js (hand-written, like deck-breakdown.html): old leaderboards. Nothing is copied: `PCMT_LEAGUE.savedBoards()` in tools/league.js works them out from the same saves and games as the live board. An NA stage joins once it ends, with its own points only; "BETA" is the board from before Season 4, when one deck scored in both regions; a Pick'ems bracket joins once every series has a score. A late group game still adds to its stage's board, which says so.
-- Clicking a manager on the leaderboard or in History opens their deck (`PCMT_DECK_WINDOW` at the end of tools/league.js, `managerDeck()`): each player's points for that manager, the IGL, and earlier players who scored for them. It shows the deck that's scoring, so swaps locked in while decks are open don't show until they count.
+- Clicking a manager on the leaderboard or in History opens their deck (`PCMT_DECK_WINDOW` at the end of tools/league.js, `managerDeck()`): each player's points for that manager, the IGL, and earlier players who scored for them. On the live leaderboard it shows their newest saved deck, with a line when that deck isn't scoring yet (Dec 28 2026); in History, the deck that board ended with.
 - setup/pickems-old-numbers.sql: one-off fix for Season 4 picks left under reused game numbers (11, 12, 14). Old rows are kept in `pickem_picks_old`.
 
 - The NA leaderboard holds one stage at a time (`PCMT_STAGES.board`): everyone is at 0 when a stage starts, with no rank until they score, and the finished stage is in History. Unlocks, weekly winners and the Champion's Aura keep every week. With no stage after it, the last stage's board stays up.
@@ -616,3 +616,9 @@ Also in update-3: the dashboard's site health list lost its Credits run line; a 
 ## Picture card backs (Dec 28 2026)
 - Two new backs in the PCMT Decks panel, free for everyone. PCMT Classic (`CLASSIC`) is a normal back with the trophy logo in the ring. Welcome to Swiss Stage (`SWISS4`) is one whole picture, with no ring, logo, frame or lattice: `PCMT_PHOTO_DECKS`, the same table in the Main and Customization boards (MVP VS gets both through deck-looks.js). Its picture is 600x840 (5:7) in assets.
 - Pick'ems: NA is the first tab and the one that opens.
+
+
+## Image on the version update window (Dec 28 2026)
+- Backend, Patch notes tab, version form: an optional image, shown on the right of the "Patch Notes" window (on top on phones). It is shrunk in the browser, uploaded to the public `site-images` bucket when the version is saved, and kept as `image` in `version_note`. version.js only shows images from that bucket. SQL: setup/patch-images.sql.
+
+- Pick'ems: with `"swiss": true`, finished group games no longer show in RESULTS (they came off to keep the page clear for Swiss). Display only: picks, points, standings and the Swiss board's first win or loss still use them. RESULTS comes back with the first Swiss result; a group game still to play stays in UPCOMING.
