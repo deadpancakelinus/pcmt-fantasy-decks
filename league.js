@@ -2226,26 +2226,27 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
   var css = document.createElement('style');
   css.textContent = '.pcmt-dk-back{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,10,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s}' +
     '.pcmt-dk-back.on{opacity:1}' +
-    '.pcmt-dk{position:relative;width:100%;max-width:980px;max-height:100%;overflow:auto;box-sizing:border-box;padding:24px;border-radius:16px;border:1px solid #3a4f53;background:#111a1c;color:#eaf4f4;font:400 15px/1.45 "National Park",system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.55)}' +
+    '.pcmt-dk{position:relative;width:100%;max-width:1100px;max-height:100%;overflow:auto;box-sizing:border-box;padding:24px;border-radius:16px;border:1px solid #3a4f53;background:#111a1c;color:#eaf4f4;font:400 15px/1.45 "National Park",system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.55)}' +
     '.pcmt-dk-head{display:flex;align-items:center;gap:14px;padding-right:12px}' +
     '.pcmt-dk-pic{width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover;background:#13292b;display:grid;place-items:center;font-weight:700;font-size:20px;color:#a5dcdd}' +
-    '.pcmt-dk-who{flex:1 1 auto;min-width:0}.pcmt-dk h2{margin:0;font:700 34px/1.05 "Cabin Sketch",cursive;overflow-wrap:anywhere}.pcmt-dk-who p{margin:4px 0 0;color:#93a9aa;font-size:14px;overflow-wrap:anywhere}' +
+    '.pcmt-dk-who{flex:1 1 auto;min-width:0}.pcmt-dk-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.pcmt-dk h2{margin:0;min-width:0;font:700 34px/1.05 "Cabin Sketch",cursive;overflow-wrap:anywhere}.pcmt-dk-who p{margin:4px 0 0;color:#93a9aa;font-size:14px;overflow-wrap:anywhere}' +
     '.pcmt-dk-total{flex:none;text-align:right}.pcmt-dk-total b{display:block;font:700 40px/1 "Cabin Sketch",cursive;color:#a5dcdd}.pcmt-dk-total span{font-size:13px;color:#93a9aa}' +
     '.pcmt-dk-note{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:#172124;color:#c4d4d4;font-size:14px}' +
     '.pcmt-dk-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px;margin-top:18px}.pcmt-dk-g.wild{grid-column:1/-1}' +
     '.pcmt-dk-g h3,.pcmt-dk-gone h3{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #2a3a3e;font-size:13px;font-weight:600;color:#c4d4d4}' +
     '.pcmt-dk-cards{display:grid;gap:10px}.pcmt-dk-g.wild .pcmt-dk-cards{grid-template-columns:repeat(3,minmax(0,1fr))}' +
-    '.pcmt-dk-card{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:13px 12px;border-radius:10px;border:1px solid #2a3a3e;background:#172124}' +
+    '.pcmt-dk-card{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:2px 9px;padding:13px 11px;border-radius:10px;border:1px solid #2a3a3e;background:#172124}' +
     '.pcmt-dk-card.igl{border-color:#f5d76e;box-shadow:0 0 16px rgba(245,215,110,.2)}' +
-    '.pcmt-dk-card>img,.pcmt-dk-card>i{width:34px;height:34px;object-fit:contain}.pcmt-dk-card b{display:block;color:var(--c);font:700 21px/1.1 "Cabin Sketch",cursive;overflow-wrap:anywhere}' +
+    '.pcmt-dk-card>img,.pcmt-dk-card>i{width:32px;height:32px;object-fit:contain}.pcmt-dk-card>div{min-width:0}.pcmt-dk-card b{display:block;height:24px;color:var(--c);font:700 21px/24px "Cabin Sketch",cursive;white-space:nowrap;overflow:hidden}' +
     '.pcmt-dk-card small{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;color:#93a9aa}.pcmt-dk-card small img{width:13px;height:13px}.pcmt-dk-card strong{font:700 22px/1 "Cabin Sketch",cursive;color:#a5dcdd}' +
-    '.pcmt-dk-igl{padding:1px 7px;border-radius:999px;background:#f5d76e;color:#000;font-weight:700;font-size:11px}' +
+    '.pcmt-dk-igl{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:#f5d76e;color:#000;font-weight:700;font-size:13px;line-height:1.3;white-space:nowrap}' +
     '.pcmt-dk-gone{margin-top:20px}.pcmt-dk-gone ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}.pcmt-dk-gone li{display:flex;gap:8px;padding:6px 12px;border-radius:8px;background:#172124;font-size:14px}.pcmt-dk-gone li b{color:#a5dcdd}' +
     '.pcmt-dk-x{position:sticky;float:right;top:0;margin:-8px -8px 0 0;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #3a4f53;background:#172124;color:#eaf4f4;font-size:22px;line-height:1;cursor:pointer}' +
     '.pcmt-dk-x:hover,.pcmt-dk-x:focus-visible{background:#13292b;border-color:#a5dcdd;outline:none}' +
     '.pcmt-dk-open{min-height:32px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(165,220,221,.45);text-underline-offset:4px}' +
     '.pcmt-dk-open:hover{color:#a5dcdd;text-decoration-color:currentColor}.pcmt-dk-open:focus-visible{outline:2px solid #a5dcdd;outline-offset:3px;border-radius:4px}' +
     '[data-pcmt-manager]{cursor:pointer}[data-pcmt-manager]:hover>td,[data-pcmt-manager]:hover>th{background-color:rgba(165,220,221,.07)}' +
+    '@media (max-width:1000px){.pcmt-dk-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
     '@media (max-width:760px){.pcmt-dk-back{padding:0}.pcmt-dk{height:100%;border:0;border-radius:0;padding:18px 16px}.pcmt-dk-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.pcmt-dk-head{gap:10px;padding-right:4px}.pcmt-dk-pic{width:40px;height:40px;font-size:17px}.pcmt-dk h2{font-size:24px}.pcmt-dk-total b{font-size:28px}.pcmt-dk-g.wild .pcmt-dk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pcmt-dk-card{grid-template-columns:26px minmax(0,1fr);padding:10px}.pcmt-dk-card>img,.pcmt-dk-card>i{width:26px;height:26px}.pcmt-dk-card b{font-size:18px}.pcmt-dk-card strong{grid-column:2}}' +
     '@media (prefers-reduced-motion:reduce){.pcmt-dk-back{transition:none}}';
   (document.head || document.documentElement).appendChild(css);
@@ -2264,22 +2265,32 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
   function card(p) {
     var col = readable(p.color);
     return '<div class="pcmt-dk-card' + (p.igl ? ' igl' : '') + '" style="--c:' + col + '">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : '<i></i>') +
-      '<div><b>' + esc(p.name) + '</b><small>' + (ICON[p.role] ? '<img src="' + ICON[p.role] + '" alt="">' : '') + esc(p.team) + (p.igl ? '<span class="pcmt-dk-igl">IGL 1.5x</span>' : '') + '</small></div><strong>' + num(p.pts) + '</strong></div>';
+      '<div><b>' + esc(p.name) + '</b><small>' + (ICON[p.role] ? '<img src="' + ICON[p.role] + '" alt="">' : '') + esc(p.team) + '</small></div><strong>' + num(p.pts) + '</strong></div>';
   }
   function onKey(e) {
     if (!open) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
     else if (e.key === 'Tab') { e.preventDefault(); open.querySelector('.pcmt-dk-x').focus(); }   // the close button is the only control
   }
+  // Player names stay on one line: a name too long for its card gets smaller until it fits.
+  function fitNames() {
+    if (!open) return;
+    [].forEach.call(open.querySelectorAll('.pcmt-dk-card b'), function (b) {
+      b.style.fontSize = '';
+      for (var n = parseFloat(getComputedStyle(b).fontSize); n > 10 && b.scrollWidth > b.clientWidth; ) b.style.fontSize = (n -= .5) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitNames);
   // where: the board's name, e.g. "NA leaderboard" or "Group stage"
   function show(uid, region, board, where) {
     var d = window.PCMT_LEAGUE && window.PCMT_LEAGUE.managerDeck && window.PCMT_LEAGUE.managerDeck(uid, region, board);
     if (!d || open) return;
     back = document.activeElement;
+    var igl = d.players.filter(function (p) { return p.igl; })[0];
     var wrap = document.createElement('div'); wrap.className = 'pcmt-dk-back';
     wrap.innerHTML = '<div class="pcmt-dk" role="dialog" aria-modal="true" aria-labelledby="pcmt-dk-t"><button type="button" class="pcmt-dk-x" aria-label="Close this deck">&times;</button>' +
       '<div class="pcmt-dk-head">' + (d.avatar ? '<img class="pcmt-dk-pic" src="' + esc(d.avatar) + '" alt="">' : '<span class="pcmt-dk-pic" aria-hidden="true">' + esc(d.manager.charAt(0).toUpperCase()) + '</span>') +
-      '<div class="pcmt-dk-who"><h2 id="pcmt-dk-t">' + esc(d.manager) + '</h2><p>' + esc([d.squad, where].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<div class="pcmt-dk-who"><div class="pcmt-dk-name"><h2 id="pcmt-dk-t">' + esc(d.manager) + '</h2>' + (igl ? '<span class="pcmt-dk-igl" title="Scores 1.5x"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h18L19 7l-4.5 4L12 5l-2.5 6L5 7z"></path></svg>IGL · ' + esc(igl.name) + '</span>' : '') + '</div><p>' + esc([d.squad, where].filter(Boolean).join(' · ')) + '</p></div>' +
       '<div class="pcmt-dk-total"><b>' + num(d.total) + '</b><span>points</span></div></div>' + (d.note ? '<p class="pcmt-dk-note">' + esc(d.note) + '</p>' : '') +
       (d.players.length ? '<div class="pcmt-dk-groups">' + GROUPS.map(function (g) {
         var l = d.players.filter(function (p) { return p.slot === g[0]; });
@@ -2288,6 +2299,7 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
       (d.gone.length ? '<section class="pcmt-dk-gone"><h3>Earlier players who scored for this deck</h3><ul>' + d.gone.map(function (p) { return '<li>' + esc(p.name) + ' <b>' + num(p.pts) + '</b></li>'; }).join('') + '</ul></section>' : '') + '</div>';
     wrap.addEventListener('click', function (e) { if (e.target === wrap || e.target.closest('.pcmt-dk-x')) close(); });
     document.body.appendChild(wrap); open = wrap;
+    fitNames(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);   // again once the site's font is in
     was = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey, true);
     requestAnimationFrame(function () { wrap.classList.add('on'); wrap.querySelector('.pcmt-dk-x').focus(); });
