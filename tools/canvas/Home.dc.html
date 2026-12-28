@@ -181,6 +181,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <a href="Customization.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
 <a href="Rules.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
 <a href="DeckBreakdown.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>
+<a href="History.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">History</a>
 </nav>
 <a href="Login.dc.html" style="margin-left: auto; order: 2; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #4752C4; color: #fff; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>Log in with Discord</a>
 <button type="button" data-pcmt-account aria-label="Account" title="Account" style="order: 2; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid #3a4f53; background: transparent; color: #a5dcdd; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></button>
@@ -736,11 +737,11 @@ class Component extends DCLogic {
       all.forEach(function (m) { var b = wkStart(Date.parse(m.start)); if (seen[b]) return; seen[b] = 1; var w = info(b); if (w && w.lockAt > now && (nextAt === null || w.lockAt < nextAt)) nextAt = w.lockAt; });
       if (nextAt !== null) lockLabel = 'Decks lock ' + when(new Date(nextAt).toISOString());
     }
-    // NA Stage 1 (Nov 17 2026): NA decks lock when the stage's first game starts, until the stage ends (as on The Deck).
-    var NA_STAGE = { lock: Date.parse('2026-11-22T02:00:00Z'), end: null, name: 'Stage 1' };
-    if (W.PCMT_SEASON && W.PCMT_SEASON.naStage) { NA_STAGE.lock = W.PCMT_SEASON.naStage.lock; NA_STAGE.end = W.PCMT_SEASON.naStage.end; }   // backend Season tab
-    if (!NA_STAGE.end || now < NA_STAGE.end) {
-      lockLabel = (now < NA_STAGE.lock ? 'NA decks lock ' + when(new Date(NA_STAGE.lock).toISOString()) : 'NA decks locked for ' + NA_STAGE.name) + ' · EMEA ' + lockLabel.replace(/^Decks/, 'decks');
+    // NA deck stages (backend Seasons tab, league.js window.PCMT_STAGES): NA decks open and lock with the stage's transfer window.
+    var ST = W.PCMT_STAGES, naSt = ST ? ST.state(now, W.PCMT_LEAGUE ? W.PCMT_LEAGUE.joined : null) : null;
+    if (naSt) {
+      var at = function (t) { return when(new Date(t).toISOString()); };
+      lockLabel = (!naSt.locked ? 'NA decks lock ' + at(naSt.lockAt) : 'NA decks locked ' + (naSt.until ? 'until ' + at(naSt.until) : 'for ' + ST.label(naSt.stage))) + ' · EMEA ' + lockLabel.replace(/^Decks/, 'decks');
     }
     var results = live ? (W.PCMT_RESULTS || []) : [];
     var last = results.length ? results.slice().sort(function (a, b) { return Date.parse(b.start) - Date.parse(a.start); })[0] : null;

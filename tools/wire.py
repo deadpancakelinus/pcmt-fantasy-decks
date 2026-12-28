@@ -123,7 +123,7 @@ function pcmtSaveMyDeck(s) {
 ''' + js[e:]
         js = sub1(js, "      save: function () {\n        if (weekLocked) return;\n",
                   "      save: function () {\n        if (weekLocked) return;\n        if (window.PCMT_LEAGUE && !window.PCMT_LEAGUE.canLockIn(self.state)) return;\n", board)
-        js = sub1(js, '      statusText: statusText,\n', '      statusText: window.PCMT_LEAGUE ? window.PCMT_LEAGUE.statusNote(s.slots, statusText, weekLocked) : statusText,\n', board)
+        js = sub1(js, '      statusText: statusText,\n', '      statusText: window.PCMT_LEAGUE ? window.PCMT_LEAGUE.statusNote(s.slots, statusText, weekLocked, s.deckRegion) : statusText,\n', board)
     if board == 'Customization.dc.html':
         s = js.index('var PCMT_PACK_PLAYERS = [')
         e = js.index('];', s) + 2

@@ -178,6 +178,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <a href="Customization.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
 <a href="Rules.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
 <a href="DeckBreakdown.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>
+<a href="History.dc.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">History</a>
 </nav>
 <a href="Login.dc.html" style="margin-left: auto; order: 2; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #4752C4; color: #fff; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>Log in with Discord</a>
 <button type="button" data-pcmt-account aria-label="Account" title="Account" style="order: 2; width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border-radius: 8px; border: 1px solid #3a4f53; background: transparent; color: #a5dcdd; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></button>
@@ -1816,11 +1817,7 @@ function pcmtWeekPointsAt(now) {
     var sp = pcmtSeriesPoints(r);
     Object.keys(sp).forEach(function (k) { pts[k] = (pts[k] || 0) + sp[k]; });
   });
-  // NA Stage 1 series: a card's number is what the player's best-two stage total grew by this gameweek.
-  if (PCMT_NA_STAGE) {
-    var s0 = pcmtStageBest(b), s1 = pcmtStageBest(e);
-    Object.keys(s1).forEach(function (k) { var d = s1[k] - (s0[k] || 0); if (d) pts[k] = (pts[k] || 0) + d; });
-  }
+  pcmtStageGrowth(pts, b, e);   // NA stage games: what the player's stage total grew by this gameweek
   pcmtWeekCache = { b: b, n: PCMT_RESULTS.length, pts: pts };
   return pts;
 }
@@ -1881,59 +1878,66 @@ function pcmtNextLock(now) {
   });
   return best;
 }
-// NA Stage 1 (Nov 17 2026): every NA series from the stage's first game (FNC vs WBG, start) counts. NA decks stay open
-// until Sat Nov 21 9:00 PM EST (lock, when NBR vs PRX starts), whatever the weekly lock says, then lock until the stage ends (end: null until it's set). The deck saved at that lock counts for the whole
-// stage, and each player scores only their two best NA series of the stage. EMEA decks keep the weekly locks. Same as
-// NA_STAGE in league.js and vp_na_stage() in setup/na-stage.sql.
-var PCMT_NA_STAGE = { start: Date.parse('2026-11-18T03:00:00Z'), lock: Date.parse('2026-11-22T02:00:00Z'), end: null, name: 'Stage 1' };
-// The backend's Season tab can move these (league.js window.PCMT_SEASON, from site_settings 'na_stage').
-if (window.PCMT_SEASON && window.PCMT_SEASON.naStage) Object.assign(PCMT_NA_STAGE, window.PCMT_SEASON.naStage);
-function pcmtInNaStage(r) {
-  var t = Date.parse(r.start);
-  return !!PCMT_NA_STAGE && r.region === 'NA' && t >= PCMT_NA_STAGE.start && (PCMT_NA_STAGE.end == null || t < PCMT_NA_STAGE.end);
-}
+// NA deck stages (Dec 27 2026): dates, transfer window, transfers and scoring come from the backend's Seasons tab through
+// league.js (window.PCMT_STAGES, where the rules are explained). The group stage below stands in when it isn't there (the canvas).
+var PCMT_ST = window.PCMT_STAGES || (function () {
+  var G = { id: 'group', name: 'Group stage', start: Date.parse('2026-11-18T03:00:00Z'), end: null, open: null, lock: Date.parse('2026-11-22T02:00:00Z'), transfers: null, scoring: 'b2', atLock: true };
+  return {
+    list: [G], of: function (r) { return r.region === 'NA' && Date.parse(r.start) >= G.start ? G : null; }, end: function () { return null; }, count: function () { return 2; },
+    state: function (t) { return { locked: t >= G.lock, until: null, lockAt: G.lock, stage: G }; }, now: function (t) { return t >= G.start ? G : null; },
+    block: function (t) { var b = pcmtMondayStart(t); return { b: b, e: pcmtWeekEnd(b), weeks: 1 }; }, label: function () { return 'the Group stage'; }, rule: function () { return 'Each player scores their best 2 games'; },
+    best: function (g, n) { var l = g.slice().sort(function (a, b) { return b.pts - a.pts || a.t - b.t; }).slice(0, n), sum = 0; l.forEach(function (x) { sum += x.pts; }); return { list: l, base: sum, pts: sum }; }
+  };
+})();
+function pcmtInNaStage(r) { return !!PCMT_ST.of(r); }
 // One-time region switch (Nov 17 2026): once a player answers the switch window (tools/league.js), their account keeps
 // to one region (window.PCMT_REGION_PICK = { region, from, switched }) and only that region's players can join the deck.
 function pcmtPickRegion() { return null; }   // (the one-time switch was replaced by two decks, Nov 17 2026)
-// New users (Nov 22 2026): an account made after the stage lock gets its own NA lock, 5 days after sign-up
-// (league.js sets window.PCMT_MY_STAGE_LOCK; setup/new-users.sql does the same for Credits).
-function pcmtMyStageLock() { var S = PCMT_NA_STAGE, mine = +(window.PCMT_MY_STAGE_LOCK || 0); return S ? Math.max(S.lock, mine) : 0; }
-function pcmtNaStageOn(now) { var S = PCMT_NA_STAGE; return !!S && now >= pcmtMyStageLock() && (S.end == null || now < S.end); }
+// NA decks right now: { locked, until, lockAt, stage }, or null between stages. A new user's own lock is in there
+// (5 days after sign-up when they joined after the stage's lock).
+function pcmtNaState(now) { return PCMT_ST.state(now, window.PCMT_LEAGUE ? window.PCMT_LEAGUE.joined : null); }
+function pcmtNaStageOn(now) { var st = pcmtNaState(now); return !!st && st.locked; }
 // The lock for a deck of this region (null = empty deck): the stage's for NA (and for an empty deck before the stage
 // locks), else null (the weekly lock applies).
 function pcmtStageLock(now, region) {
-  var S = PCMT_NA_STAGE;
-  if (!S || region === 'EMEA' || (S.end != null && now >= S.end)) return null;
-  var lk = pcmtMyStageLock();
-  if (now < lk) return { locked: false, until: null, lockAt: lk, stage: true };
-  return region === 'NA' ? { locked: true, until: S.end, lockAt: lk, stage: true } : null;
+  var st = region === 'EMEA' ? null : pcmtNaState(now);
+  return st && (!st.locked || region === 'NA') ? st : null;
 }
-// { <player id>: sum of their two best stage series that started before upTo }
+// Every player's games in a stage that started before upTo: { <player id>: [{ t, r, pts }] }
 var pcmtStageCache = {};
-function pcmtStageBest(upTo) {
-  var key = PCMT_RESULTS.length + ':' + PCMT_RESULTS.filter(function (r) { return Date.parse(r.start) < upTo; }).length;
-  if (pcmtStageCache.key === key) return pcmtStageCache.out;
-  var lists = {}, out = {};
-  PCMT_RESULTS.forEach(function (r) {
-    if (!pcmtInNaStage(r) || Date.parse(r.start) >= upTo) return;
+function pcmtStageAll(S, upTo) {
+  var res = PCMT_RESULTS.filter(function (r) { return Date.parse(r.start) < upTo; }), key = S.id + ':' + PCMT_RESULTS.length + ':' + res.length;
+  if (pcmtStageCache[key]) return pcmtStageCache[key];
+  var out = {};
+  res.forEach(function (r) {
+    if (PCMT_ST.of(r) !== S) return;
     var sp = pcmtSeriesPoints(r);
-    Object.keys(sp).forEach(function (k) { (lists[k] || (lists[k] = [])).push(sp[k]); });
+    Object.keys(sp).forEach(function (k) { (out[k] || (out[k] = [])).push({ t: Date.parse(r.start), r: r, pts: sp[k] }); });
   });
-  Object.keys(lists).forEach(function (k) { var a = lists[k].sort(function (x, y) { return y - x; }); out[k] = (a[0] || 0) + (a.length > 1 ? a[1] : 0); });
-  pcmtStageCache = { key: key, out: out };
+  return (pcmtStageCache[key] = out);
+}
+// { <player id>: points } in a stage before upTo: their best 2, 3 or 4 games, or every game, as the stage says.
+function pcmtStageBest(S, upTo) {
+  var all = pcmtStageAll(S, upTo), out = {};
+  Object.keys(all).forEach(function (k) { out[k] = PCMT_ST.best(all[k], PCMT_ST.count(S)).base; });
   return out;
 }
-// NA Stage 1 card number: hovering it opens a window with the player and their two best stage series (K/D/A, points).
-function pcmtStageGames(id, upTo) {
-  var out = [];
-  PCMT_RESULTS.forEach(function (r) {
-    if (!pcmtInNaStage(r) || Date.parse(r.start) >= upTo || !(r.stats || {})[id]) return;
-    var sp = pcmtSeriesPoints(r);
-    if (sp[id] == null) return;
-    out.push({ r: r, pts: sp[id], s: r.stats[id] });
+// Adds what each player's stage totals grew by between b and e to pts.
+function pcmtStageGrowth(pts, b, e) {
+  PCMT_ST.list.forEach(function (S) {
+    var s0 = pcmtStageBest(S, b), s1 = pcmtStageBest(S, e);
+    Object.keys(s1).forEach(function (k) { var d = s1[k] - (s0[k] || 0); if (d) pts[k] = (pts[k] || 0) + d; });
   });
-  return out.sort(function (a, b) { return b.pts - a.pts || Date.parse(a.r.start) - Date.parse(b.r.start); }).slice(0, 2);
 }
+// The games a player's number is made of, before upTo. mine: only games played while they were in your deck. In a stage where
+// a game scores for the deck you had when it started, that's what a card in your deck shows; the store shows every game.
+function pcmtStageGames(S, id, upTo, mine) {
+  var own = mine && !S.atLock && window.PCMT_LEAGUE && window.PCMT_LEAGUE.myStageGames ? window.PCMT_LEAGUE.myStageGames(S) : null;
+  var list = ((own || pcmtStageAll(S, upTo))[id] || []).filter(function (g) { return g.t < upTo; }), n = PCMT_ST.count(S);
+  if (n === Infinity) { var k = PCMT_ST.block(upTo, 'NA'); list = list.filter(function (g) { return g.t >= k.b && g.t < k.e; }); }
+  return PCMT_ST.best(list, n).list.map(function (g) { return { r: g.r, pts: g.pts, s: (g.r.stats || {})[id] || [] }; });
+}
+// A deck card's or a store player's number and the games behind it: hovering it opens a window with them (K/D/A, points).
 (function () {
   var pop = null, cur = null;
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1951,12 +1955,13 @@ function pcmtStageGames(id, upTo) {
   function html(id, mode) {
     var p = null; PCMT_PLAYERS.forEach(function (x) { if (x.id === id) p = x; });
     if (!p) return '';
-    var week = mode === 'week' || !PCMT_NA_STAGE;
-    var logo = PCMT_LOGOS[p.team], games = week ? weekGames(id, Date.now()) : pcmtStageGames(id, Date.now()), tot = 0;
+    var S = mode === 'week' ? null : PCMT_ST.now(Date.now()), week = !S, n = S ? PCMT_ST.count(S) : 0, mine = mode !== 'stage' && S && !S.atLock && window.PCMT_LEAGUE && window.PCMT_LEAGUE.signedIn;
+    var span = S && PCMT_ST.block(Date.now(), 'NA').weeks === 2 ? 'these 2 gameweeks' : 'this gameweek';
+    var logo = PCMT_LOGOS[p.team], games = week ? weekGames(id, Date.now()) : pcmtStageGames(S, id, Date.now(), mine), tot = 0;
     var h = '<div class="hd">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span class="code">' + esc(p.team) + '</span>') +
       '<div><div class="nm">' + esc(p.name) + '</div><div class="tm">' + esc(PCMT_TEAM_NAMES[p.team] || p.team) + '</div></div></div>' +
-      '<div class="lb">' + (week ? 'This gameweek' : esc(PCMT_NA_STAGE.name) + ' · best two series') + '</div>';
-    if (!games.length) return h + '<div class="none">' + (week ? 'No series this gameweek yet.' : 'No ' + esc(PCMT_NA_STAGE.name) + ' series yet.') + '</div>';
+      '<div class="lb">' + (week ? 'This gameweek' : esc(S.name) + ' · ' + (n === Infinity ? span : 'best ' + n + ' games') + (mine ? ' · in your deck' : '')) + '</div>';
+    if (!games.length) return h + '<div class="none">' + (week ? 'No series this gameweek yet.' : mine ? 'No games yet while in your deck.' : n === Infinity ? 'No games ' + span + ' yet.' : 'No games in this stage yet.') + '</div>';
     games.forEach(function (g) {
       var opp = g.r.a === p.team ? g.r.b : g.r.b === p.team ? g.r.a : (g.r.a + ' / ' + g.r.b), won = g.r.winner === p.team;
       var d = new Date(g.r.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1964,7 +1969,7 @@ function pcmtStageGames(id, upTo) {
       h += '<div class="g"><span class="vs">vs ' + esc(opp) + '</span><span class="kda"><small>K / D / A</small>' + (+g.s[0] || 0) + ' / ' + (+g.s[1] || 0) + ' / ' + (+g.s[2] || 0) + '</span>' +
         '<span class="pt">' + pcmtNum(g.pts) + '</span><span class="dt">' + esc(d) + (g.r.winner ? ' · ' + (won ? 'Won' : 'Lost') : '') + '</span></div>';
     });
-    return h + '<div class="tot"><span>' + (week ? 'Gameweek total' : 'Stage total') + '</span><span>' + pcmtNum(tot) + '</span></div>';
+    return h + '<div class="tot"><span>' + (week ? 'Gameweek total' : n === Infinity ? 'Total' : 'Stage total') + '</span><span>' + pcmtNum(tot) + '</span></div>';
   }
   function place(el) {
     var r = el.getBoundingClientRect(), w = pop.offsetWidth, hgt = pop.offsetHeight, m = 10;
@@ -2104,10 +2109,7 @@ class Component extends DCLogic {
         var sp = pcmtSeriesPoints(r);
         Object.keys(sp).forEach(function (k) { pts[k] = (pts[k] || 0) + sp[k]; });
       });
-      if (PCMT_NA_STAGE) {
-        var s0 = pcmtStageBest(wb), s1 = pcmtStageBest(e);
-        Object.keys(s1).forEach(function (k) { var d = s1[k] - (s0[k] || 0); if (d) pts[k] = (pts[k] || 0) + d; });
-      }
+      pcmtStageGrowth(pts, wb, e);
       var best = 0, id = null;
       ids.forEach(function (x) { if ((pts[x] || 0) > best) { best = pts[x]; id = x; } });
       if (id) val = { id: id, when: i === 1 ? 'Last gameweek' : 'Week of ' + new Date(wb).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) };
@@ -2117,13 +2119,17 @@ class Component extends DCLogic {
     return val;
   }
 
-  // NA deck during the stage: a card shows the player's stage total (their two best series so far), not this gameweek's.
+  // An NA deck during a stage: a card shows what the player has scored in it so far (their best games, or this gameweek's or
+  // these 2 gameweeks' games, as the stage says), not the plain gameweek total.
   stageCards() {
-    var S = PCMT_NA_STAGE, now = (this.state && this.state.now) || Date.now();
-    return !this.props.samplePoints && !!S && this.state && this.state.deckRegion === 'NA' && now >= S.start && (S.end == null || now < S.end);
+    var now = (this.state && this.state.now) || Date.now();
+    return !this.props.samplePoints && !!(this.state && this.state.deckRegion === 'NA') && !!PCMT_ST.now(now);
   }
   cardPoints(id) {
-    return this.stageCards() ? pcmtStageBest((this.state && this.state.now) || Date.now())[id] || 0 : this.weekPoints(id);
+    if (!this.stageCards()) return this.weekPoints(id);
+    var now = (this.state && this.state.now) || Date.now(), sum = 0;
+    pcmtStageGames(PCMT_ST.now(now), id, now, true).forEach(function (g) { sum += g.pts; });
+    return sum;
   }
 
   _pageWillUnmount() {
@@ -2595,7 +2601,7 @@ class Component extends DCLogic {
         if (!isPicked) {
           if (pcmtPickRegion() && pcmtRegions(p)[0] !== pcmtPickRegion()) reason = pcmtPickRegion() + ' only';
           else if (weekLocked) reason = 'Locked';
-          else if (!(s.switchOpen && !s.saved) && naStageOn && pcmtRegions(p)[0] === 'NA') reason = PCMT_NA_STAGE.name + ' locked';
+          else if (!(s.switchOpen && !s.saved) && naStageOn && pcmtRegions(p)[0] === 'NA') reason = pcmtNaState(nowT).stage.name + ' locked';
           else if (!(s.switchOpen && !s.saved) && regWk.locked && pcmtRegions(p)[0] === 'EMEA') reason = 'Locked';
           else if (PCMT_TWIN[p.id] && pickedIds.indexOf(PCMT_TWIN[p.id]) >= 0) reason = p.name + ' in deck';
           else if (deckRegion && pcmtRegions(p)[0] !== deckRegion) reason = deckRegion + ' deck';
@@ -2763,9 +2769,9 @@ class Component extends DCLogic {
       return n > 0 ? n + ' ' + r.label.toLowerCase() : null;
     }).filter(Boolean);
     var openWildAll = PCMT_WILD - wildFilled;
-    if (weekLocked && wk.stage) statusText = 'NA decks are locked for ' + PCMT_NA_STAGE.name + (wk.until ? ' until ' + pcmtWhen(wk.until) : '') + '. Each player scores their two best ' + PCMT_NA_STAGE.name + ' games.';
+    if (weekLocked && wk.stage) statusText = 'NA decks are locked for ' + PCMT_ST.label(wk.stage) + (wk.until ? ' until ' + pcmtWhen(wk.until) : '') + '. ' + PCMT_ST.rule(wk.stage) + '.';
     else if (weekLocked) statusText = wk.tuesdayGame ? 'Gameweek locked. Deck changes reopen once Tuesday\'s game is over and its result is in.' : 'Gameweek locked. Deck changes reopen ' + pcmtWhen(wk.until) + '.';
-    else if (s.saved) statusText = 'Deck locked in. Edits are open until ' + (wk.lockAt ? pcmtWhen(wk.lockAt) : 'the next match') + '.';
+    else if (s.saved) statusText = 'Deck locked in. Edits are open until ' + (wk.lockAt ? pcmtWhen(wk.lockAt) : 'the next match') + '.' + (wk.stage && !wk.stage.atLock ? ' Each game scores for the deck you have locked in when it starts.' : '');
     else if (missing.length) statusText = 'No points until every role is filled. Still need: ' + missing.join(', ') + '.';
     else if (need > 0) statusText = 'Every role is filled. Pick ' + openWildAll + ' more wildcard' + (openWildAll === 1 ? '' : 's') + ' to complete your deck.';
     else if (!iglPlayer) statusText = 'Click the crown, then pick a card to make your IGL.';
@@ -2830,9 +2836,6 @@ class Component extends DCLogic {
       }),
       // NA / EMEA deck toggle (two decks, Nov 17 2026), and the total and rank for the deck on show.
       deckNaOn: (s.deckRegion || 'NA') === 'NA', deckEmeaOn: s.deckRegion === 'EMEA',
-      naLockWord: window.PCMT_MY_STAGE_LOCK ? 'Your NA deck locks' : 'NA decks lock',
-      naLockWhen: window.PCMT_MY_STAGE_LOCK ? pcmtWhen(window.PCMT_MY_STAGE_LOCK) : new Date(PCMT_NA_STAGE.lock).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/, (\d{1,2}:\d\d)/, ' at $1') + ' EST',
-      naLockStay: window.PCMT_MY_STAGE_LOCK ? 's' : '',
       deckNaBg: (s.deckRegion || 'NA') === 'NA' ? '#13292b' : 'transparent', deckEmeaBg: s.deckRegion === 'EMEA' ? '#13292b' : 'transparent',
       deckNaBorder: (s.deckRegion || 'NA') === 'NA' ? '#a5dcdd' : '#3a4f53', deckEmeaBorder: s.deckRegion === 'EMEA' ? '#a5dcdd' : '#3a4f53',
       deckNaColor: (s.deckRegion || 'NA') === 'NA' ? '#eaf4f4' : '#93a9aa', deckEmeaColor: s.deckRegion === 'EMEA' ? '#eaf4f4' : '#93a9aa',
@@ -2841,13 +2844,12 @@ class Component extends DCLogic {
       deckToNA: function () { self.switchDeckRegion('NA'); },
       deckToEMEA: function () { self.switchDeckRegion('EMEA'); },
       deckRegionLabel: (s.deckRegion || 'NA') + ' deck',
-      naLockText: new Date(PCMT_NA_STAGE.lock).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/, (\d{1,2}:\d\d)/, ' at $1') + ' EST',
       league: (window.PCMT_LEAGUE_VALS_BY_REGION && window.PCMT_LEAGUE_VALS_BY_REGION[s.deckRegion || 'NA']) || { total: '0', rank: '\u2014', rankLabel: (s.deckRegion || 'NA') + ' rank \u2014' },
       weekLocked: weekLocked, weekOpen: !weekLocked,
-      lockNote: weekLocked ? (wk.stage ? (wk.until ? 'Locked until ' + pcmtWhen(wk.until) : 'Locked for ' + PCMT_NA_STAGE.name) : wk.until ? 'Locked until ' + pcmtWhen(wk.until) : 'Locked until Tuesday\'s result is in') : '',
+      lockNote: weekLocked ? (wk.stage ? (wk.until ? 'Locked until ' + pcmtWhen(wk.until) : 'Locked for ' + PCMT_ST.label(wk.stage)) : wk.until ? 'Locked until ' + pcmtWhen(wk.until) : 'Locked until Tuesday\'s result is in') : '',
       showCountdown: !weekLocked && !!nextLock,
       countdown: nextLock ? pcmtCountdown(nextLock - Date.now()) : '',
-      countdownTitle: nextLock ? (wk.stage ? 'NA decks lock ' + pcmtWhen(nextLock) + ' for all of ' + PCMT_NA_STAGE.name : 'Decks lock ' + pcmtWhen(nextLock) + ' for the gameweek') : '',
+      countdownTitle: nextLock ? (wk.stage ? 'NA decks lock ' + pcmtWhen(nextLock) + ' for ' + PCMT_ST.label(wk.stage) : 'Decks lock ' + pcmtWhen(nextLock) + ' for the gameweek') : '',
       lockTitle: weekLocked ? 'Deck locked' : 'Deck open for changes',
       actionsDisabled: weekLocked,
       actionOpacity: weekLocked ? 0.4 : 1,

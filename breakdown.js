@@ -1,8 +1,8 @@
 // Deck Breakdown (deck-breakdown.html): every player in The Deck's store, ranked by the points they've scored for decks,
 // with their two best games. A game opens its scoring table (every event, map by map); a map opens that map's table.
 // The scoring is league.js's (PCMT_LEAGUE.seriesBreakdown, the same rules decks are scored with), so every number here
-// adds up to what a deck earns. A player's points: every series counts, except NA Stage 1 series, where a player's two
-// best series count (the stage rule).
+// adds up to what a deck earns. A player's points: every series counts, except in an NA stage that counts each player's best
+// 2, 3 or 4 games (backend Seasons tab, window.PCMT_STAGES).
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -52,16 +52,17 @@
   function build() {
     var results = window.PCMT_RESULTS || [], games = {};
     results.forEach(function (r) {
-      var sp = L.seriesPoints(r), stage = L.inNaStage(r);
+      var sp = L.seriesPoints(r), stage = window.PCMT_STAGES.of(r);
       Object.keys(sp).forEach(function (id) { (games[id] = games[id] || []).push({ r: r, pts: sp[id], stage: stage }); });
     });
     ui.rows = { NA: [], EMEA: [] };
     L.players.forEach(function (p) {
       if (!inStore(p)) return;
       var rg = regionOf(p), list = (games[p.id] || []).filter(function (g) { return (g.r.region === 'EMEA' ? 'EMEA' : 'NA') === rg; });
-      // every series counts, except NA Stage 1, where the two best stage series count
-      var stage = list.filter(function (g) { return g.stage; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 2);
-      var total = list.filter(function (g) { return !g.stage; }).reduce(function (t, g) { return t + g.pts; }, 0) + stage.reduce(function (t, g) { return t + g.pts; }, 0);
+      // each NA stage counts as it says (best 2, 3 or 4 games, or all of them); outside the stages every series counts
+      var total = 0, by = {};
+      list.forEach(function (g) { if (g.stage) (by[g.stage.id] = by[g.stage.id] || { S: g.stage, games: [] }).games.push({ t: Date.parse(g.r.start), pts: g.pts }); else total += g.pts; });
+      Object.keys(by).forEach(function (k) { total += window.PCMT_STAGES.best(by[k].games, window.PCMT_STAGES.count(by[k].S)).base; });
       var best = list.slice().sort(function (a, b) { return b.pts - a.pts || Date.parse(b.r.start) - Date.parse(a.r.start); }).slice(0, 2);
       ui.rows[rg].push({ p: p, total: Math.round(total * 10) / 10, best: best, played: list.length });
     });
@@ -91,7 +92,7 @@
     var list = ui.rows[ui.region], q = ui.q.trim().toLowerCase();
     var shown = list.filter(function (x) { return !q || x.p.name.toLowerCase().indexOf(q) >= 0 || String(x.p.team).toLowerCase().indexOf(q) >= 0 || String((TEAMS[x.p.team] || {}).name || '').toLowerCase().indexOf(q) >= 0; });
     document.querySelectorAll('[data-region]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-region') === ui.region ? 'true' : 'false'); });
-    $('bd-note').textContent = ui.region === 'NA' ? 'NA Season 4 · Stage 1: a player’s two best series count, like on The Deck.' : 'EMEA: every series counts.';
+    $('bd-note').textContent = ui.region === 'NA' ? 'NA Season 4 · ' + window.PCMT_STAGES.list.map(function (S) { var n = window.PCMT_STAGES.count(S); return S.name + ': ' + (n === Infinity ? 'every game counts' : 'each player’s best ' + n + ' games count'); }).join(' · ') + '.' : 'EMEA: every series counts.';
     $('bd-count').textContent = shown.length + ' of ' + list.length + ' players';
     $('bd-rows').innerHTML = shown.map(function (x) {
       var p = x.p, role = roleOf(p);
@@ -146,7 +147,7 @@
     var won = r.winner === x.p.team;
     $('bd-win-title').textContent = x.p.name + (m ? ' · ' + m.map : ' · vs ' + b.opp);
     $('bd-win-sub').innerHTML = esc((m ? 'Map ' + (mapIdx + 1) + ' of ' + x.p.team + ' vs ' + b.opp + (m.us == null ? '' : ' · ' + m.us + '–' + m.them) :
-      x.p.team + ' vs ' + b.opp + ' · ' + (won ? 'won' : 'lost') + (score ? ' (' + score + ')' : '')) + ' · ' + when(r) + (x.g.stage ? ' · NA Stage 1' : '')) +
+      x.p.team + ' vs ' + b.opp + ' · ' + (won ? 'won' : 'lost') + (score ? ' (' + score + ')' : '')) + ' · ' + when(r) + (x.g.stage ? ' · ' + esc(x.g.stage.name) : '')) +
       (r.url ? ' · <a href="' + esc(r.url) + '" target="_blank" rel="noopener">PCMT.gg</a>' : '');
     $('bd-win-body').innerHTML = tableHTML(b, mapIdx) +
       (m ? '<p class="bd-foot">Toxic rating, top ACS and KAST, ADR, the series score, 4Ks/5Ks and clutches count for the whole game.' + (b.mapStats ? '' : ' Assists and first bloods for each map aren’t in yet: they show in the game’s table.') + '</p>' +

@@ -105,7 +105,7 @@
   .db-split .bar span + span { background: var(--line2); color: var(--ink); }
   .db-split .bar span:last-child { flex: 1 1 auto; }
   .ev-list { display: flex; flex-direction: column; gap: 14px; }
-  .ss-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .ss-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; }
   .ss-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--chrome); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .ss-top { display: flex; align-items: center; gap: 12px; }
   .ss-top img { width: 34px; height: 34px; object-fit: contain; flex: none; }
@@ -128,6 +128,43 @@
   .ev-seeds select { width: 100%; }
   .ev details summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font: 600 13px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
   .ev details .sheet { max-height: 340px; margin-top: 8px; }
+  .sg-scroll { position: relative; overflow-x: auto; }
+  .sg-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+  .sg-table th, .sg-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; width: auto; }
+  .sg-table thead th { padding-top: 0; font-weight: 400; color: var(--dim); }
+  .sg-table tbody th { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .sg-table tbody tr:last-child > * { border-bottom: 0; }
+  .sg-table .btn { min-height: 44px; }
+  .sg-table th .sg-pill { display: block; width: fit-content; margin-top: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sel); color: var(--soft); }
+  .sg-table th .sg-pill.open { background: var(--warn-bg); color: var(--warn); }
+  .sg-table th .sg-pill.live { background: var(--good-bg); color: var(--good); }
+  .sg-set { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 12px 28px; padding-top: 18px; border-top: 1px solid var(--line); min-width: 0; }
+  .sg-set strong, .sg-line strong { font-size: 14px; font-weight: 600; }
+  .sg-set .who { margin: 4px 0 0; white-space: normal; max-width: none; }
+  .sg-full { flex: 1 1 100%; }
+  .sg-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .sg-opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line2); border-radius: 8px; background: var(--field); cursor: pointer; font-size: 14px; }
+  .sg-opt:hover { border-color: var(--dim); }
+  .sg-opt:has(input:checked) { border-color: var(--accent); background: var(--sel); }
+  .sg-opt:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(165,220,221,.3); }
+  .sg-opt input { width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .sg-opt b { display: block; font-weight: 600; }
+  .sg-opt small { display: block; font-size: 12px; line-height: 1.4; color: var(--dim); }
+  .sg-line { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .sg-line p { margin: 0; font-size: 13px; }
+  .sg-tl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 14px; align-items: center; font-size: 13px; color: var(--soft); }
+  .sg-tl:empty { display: none; }
+  .sg-lane { position: relative; height: 38px; border-radius: 8px; background: var(--field); overflow: hidden; }
+  .sg-lane span { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; color: #000; background: #a5dcdd; }
+  .sg-lane.win span { background: #f5d76e; }
+  .sg-ticks { position: relative; height: 18px; font-size: 12px; color: var(--dim); }
+  .sg-ticks span { position: absolute; top: 0; white-space: nowrap; }
+  @media (max-width: 760px) {   /* phones: each stage is a block with its own labels */
+    .sg-table { min-width: 0; } .sg-table, .sg-table tbody, .sg-table tr, .sg-table th, .sg-table td { display: block; } .sg-table thead { display: none; }
+    .sg-table tbody > tr > * { padding: 4px 0; border: 0; } .sg-table tbody tr { padding: 14px 0; border-bottom: 1px solid var(--line); } .sg-table tbody tr:last-child { border-bottom: 0; }
+    .sg-table td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--dim); }
+  }
+  @media (max-width: 760px) { .sg-set, .sg-tl { grid-template-columns: minmax(0, 1fr); } .sg-set .field, .sg-set .field input[type=datetime-local] { width: 100%; box-sizing: border-box; } }
   .chk-line { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--soft); }
   .chk-line input { width: 18px; height: 18px; accent-color: var(--accent); }
   .sb-game { display: block; margin: 0 0 14px; max-width: 520px; }
@@ -578,18 +615,65 @@
         <p class="msg" id="ss-msg" role="status" aria-live="polite"></p>
         <div class="ss-list" id="ss-list"></div>
       </section>
-      <form class="panel" id="se-form" autocomplete="off" novalidate>
-        <h2 class="db-h">NA Stage 1 · decks</h2>
-        <p class="who" id="se-pcmt"></p>
-        <div class="sb-row">
-          <label class="field"><span class="kicker">Starts (first game that counts, EST)</span><input id="se-start" type="datetime-local"></label>
-          <label class="field"><span class="kicker">NA decks lock (EST)</span><input id="se-lock" type="datetime-local"></label>
-          <label class="field"><span class="kicker">Ends (EST, empty = not set)</span><input id="se-end" type="datetime-local"></label>
+      <section class="panel" aria-labelledby="sg-h">
+        <div class="db-head" style="justify-content: space-between; align-items: center"><h2 class="db-h" id="sg-h">NA deck stages</h2><button type="button" class="btn ghost" id="sg-add">Add a stage</button></div>
+        <div class="sg-scroll"><table class="sg-table">
+          <thead><tr><th scope="col">Stage</th><th scope="col">Points count</th><th scope="col">Transfer window</th><th scope="col">Transfers</th><th scope="col">Scoring</th><th scope="col"><span class="sr-only">Edit</span></th></tr></thead>
+          <tbody id="sg-rows"></tbody>
+        </table></div>
+        <p class="who" id="sg-saved"></p>
+      </section>
+      <form class="panel" id="sg-form" autocomplete="off" novalidate aria-labelledby="sg-fh">
+        <div><h2 class="db-h" id="sg-fh">Stage settings</h2><p class="who" id="sg-note"></p></div>
+        <label class="field" style="max-width: 320px"><span class="kicker">Stage name</span><input id="sg-name" type="text" maxlength="40"></label>
+        <div class="sg-set" role="group" aria-labelledby="sg-g1">
+          <div><strong id="sg-g1">Stage dates</strong><p class="who">Games played between these dates count for points.</p></div>
+          <div class="sb-row">
+            <label class="field"><span class="kicker">Start</span><input id="sg-start" type="datetime-local"></label>
+            <label class="field"><span class="kicker">End</span><input id="sg-end" type="datetime-local"></label>
+            <label class="chk-line"><input type="checkbox" id="sg-tbd"> End date TBD</label>
+            <p class="who sg-full" id="sg-tbd-note">The stage keeps running with this scoring until you enter an end date or the next stage starts.</p>
+            <label class="chk-line sg-full"><input type="checkbox" id="sg-groups"> Late group games count here, even after the end date</label>
+          </div>
         </div>
-        <div class="sb-row"><button class="btn" id="se-save" type="submit">Save stage dates</button></div>
-        <p class="who" id="se-now"></p>
-        <p class="msg" id="se-msg" role="status" aria-live="polite"></p>
+        <div class="sg-set" role="group" aria-labelledby="sg-g2">
+          <div><strong id="sg-g2">Transfer window</strong><p class="who">Decks are open for the whole window and lock when it closes.</p></div>
+          <div class="sb-row">
+            <label class="field"><span class="kicker">Opens</span><input id="sg-open" type="datetime-local"></label>
+            <label class="field"><span class="kicker">Closes, decks lock</span><input id="sg-lock" type="datetime-local"></label>
+          </div>
+        </div>
+        <div class="sg-set" role="group" aria-labelledby="sg-g3">
+          <div><strong id="sg-g3">Transfers allowed</strong><p class="who">For the whole window. Each new player brought in uses one.</p></div>
+          <div class="sb-row">
+            <label class="field"><span class="kicker">Transfers</span><input id="sg-count" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="No limit" style="width: 130px"></label>
+            <label class="chk-line"><input type="checkbox" id="sg-unl"> Unlimited</label>
+          </div>
+        </div>
+        <div class="sg-set" role="group" aria-labelledby="sg-g4">
+          <div><strong id="sg-g4">How points are counted</strong><p class="who">Applies to every deck in this stage.</p></div>
+          <div class="sg-opts" role="radiogroup" aria-labelledby="sg-g4" id="sg-modes"></div>
+        </div>
+        <div class="sg-line">
+          <strong>How the dates line up</strong>
+          <div class="sg-tl" id="sg-tl" aria-hidden="true"></div>
+          <p id="sg-sum" aria-live="polite"></p>
+        </div>
+        <div class="sb-row" style="align-items: center">
+          <button class="btn" id="sg-save" type="submit">Save stage</button>
+          <button class="btn ghost" id="sg-undo" type="button">Undo changes</button>
+          <button class="btn ghost" id="sg-del" type="button" hidden>Delete stage</button>
+          <p class="msg" id="sg-msg" role="status" aria-live="polite" style="margin: 0"></p>
+        </div>
       </form>
+      <section class="panel" aria-labelledby="sg-dh" id="sg-decks">
+        <div class="db-head" style="justify-content: space-between; align-items: center"><h2 class="db-h" id="sg-dh">Decks</h2><button type="button" class="btn ghost" id="sg-csv">Download decks (CSV)</button></div>
+        <p class="who" id="sg-kept"></p>
+        <div class="sg-scroll"><table class="sg-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Manager</th><th scope="col">Deck</th><th scope="col">IGL</th><th scope="col">Points</th></tr></thead>
+          <tbody id="sg-drows"></tbody>
+        </table></div>
+      </section>
     </section>
 
     <!-- ===== Pick'ems ===== -->
@@ -2695,9 +2779,9 @@
     // Coming up: the next games, and the deck locks
     var now = Date.now(), games = (window.PCMT_MATCHES || []).filter(function (m) { return Date.parse(m.start) > now - 3 * 3600e3; })
       .sort(function (a, b) { return Date.parse(a.start) - Date.parse(b.start); }).slice(0, 6);
-    var S = window.PCMT_SEASON && window.PCMT_SEASON.naStage, emea = L.nextWeekLock ? L.nextWeekLock(now) : null, lines = [];
-    if (S && S.lock > now) lines.push('<li><span>NA decks lock</span><b>' + esc(etWhen(S.lock)) + '</b></li>');
-    else if (S && (!S.end || now < S.end)) lines.push('<li><span>NA decks</span><b>Locked for Stage 1' + (S.end ? ' until ' + esc(etWhen(S.end)) : '') + '</b></li>');
+    var na = window.PCMT_STAGES.state(now, null), emea = L.nextWeekLock ? L.nextWeekLock(now) : null, lines = [];
+    if (na && !na.locked) lines.push('<li><span>NA decks lock</span><b>' + esc(etWhen(na.lockAt)) + '</b></li>');
+    else if (na) lines.push('<li><span>NA decks</span><b>Locked ' + (na.until ? 'until ' + esc(etWhen(na.until)) : 'for ' + esc(window.PCMT_STAGES.label(na.stage))) + '</b></li>');
     if (emea) lines.push('<li><span>EMEA decks lock</span><b>' + esc(etWhen(emea)) + '</b></li>');
     games.forEach(function (m) { lines.push('<li><span>' + esc(m.a + ' vs ' + m.b) + ' <span class="who">' + esc(m.region || '') + ' · Bo' + esc(m.bo || 3) + (m.extra ? ' · added here' : '') + '</span></span><b>' + esc(etWhen(Date.parse(m.start))) + '</b></li>'); });
     if ($('db-next')) $('db-next').innerHTML = lines.join('') || '<li><span class="who">No games on the schedule.</span></li>';   // (panel replaced by PCMT.gg sync, Nov 26 2026)
@@ -2908,10 +2992,10 @@
     drawUsers();
   });
 
-  // ---------- Season (NA stage dates, site_settings 'na_stage') ----------
+  // ---------- Seasons (NA deck stages in site_settings 'na_stages', and PCMT.gg's seasons) ----------
   var seasonRow = null, seasonErr = '';
   function loadSeason() {
-    return L.api('/rest/v1/site_settings?select=value,updated_at,updated_by&key=eq.na_stage').then(function (r) { seasonRow = (r || [])[0] || null; seasonErr = ''; })
+    return L.api('/rest/v1/site_settings?select=value,updated_at,updated_by&key=eq.na_stages').then(function (r) { seasonRow = (r || [])[0] || null; seasonErr = ''; })
       .catch(function (e) { seasonRow = null; seasonErr = e.message; });
   }
   // Every active (not finished) NA and EMEA season on PCMT.gg, read live with the Schedule tab's PCMT.gg events: dates,
@@ -2944,41 +3028,172 @@
           '</tbody></table>' : '<p class="who">No games on PCMT.gg yet.</p>') +
         '<a href="https://pcmt.gg/events/' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener">Open on PCMT.gg</a></article>';
     }).join('');
-    // NA Stage 1: what PCMT.gg says, next to the dates the site uses
-    var na = EV.list.filter(function (e) { return evRegion(e) === 'NA'; }).sort(function (a, b) { return b.season - a.season; })[0];
-    var ng = na ? (EV.games[na.id] || []).slice().sort(function (a, b) { return Date.parse(a.date) - Date.parse(b.date); }) : [];
-    if ($('se-pcmt')) $('se-pcmt').textContent = ng.length ? 'PCMT.gg: ' + (na.name || na.id) + '\'s first game is ' + etWhen(Date.parse(ng[0].date)) + ' EST' +
-      (ng[ng.length - 1] ? ', last one scheduled ' + etWhen(Date.parse(ng[ng.length - 1].date)) + ' EST' : '') + '. Leave Starts empty to use the first game.' : '';
   }
   $('ss-refresh').addEventListener('click', function () { EV.loaded = false; loadEvents().then(drawActiveSeasons); drawActiveSeasons(); });
-  function drawSeason() {
-    var S = (window.PCMT_SEASON && window.PCMT_SEASON.naStage) || {};
-    $('se-start').value = toEtInput(S.start); $('se-lock').value = toEtInput(S.lock); $('se-end').value = S.end ? toEtInput(S.end) : '';
-    $('se-now').textContent = seasonRow ? 'Last saved ' + etWhen(Date.parse(seasonRow.updated_at)) + (NAMES[seasonRow.updated_by] ? ' by ' + NAMES[seasonRow.updated_by] : '') + '.' : 'Using the dates built into the site.';
-    if (seasonErr) { $('se-msg').className = 'msg err'; $('se-msg').textContent = seasonErr; }
+
+  // ---------- NA deck stages (site_settings 'na_stages'; the rules are in league.js, window.PCMT_STAGES) ----------
+  var ST = window.PCMT_STAGES, stAt = null, stForm = null, stDel = 0;   // stAt: the id being edited ('' = a new one)
+  var ST_MODES = [['w1', 'Every gameweek', 'Every game counts, added up every 7 days'], ['w2', 'Every 2 gameweeks', 'Every game counts, added up every 14 days'],
+    ['b2', 'Best 2 games', 'Each player’s 2 highest-scoring games'], ['b3', 'Best 3 games', 'Each player’s 3 highest-scoring games'], ['b4', 'Best 4 games', 'Each player’s 4 highest-scoring games']];
+  $('sg-modes').innerHTML = ST_MODES.map(function (m) { return '<label class="sg-opt"><input type="radio" name="sg-mode" value="' + m[0] + '"><span><b>' + m[1] + '</b><small>' + m[2] + '</small></span></label>'; }).join('');
+  function stWhen(t) { return new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function stDay(t) { return new Date(t).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }); }
+  function stFind(id) { return ST.list.filter(function (x) { return x.id === id; })[0] || null; }
+  function stStatus(x, now) {
+    var e = ST.end(x);
+    if (e != null && now >= e) return ['Finished', ''];
+    if (now < x.lock && (x.open == null || now >= x.open)) return ['Decks open', 'open'];
+    return now < x.start ? ['Not started', ''] : ['Live', 'live'];
   }
-  $('se-form').addEventListener('submit', function (e) {
+  function drawStages() {
+    var now = Date.now();
+    $('sg-rows').innerHTML = ST.list.map(function (x) {
+      var e = ST.end(x), s = stStatus(x, now), on = x.id === stAt;
+      return '<tr><th scope="row">' + esc(x.name) + '<span class="sg-pill ' + s[1] + '">' + s[0] + '</span></th><td data-l="Points count">' + esc(stWhen(x.start) + ' to ' + (e == null ? 'TBD' : stWhen(e))) + (x.end == null && e != null ? '<br><span class="who">when the next stage starts</span>' : '') + '</td>' +
+        '<td data-l="Transfer window">' + esc(x.open == null ? 'Until ' + stWhen(x.lock) : stWhen(x.open) + ' to ' + stWhen(x.lock)) + '</td><td data-l="Transfers">' + (x.transfers == null ? 'Unlimited' : x.transfers) + '</td>' +
+        '<td data-l="Scoring">' + esc(ST_MODES.filter(function (m) { return m[0] === x.scoring; })[0][1]) + '</td><td><button type="button" class="btn ghost" data-sg="' + esc(x.id) + '" aria-label="Edit ' + esc(x.name) + '"' + (on ? ' aria-current="true"' : '') + '>' + (on ? 'Editing' : 'Edit') + '</button></td></tr>';
+    }).join('');
+    $('sg-saved').textContent = seasonErr ? 'Couldn\'t read the saved stages: ' + seasonErr : seasonRow ? 'Last saved ' + etWhen(Date.parse(seasonRow.updated_at)) + (NAMES[seasonRow.updated_by] ? ' by ' + NAMES[seasonRow.updated_by] : '') + '.' : 'Nothing saved yet: this is the group stage built into the site.';
+  }
+  function stMsg(t, k) { $('sg-msg').className = 'msg' + (k ? ' ' + k : ''); $('sg-msg').textContent = t || ''; }
+  function stOpen(id) {
+    var x = stFind(id) || { id: '', name: '', start: null, end: null, open: null, lock: null, transfers: null, scoring: 'b2', groupGames: false };
+    stAt = x.id; stDel = 0; stForm = x;
+    $('sg-fh').textContent = x.id ? x.name + ' settings' : 'New stage';
+    $('sg-note').textContent = 'All times are Eastern.' + (x.atLock ? ' Every game in this stage scores for the deck that was saved when decks locked.' : ' A game scores for the deck locked in when that game starts.');
+    $('sg-name').value = x.name; $('sg-start').value = toEtInput(x.start); $('sg-end').value = toEtInput(x.end); $('sg-tbd').checked = x.end == null; $('sg-groups').checked = !!x.groupGames;
+    $('sg-open').value = toEtInput(x.open); $('sg-lock').value = toEtInput(x.lock); $('sg-unl').checked = x.transfers == null; $('sg-count').value = x.transfers == null ? '' : x.transfers;
+    [].forEach.call(document.getElementsByName('sg-mode'), function (r) { r.checked = r.value === x.scoring; });
+    $('sg-del').hidden = !x.id || x.start <= Date.now() || ST.list.length < 2; $('sg-del').textContent = 'Delete stage';
+    stMsg(''); stDraw(); drawStages(); drawStageDecks();
+  }
+  function stRead() {
+    var v = function (id) { return $(id).value ? fromEtInput($(id).value) : null; }, r = [].filter.call(document.getElementsByName('sg-mode'), function (x) { return x.checked; })[0];
+    return { id: stAt, name: $('sg-name').value.trim(), start: v('sg-start'), end: $('sg-tbd').checked ? null : v('sg-end'), tbd: $('sg-tbd').checked, open: v('sg-open'), lock: v('sg-lock'),
+      transfers: $('sg-unl').checked ? null : $('sg-count').value.trim(), scoring: r ? r.value : 'b2', atLock: !!(stForm && stForm.atLock), groupGames: $('sg-groups').checked };
+  }
+  function stProblem(f) {
+    var others = ST.list.filter(function (x) { return x.id !== f.id; }), first = !others.some(function (x) { return x.start < f.start; });
+    if (!f.name) return 'Give the stage a name.';
+    if (!f.start) return 'Enter the stage start.';
+    if (!f.tbd && !f.end) return 'Enter an end date, or tick End date TBD.';
+    if (f.end && f.end <= f.start) return 'The stage has to end after it starts.';
+    if (!f.lock || (!f.open && !first)) return 'Enter when the transfer window opens and closes.';
+    if (f.open && f.lock <= f.open) return 'The transfer window has to close after it opens.';
+    if (f.end && f.lock > f.end) return 'The transfer window has to close before the stage ends.';
+    if (f.transfers !== null && !/^\d{1,2}$/.test(f.transfers)) return 'Enter how many transfers (0 to 99), or tick Unlimited.';
+    var same = others.filter(function (x) { return x.start === f.start; })[0];
+    if (same) return same.name + ' starts at the same time. Pick another start.';
+    return '';
+  }
+  // The end this stage would have next to the others: its own, or the next stage's start.
+  function stEndOf(f) {
+    var next = ST.list.filter(function (x) { return x.id !== f.id && x.start > f.start; })[0];
+    return next && (f.end == null || next.start < f.end) ? next.start : f.end;
+  }
+  function stDraw() {
+    $('sg-end').disabled = $('sg-tbd').checked; $('sg-tbd-note').hidden = !$('sg-tbd').checked; $('sg-count').disabled = $('sg-unl').checked;
+    var f = stRead(), why = stProblem(f), DAY = 864e5, o = f.open || (f.lock && f.start ? Math.min(f.start, f.lock) - 5 * DAY : null), ok = f.start && f.lock && o && f.lock > o && (f.tbd || (f.end && f.end > f.start));
+    if (!ok) { $('sg-tl').innerHTML = ''; $('sg-sum').textContent = why; return; }
+    var e = stEndOf(f), a = Math.min(f.start, o) - DAY, z = Math.max(f.lock, e == null ? Math.max(f.start + 28 * DAY, f.lock + 10 * DAY) : e + DAY), pc = function (t) { return 100 * (t - a) / (z - a); }, used = [], stop = e == null ? z : e;
+    var ticks = [f.open, f.start, f.lock, e].filter(Boolean).sort(function (x, y) { return x - y; }).map(function (t) {
+      var p = pc(t); if (p >= 93 || used.some(function (u) { return Math.abs(u - p) < 6; })) return ''; used.push(p); return '<span style="left:' + p + '%">' + esc(stDay(t)) + '</span>'; }).join('');
+    var bar = function (from, to, text) { var w = pc(to) - pc(from); return '<span style="left:' + pc(from) + '%;width:' + w + '%">' + (w > 14 ? text : '') + '</span>'; };
+    $('sg-tl').innerHTML = '<span>Points count</span><div class="sg-lane">' + bar(f.start, stop, e == null ? 'Until you set an end date' : 'Stage') + '</div><span>Decks open</span><div class="sg-lane win">' + bar(o, f.lock, 'Transfers open') + '</div><span></span><div class="sg-ticks">' + ticks + '</div>';
+    if (why) { $('sg-sum').textContent = why; return; }
+    var from = Math.max(f.start, o), to = Math.min(f.lock, stop), now = Date.now(), t = 'Decks lock ' + stWhen(f.lock) + '. ';
+    t += to > from ? 'Games from ' + stDay(from) + ' to ' + stDay(to) + ' are played while decks are open, and they still count.' : f.lock <= f.start ? 'Decks are locked before the first game that counts.' : 'No games that count are played while decks are open.';
+    var prev = ST.list.filter(function (x) { return x.id !== f.id && x.start < f.start && (x.end == null || x.end > f.start); }).pop();
+    if (prev) t += ' ' + prev.name + ' stops when this one starts.';
+    if (stForm.id && stForm.start <= now) t += ' This stage has already started, so changes here also change the points for games already played.';
+    $('sg-sum').textContent = t;
+  }
+  // Reads what's saved first, so two people editing different stages don't undo each other.
+  function stStore(change, done) {
+    stMsg('Saving…'); $('sg-save').disabled = $('sg-del').disabled = true;
+    return loadSeason().then(function () {
+      if (seasonErr) throw new Error(seasonErr);
+      if (seasonRow) L.applyStages(seasonRow);
+      var iso = function (t) { return t ? new Date(t).toISOString() : null; };
+      var list = change(ST.list.slice()).map(function (x) { return { id: x.id, name: x.name, start: iso(x.start), end: iso(x.end), open: iso(x.open), lock: iso(x.lock), transfers: x.transfers == null ? null : +x.transfers, scoring: x.scoring, atLock: !!x.atLock, groupGames: !!x.groupGames }; });
+      return L.api('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: { key: 'na_stages', value: JSON.stringify({ stages: list }), updated_at: new Date().toISOString(), updated_by: L.myId } });
+    }).then(function (rows) {
+      seasonRow = (rows || [])[0] || seasonRow; L.applyStages(seasonRow); done(); drawDash(); keepStageDecks();
+    }).catch(function (e) { stMsg('Couldn\'t save: ' + e.message, 'err'); }).then(function () { $('sg-save').disabled = $('sg-del').disabled = false; });
+  }
+  $('sg-form').addEventListener('input', function () { stMsg(''); stDraw(); });
+  $('sg-form').addEventListener('change', stDraw);
+  $('sg-rows').addEventListener('click', function (e) { var b = e.target.closest('[data-sg]'); if (b) { stOpen(b.getAttribute('data-sg')); $('sg-name').focus(); } });
+  $('sg-add').addEventListener('click', function () { stOpen(''); $('sg-name').focus(); });
+  $('sg-undo').addEventListener('click', function () { stOpen(stAt); });
+  $('sg-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var msg = $('se-msg'), st = fromEtInput($('se-start').value), lk = fromEtInput($('se-lock').value), en = $('se-end').value ? fromEtInput($('se-end').value) : null;
-    msg.className = 'msg err';
-    if (!st && !$('se-start').value) {   // empty: the active NA season's first game on PCMT.gg
-      var na = (EV.list || []).filter(function (x) { return evRegion(x) === 'NA'; }).sort(function (a, b) { return b.season - a.season; })[0];
-      var first = na ? (EV.games[na.id] || []).map(function (m) { return Date.parse(m.date); }).filter(function (t) { return !isNaN(t); }).sort(function (a, b) { return a - b; })[0] : null;
-      if (first) st = first;
-    }
-    if (!st || !lk) { msg.textContent = 'Fill in the lock (and the start, if PCMT.gg has no NA games yet).'; return; }
-    if ($('se-end').value && !en) { msg.textContent = 'The end date isn\'t a date.'; return; }
-    if (en && en <= lk) { msg.textContent = 'The end has to be after the lock.'; return; }
-    var value = JSON.stringify({ start: new Date(st).toISOString(), lock: new Date(lk).toISOString(), end: en ? new Date(en).toISOString() : null });
-    $('se-save').disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
-    L.api('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: { key: 'na_stage', value: value, updated_at: new Date().toISOString(), updated_by: L.myId } }).then(function (rows) {
-      seasonRow = (rows || [])[0] || seasonRow;
-      window.PCMT_SEASON = { naStage: { start: st, lock: lk, end: en } };
-      msg.className = 'msg ok'; msg.textContent = 'Saved. The site uses these dates from the next page load. The Deck\'s notice follows them; update the guide\'s lock time if it moved.';
-      drawSeason(); drawDash();
-    }).catch(function (e2) { msg.className = 'msg err'; msg.textContent = 'Couldn\'t save: ' + e2.message; })
-      .then(function () { $('se-save').disabled = false; });
+    var f = stRead(), why = stProblem(f);
+    if (why) { stMsg(why, 'err'); return; }
+    if (!f.id) f.id = 'st' + Date.now().toString(36);
+    stStore(function (list) { return list.filter(function (x) { return x.id !== f.id; }).concat([f]); },
+      function () { stOpen(f.id); stMsg('Saved. The site uses it from the next page load.', 'ok'); });
   });
+  $('sg-del').addEventListener('click', function () {
+    if (!stDel) { stDel = 1; this.textContent = 'Delete ' + stForm.name + '?'; stMsg('Click again to delete it.'); return; }
+    var id = stAt; stStore(function (list) { return list.filter(function (x) { return x.id !== id; }); }, function () { stOpen(ST.list[ST.list.length - 1].id); stMsg('Stage deleted.', 'ok'); });
+  });
+  // ---------- every deck from a stage ----------
+  // Saves are never overwritten, so a stage's decks can always be worked out again. Once a stage is over, the first staff
+  // member to open the backend keeps a fixed copy (site_settings 'stage_decks_<id>'), and the stage is scored with that copy.
+  var sgKeeping = {};
+  function sgBoard(S) {
+    var na = {}; ((window.PCMT_STANDINGS_BY_REGION || {}).NA || []).forEach(function (r) { na[r.id] = true; });   // not the ones who only have an EMEA deck
+    var rows = L.managers().filter(function (id) { return na[id]; }).map(function (id) { return L.managerDeck(id, 'NA', S.id); }).filter(function (d) { return d && d.players.length; });
+    rows.sort(function (a, b) { return b.total - a.total || a.manager.localeCompare(b.manager); });
+    var rank = 0, last = null; rows.forEach(function (d, i) { if (d.total !== last) { rank = i + 1; last = d.total; } d.rank = rank; });
+    return rows;
+  }
+  function drawStageDecks() {
+    var S = stFind(stAt); $('sg-decks').hidden = !S; if (!S) return;
+    var rows = sgBoard(S), kept = L.kept(S), e = ST.end(S), over = e != null && Date.now() >= e;
+    $('sg-dh').textContent = S.name + ' decks'; $('sg-csv').disabled = !rows.length;
+    $('sg-kept').textContent = !rows.length ? 'No deck has counted in this stage yet.' : kept ? 'A fixed copy of every deck was kept ' + etWhen(kept.at) + '. The decks can\'t change any more. Points still update if a game\'s stats are corrected or a late game is played.' :
+      over ? (sgKeeping[S.id] || 'Keeping a fixed copy of every deck…') : 'Every deck is saved. A fixed copy is kept when the stage ends, so later team, role or price edits can\'t break them.';
+    $('sg-drows').innerHTML = rows.map(function (d) {
+      var igl = d.players.filter(function (p) { return p.igl; })[0];
+      return '<tr data-pcmt-manager="' + esc(d.id) + '" data-pcmt-region="NA" data-pcmt-board="' + esc(S.id) + '" data-pcmt-where="' + esc(S.name) + '"><td data-l="Rank">' + d.rank + '</td><th scope="row"><button type="button" class="pcmt-dk-open">' + esc(d.manager) + '</button></th><td data-l="Deck">' + esc(d.squad || '—') + '</td><td data-l="IGL">' + esc(igl ? igl.name : '—') + '</td><td data-l="Points">' + d.total + '</td></tr>';
+    }).join('');
+  }
+  // One row per manager and player: what they scored in every game that deck had them for, and which of it counts.
+  $('sg-csv').addEventListener('click', function () {
+    var S = stFind(stAt), n = ST.count(S), out = [], r1 = function (x) { return Math.round(x * 100) / 100; };
+    sgBoard(S).forEach(function (d) {
+      var g = L.stageGames(d.id, S.id);
+      d.players.concat(d.gone).forEach(function (p) {
+        var games = (g[p.id] || []).slice().sort(function (a, b) { return a.t - b.t; }), best = ST.best(games, n), all = 0;
+        games.forEach(function (x) { all += x.pts; });
+        out.push([S.name, d.rank, d.manager, d.squad, d.total, p.slot || 'earlier player', p.name, p.team, p.role, p.igl ? 'yes' : '', L.priceAt(p.id, S.lock), games.length, r1(all), r1(best.base), r1(p.pts),
+          games.map(function (x) { return x.r.a + ' vs ' + x.r.b + ' ' + new Date(x.t).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) + ': ' + r1(x.pts) + (best.list.indexOf(x) >= 0 ? ' (counts)' : ''); }).join('; '), p.id, d.id]);
+      });
+    });
+    csv('decks-' + S.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv', ['Stage', 'Rank', 'Manager', 'Deck', 'Deck total', 'Slot', 'Player', 'Team', 'Role', 'IGL', 'Price at lock', 'Games', 'Points in all games', 'Points that count', 'Points for the deck', 'Game by game', 'Player id', 'Manager id'], out);
+  });
+  // Runs when the backend opens. Also takes out managers who have deleted their account since.
+  function keepStageDecks() {
+    if (!L.managers().length || !(window.PCMT_RESULTS || []).length) return Promise.resolve();   // nothing loaded: don't keep an empty copy
+    return Promise.all(ST.list.map(function (S) {
+      var e = ST.end(S), had = L.kept(S), decks;
+      if (e == null || Date.now() < e) return null;
+      if (had) {
+        var here = {}, gone = false; L.managers().forEach(function (id) { here[id] = true; }); decks = {};
+        Object.keys(had.decks).forEach(function (id) { if (here[id]) decks[id] = had.decks[id]; else gone = true; });
+        if (!gone) return null;
+      } else decks = L.stageDecks(S);
+      var key = 'stage_decks_' + S.id, val = JSON.stringify({ at: had ? had.at : Date.now(), decks: decks });
+      return L.api('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { key: key, value: val, updated_at: new Date().toISOString(), updated_by: L.myId } })
+        .then(function () { L.applyKept([{ key: key, value: val }]); }, function (x) { sgKeeping[S.id] = 'Couldn\'t keep the copy: ' + x.message + '. It tries again the next time the backend opens.'; });
+    })).then(function () { if (stAt) drawStageDecks(); });
+  }
+  function drawSeason() {
+    if (stAt === null || (stAt && !stFind(stAt))) stOpen(ST.list[ST.list.length - 1].id); else drawStages();
+    drawStageDecks();
+  }
 
   // ---------- Pick'ems events ----------
   var PK_EVENTS = [], pkErr = '';
@@ -3311,7 +3526,7 @@
         openTab(TABS.indexOf(h) >= 0 ? h : 'dash');
         if (h === 'schedule' || h === 'season') { loadEvents(); drawActiveSeasons(); }
         if (h === 'users') loadUsers();
-        drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); drawPickemEvents(); pxEvents(); drawPickEdits(); drawStaff();
+        drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); keepStageDecks(); drawPickemEvents(); pxEvents(); drawPickEdits(); drawStaff();
         drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); setupTracker(); drawNotes(); drawComplaints();
       });
     }).catch(function (e) { show('st-staff'); $('p-msg').textContent = 'Something went wrong loading the backend: ' + e.message; $('p-msg').className = 'msg err'; });

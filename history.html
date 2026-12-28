@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fantasy.pcmt.gg History</title>
+<meta name="description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta property="og:title" content="fantasy.pcmt.gg">
+<meta property="og:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta property="og:type" content="website">
+<meta name="twitter:title" content="fantasy.pcmt.gg">
+<meta name="twitter:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<link rel="icon" href="assets/3bf9d529cabff94109b561693539029f.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=National+Park:wght@200..800&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --bg: #0d1416; --panel: #111a1c; --panel2: #172124; --line: #2a3a3e; --ink: #eaf4f4; --soft: #c4d4d4; --dim: #93a9aa; --accent: #a5dcdd; --win: #55ff8f; --lose: #ff8a80; --gold: #f5d76e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 400 15px/1.5 'National Park', system-ui, sans-serif; min-height: 100vh; }
+  body.bd-modal { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+  .bd-top-in, .bd-foot-in, .bd-foot-note, .bd-main { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .bd-top-in { box-sizing: content-box; padding-top: 14px; padding-bottom: 14px; }
+  .bd-foot-in { padding-top: 22px; padding-bottom: 12px; }
+  .bd-foot-note { padding-bottom: 24px; }
+  nav[aria-label="Main"] a { text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; font-weight: 500 !important; }
+  nav[aria-label="Main"] a:hover { background: rgba(165, 220, 221, .08); }
+  nav[aria-label="Main"] a[aria-current] { background: rgba(165, 220, 221, .14) !important; color: #a5dcdd !important; font-weight: 600 !important; }
+  .bd-main { max-width: 1280px; margin: 0 auto; padding-top: 36px; padding-bottom: 72px; box-sizing: content-box; }
+  .bd-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin-bottom: 22px; }
+  h1 { margin: 0; font: 700 clamp(40px, 6vw, 60px)/1 'Cabin Sketch', cursive; }
+  .bd-sub { margin: 10px 0 0; max-width: 640px; color: var(--soft); }
+  .hi { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .hi-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .hi-list button { width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; cursor: pointer; }
+  .hi-list button:hover { border-color: rgba(165, 220, 221, .55); }
+  .hi-list button[aria-pressed="true"] { border-color: var(--accent); background: #13292b; }
+  .hi-list b { display: block; font: 700 21px/1.15 'Cabin Sketch', cursive; }
+  .hi-list small { font-size: 13px; color: var(--dim); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hi-next { margin: 14px 0 0; font-size: 13px; color: var(--dim); }
+  .hi-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 14px; }
+  .hi h2 { margin: 0; font: 700 34px/1.1 'Cabin Sketch', cursive; }
+  .hi-title p { margin: 0; font-size: 14px; color: var(--dim); }
+  .hi-left { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--panel2); font-size: 14px; color: var(--soft); }
+  .hi-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .hi-table { width: 100%; border-collapse: collapse; }
+  .hi-table th, .hi-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+  .hi-table tbody tr:last-child td { border-bottom: 0; }
+  .hi-table thead th { font-size: 13px; font-weight: 500; color: var(--dim); background: var(--panel2); }
+  .hi-table .n { text-align: right; font-weight: 600; overflow-wrap: normal; }
+  .hi-table .r { width: 56px; color: var(--dim); overflow-wrap: normal; }
+  .hi-table .soft { color: var(--dim); }
+  .hi-who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .hi-who img, .hi-who i { width: 28px; height: 28px; flex: none; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #13292b; color: var(--accent); font-size: 13px; font-style: normal; }
+  .hi-table tr.p1 td { padding-top: 20px; padding-bottom: 20px; font-size: 17px; background-color: rgba(245, 215, 110, .07); }
+  .hi-table tr.p1 .r, .hi-table tr.p2 .r, .hi-table tr.p3 .r { font: 700 24px/1 'Cabin Sketch', cursive; }
+  .hi-table tr.p1 .r { font-size: 32px; } .hi-table tr.p1 .r, .hi-table tr.p1 .hi-who { color: var(--gold); }
+  .hi-table tr.p2 .r { color: #c9d1d6; } .hi-table tr.p3 .r { color: #d08a4f; }
+  .hi-table tr.me .hi-who { color: var(--accent); }
+  .hi-empty { padding: 40px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--soft); text-align: center; }
+  @media (max-width: 860px) { .hi { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+  @media (max-width: 560px) { .hi-table .x { display: none; } .hi-table th, .hi-table td { padding: 12px 10px; } .hi-table .r { width: 44px; } }
+</style>
+</head>
+<body>
+<header style="border-bottom: 1px solid #2a3a3e; background: #111a1c">
+<div class="bd-top-in" style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a href="index.html" style="display: flex; align-items: baseline; gap: 10px; text-decoration: none">
+<span style="font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 32px; color: #a5dcdd; line-height: 1">fantasy.pcmt.gg</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 0 100%; order: 3">
+<a href="home.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Home</a>
+<a href="pickems.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Pick'ems</a>
+<a href="index.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">The Deck</a>
+<a href="mvp-vs.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">MVP VS</a>
+<a href="losersq.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">LosersQ</a>
+<a href="customization.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Customization</a>
+<a href="guide.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Guide</a>
+<a href="deck-breakdown.html" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #eaf4f4">Database</a>
+<a href="history.html" aria-current="page" style="padding: 12px 14px; border-radius: 6px; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: #000; background: #a5dcdd; font-weight: 600">History</a>
+</nav>
+<a id="bd-auth" href="login.html" style="margin-left: auto; order: 2; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 8px; background: #4752C4; color: #fff; font-family: 'National Park', system-ui, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg><span id="bd-auth-label">Log in with Discord</span></a>
+<span style="order: -1; flex: 1 0 100%; margin-bottom: -4px; text-align: right; line-height: normal; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa; letter-spacing: 0.08em; white-space: nowrap">NA S4 · EMEA S2</span>
+</div>
+</header>
+<main class="bd-main">
+  <div class="bd-head"><div>
+    <h1>History</h1>
+    <p class="bd-sub">Old leaderboards save here when a stage or a Pick'ems bracket ends. Pick a manager to see the deck they finished with.</p>
+  </div></div>
+  <p id="hi-loading" style="color: var(--dim)">Loading old leaderboards…</p>
+  <div class="hi" id="hi" hidden>
+    <nav aria-label="Saved leaderboards"><ul class="hi-list" id="hi-list"></ul><p class="hi-next" id="hi-next"></p></nav>
+    <section id="hi-board" aria-live="polite" aria-labelledby="hi-h"></section>
+  </div>
+</main>
+<footer style="border-top: 1px solid #2a3a3e">
+<div class="bd-foot-in" style="max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'National Park', system-ui, sans-serif; font-size: 12px; color: #93a9aa">
+<span>fantasy.pcmt.gg · Plat Chat Members Tourney</span>
+<span data-pcmt-version>Version 1.3</span>
+<span style="display: flex; flex-wrap: wrap; gap: 6px 18px"><a href="#privacy" data-pcmt-privacy style="color: #a5dcdd">Privacy notice</a><a href="#account" data-pcmt-account style="color: #a5dcdd">Account</a><a href="#settings" data-pcmt-settings style="color: #a5dcdd">Settings</a><a href="https://pcmt.gg" target="_blank" rel="noopener" style="color: #a5dcdd">Stats on PCMT.gg</a></span>
+</div>
+<p class="bd-foot-note" style="max-width: 1280px; margin: 0 auto; font-family: 'National Park', system-ui, sans-serif; font-size: 11px; line-height: 1.6; color: #93a9aa"><span style="display: block; margin-bottom: 6px; font-size: 12px; color: #c4d4d4">A <b style="font-weight: 700; color: #eaf4f4">PCMT</b> product</span>fantasy.pcmt.gg was created under Riot Games' <a href="https://www.riotgames.com/en/legal" target="_blank" rel="noopener" style="color: #a5dcdd">&quot;Legal Jibber Jabber&quot;</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
+</footer>
+<script src="season-teams.js"></script>
+<script src="data.js"></script>
+<script src="players.js"></script>
+<script src="pickems.js"></script>
+<script src="tiers.js"></script>
+<script src="league.js"></script>
+<script src="version.js"></script>
+<script src="history.js"></script>
+</body>
+</html>

@@ -359,24 +359,89 @@
       .sort(function (a, b) { return a.b - b.b; });
   }
 
-  // NA Stage 1 (Nov 17 2026): the stage starts with its first game (FNC vs WBG, start) and every stage series from then
-  // counts. NA decks lock Sat Nov 21 9:00 PM EST (lock, when NBR vs PRX starts) and stay locked until the stage ends. The deck that counts is the last valid one saved before that lock (over budget at the lock: nothing).
-  // Each player in it scores only their two best NA series of the stage. Weekly card numbers are what that best-two
-  // total grew by during the gameweek, so the weeks add up to the stage total. NA results outside the stage and every
-  // EMEA result score as before. end: null until the stage's end is set. Same as vp_na_stage() in setup/na-stage.sql
-  // and PCMT_NA_STAGE in the Main board.
-  var NA_STAGE = { start: Date.parse('2026-11-18T03:00:00Z'), lock: Date.parse('2026-11-22T02:00:00Z'), end: null };
-  // NA stage dates from the backend's Season tab (site_settings 'na_stage', JSON { start, lock, end }); without it, the
-  // dates above. window.PCMT_SEASON carries them to the Main and Home boards.
+  // ---------- NA deck stages (Dec 27 2026) ----------
+  // Set on the backend's Seasons tab (site_settings 'na_stages', JSON { stages: [...] }); without it, the group stage below.
+  // A stage: { id, name, start, end, open, lock, transfers, scoring, atLock, groupGames }
+  //   start / end      games between these dates count (end null = TBD: it runs until a date is set or the next stage starts)
+  //   open / lock      the transfer window: NA decks are open from open and lock at lock, whatever the weekly lock says
+  //   transfers        how many players a deck can bring in during the window (null = unlimited)
+  //   scoring          'b2' 'b3' 'b4': each player's best 2, 3 or 4 games. 'w1' 'w2': every game, added up per 1 or 2 gameweeks
+  //   atLock           the group stage only: every game scores for the deck saved at the lock. Without it, a game scores for
+  //                    the deck locked in when that game started, so a swap never picks up a game that was already played.
+  //   groupGames       a group game (its PCMT.gg address says "-group-a-") belongs to this stage even after its end date
+  // A game is a whole series. EMEA decks have no stages: every game counts, with the weekly locks.
+  var NEW_USER_DAYS = 5;
+  var STAGE_N = { b2: 2, b3: 3, b4: 4, w1: Infinity, w2: Infinity };
+  var STAGES = [{ id: 'group', name: 'Group stage', start: Date.parse('2026-11-18T03:00:00Z'), end: null, open: null, lock: Date.parse('2026-11-22T02:00:00Z'),
+                  transfers: null, scoring: 'b2', atLock: true, groupGames: true }];
   function applySeason(row) {
-    var v = null;
+    var v = null, T = function (x) { var t = x ? Date.parse(x) : NaN; return isNaN(t) ? null : t; };
     try { v = row && row.value ? JSON.parse(row.value) : null; } catch (e) {}
-    if (v && v.start && v.lock && NA_STAGE) {
-      var st = Date.parse(v.start), lk = Date.parse(v.lock), en = v.end ? Date.parse(v.end) : null;
-      if (st && lk) { NA_STAGE.start = st; NA_STAGE.lock = lk; NA_STAGE.end = en || null; stageCache = { n: -1, by: {} }; }
-    }
-    window.PCMT_SEASON = { naStage: NA_STAGE ? { start: NA_STAGE.start, lock: NA_STAGE.lock, end: NA_STAGE.end } : null };
+    var list = ((v && v.stages) || []).map(function (x) {
+      return { id: String(x.id || ''), name: String(x.name || 'Stage'), start: T(x.start), end: T(x.end), open: T(x.open), lock: T(x.lock),
+               transfers: x.transfers == null || isNaN(+x.transfers) ? null : Math.max(0, Math.floor(+x.transfers)), scoring: STAGE_N[x.scoring] ? x.scoring : 'b2', atLock: !!x.atLock, groupGames: !!x.groupGames };
+    }).filter(function (x) { return x.id && x.start && x.lock; }).sort(function (a, b) { return a.start - b.start; });
+    if (list.length) STAGES = list;
+    spCache = { n: -1, m: null };
   }
+  // When a stage stops: its end date, or the next stage's start if that comes first (null = still running).
+  function stageEnd(S) {
+    var next = STAGES[STAGES.indexOf(S) + 1], a = S.end, b = next ? next.start : null;
+    return a == null ? b : b == null ? a : Math.min(a, b);
+  }
+  // The stage a series belongs to, or null (EMEA, and NA games outside every stage).
+  function stageOf(r) {
+    var t = Date.parse(r.start), i;
+    if (r.region !== 'NA' || isNaN(t)) return null;
+    if (/-group-[a-z0-9]-/i.test(r.url || '')) for (i = STAGES.length - 1; i >= 0; i--) if (STAGES[i].groupGames && t >= STAGES[i].start) return STAGES[i];
+    for (i = STAGES.length - 1; i >= 0; i--) { var S = STAGES[i], e = stageEnd(S); if (t >= S.start && (e == null || t < e)) return S; }
+    return null;
+  }
+  // New users (Nov 22 2026): an account made after a stage's lock, while the stage runs, gets its own lock 5 days after
+  // sign-up. JOINED comes from pcmt_late_locks() (setup/na-stages.sql); your own from your account.
+  var JOINED = {};
+  function stageLock(S, joined) {
+    var e = stageEnd(S);
+    return joined && joined >= S.lock && (e == null || joined < e) ? joined + NEW_USER_DAYS * 86400000 : S.lock;
+  }
+  // What an NA deck can do at time t: { locked, until, lockAt, stage }, or null when no stage applies (weekly locks).
+  function stageState(t, joined) {
+    var open = null, shut = null, until = null;
+    STAGES.forEach(function (S, i) {
+      var lk = stageLock(S, joined), e = stageEnd(S);
+      if (e != null && t >= e) return;
+      if (t < lk) { if (i === 0 || S.open == null || t >= S.open) open = S; else if (until == null || S.open < until) until = S.open; }
+      else shut = S;
+    });
+    if (open) return { locked: false, until: null, lockAt: stageLock(open, joined), stage: open };
+    if (!shut) return null;
+    var end = stageEnd(shut);
+    return { locked: true, until: until == null ? end : end == null ? until : Math.min(until, end), lockAt: stageLock(shut, joined), stage: shut };
+  }
+  // The stage whose games are being played at time t (null between stages).
+  function stageNow(t) {
+    for (var i = STAGES.length - 1; i >= 0; i--) { var e = stageEnd(STAGES[i]); if (t >= STAGES[i].start && (e == null || t < e)) return STAGES[i]; }
+    return null;
+  }
+  // The gameweeks shown together: two while the stage counts every 2 gameweeks, else one. { b, e, weeks }
+  function stageBlock(t, region) {
+    var S = region === 'EMEA' ? null : stageNow(t), b = weekStart(t);
+    if (!S || S.scoring !== 'w2') return { b: b, e: weekEnd(b), weeks: 1 };
+    var from = weekStart(S.start), n = Math.floor((b - from) / (14 * DAY));
+    return { b: from + n * 14 * DAY, e: from + (n + 1) * 14 * DAY, weeks: 2 };
+  }
+  // The stage the NA leaderboard is on: the latest one that has started. Everyone is at 0 when a stage starts; the board of
+  // the stage before it is in History (Dec 27 2026).
+  function boardStage(t) { for (var i = STAGES.length - 1; i > 0; i--) if (t >= STAGES[i].start) return STAGES[i]; return STAGES[0]; }
+  // For sentences: "the Swiss stage", but "Stage 2" and "Playoffs" as they are.
+  function stageLabel(S) { return /\bstage$/i.test(S.name) ? 'the ' + S.name.charAt(0).toUpperCase() + S.name.slice(1).toLowerCase() : S.name; }
+  function stageRule(S) { var n = STAGE_N[S.scoring]; return n === Infinity ? 'Every game counts' + (S.scoring === 'w2' ? ', added up every 2 gameweeks' : '') : 'Each player scores their best ' + n + ' games'; }
+  // For the pages (The Deck, Home, the leaderboard, Deck Breakdown and the backend).
+  window.PCMT_STAGES = {
+    get list() { return STAGES; }, of: function (r) { return stageOf(r); }, end: function (S) { return stageEnd(S); }, count: function (S) { return STAGE_N[S.scoring]; },
+    state: function (t, joined) { return stageState(t, joined); }, now: function (t) { return stageNow(t); }, block: function (t, region) { return stageBlock(t, region); },
+    board: function (t) { return boardStage(t); }, label: function (S) { return stageLabel(S); }, rule: function (S) { return stageRule(S); }, best: function (games, n) { return stageBestOf(games, n); }
+  };
   // Games added on the backend's Schedule tab show straight away; the hourly sync then writes them into data.js (with
   // extra: <id>), and PCMT.gg takes them over once it posts them. A removed one with no result is hidden.
   function applyExtraGames(rows) {
@@ -392,56 +457,92 @@
     M.sort(function (x, y) { return Date.parse(x.start) - Date.parse(y.start); });
     window.PCMT_SCHEDULE_ROWS = rows || [];
   }
-  // New users (Nov 22 2026): an account made after the NA stage lock gets its own NA lock, 5 days after sign-up; until then
-  // its NA deck stays open, and the last valid NA deck saved before it counts for the whole stage like everyone else's.
-  // LATE_LOCKS comes from pcmt_late_locks() (setup/new-users.sql, where vp_user_stage_lock() does the same for Credits);
-  // the signed-in player's own comes from their account. pcmtMyStageLock() in the Main board reads PCMT_MY_STAGE_LOCK.
-  var NEW_USER_DAYS = 5, LATE_LOCKS = {};
-  function lateLockFrom(created) {
-    var t = Date.parse(created);
-    return (NA_STAGE && t >= NA_STAGE.lock && (NA_STAGE.end == null || t < NA_STAGE.end)) ? t + NEW_USER_DAYS * 86400000 : null;
+  function inNaStage(r) { return !!stageOf(r); }
+  // A list of games { t, pts, x } (x = the IGL's 1.5) cut to the n that score most.
+  function stageBestOf(games, n) {
+    var list = n === Infinity ? games : games.slice().sort(function (a, b) { return b.pts * (b.x || 1) - a.pts * (a.x || 1) || a.t - b.t; }).slice(0, n);
+    var base = 0, pts = 0;
+    list.forEach(function (g) { base += g.pts; pts += g.pts * (g.x || 1); });
+    return { list: list, base: base, pts: pts };
   }
-  function stageLockFor(uid) { return Math.max(NA_STAGE.lock, (uid && LATE_LOCKS[uid]) || 0); }
-  function inNaStage(r) {
-    var t = Date.parse(r.start);
-    return !!NA_STAGE && r.region === 'NA' && t >= NA_STAGE.start && (NA_STAGE.end == null || t < NA_STAGE.end);
-  }
-  var stageCache = { n: -1, by: {} };
-  function stageBest(upTo) {   // { <player id>: sum of their two best stage series before upTo }
+  var spCache = { n: -1, m: null };
+  function seriesPointsOnce(r) {
     var res = window.PCMT_RESULTS || [];
-    if (stageCache.n !== res.length) stageCache = { n: res.length, by: {} };
-    if (stageCache.by[upTo]) return stageCache.by[upTo];
-    var lists = {}, out = {};
-    res.forEach(function (r) {
-      if (!inNaStage(r) || Date.parse(r.start) >= upTo) return;
-      var sp = seriesPoints(r);
-      Object.keys(sp).forEach(function (k) { (lists[k] || (lists[k] = [])).push(sp[k]); });
-    });
-    Object.keys(lists).forEach(function (k) { var a = lists[k].sort(function (x, y) { return y - x; }); out[k] = (a[0] || 0) + (a.length > 1 ? a[1] : 0); });
-    return (stageCache.by[upTo] = out);
+    if (spCache.n !== res.length || !spCache.m) spCache = { n: res.length, m: new Map() };
+    if (!spCache.m.has(r)) spCache.m.set(r, seriesPoints(r));
+    return spCache.m.get(r);
   }
-  function stageDelta(w) {   // what each player's best-two total grew by in gameweek w
-    var a = stageBest(w.b), z = stageBest(w.e), out = {};
-    Object.keys(z).forEach(function (k) { out[k] = z[k] - (a[k] || 0); });
+  // A manager's saves that count in a stage, oldest first, and the transfers they used in its window. The deck they had when
+  // the window opened is free; after that each player brought in uses one, and a save that goes over the limit doesn't count.
+  // Without a deck when the window opened, their first full deck is free.
+  function stageSaves(S, subs, joined) {
+    var lk = stageLock(S, joined), end = stageEnd(S), cap = end == null ? lk : Math.min(lk, end), used = 0, prev = null, out = [];
+    subs.forEach(function (x) {
+      if (x.t >= cap || !validDeck(x.slots, x.t)) return;
+      if (S.transfers != null && S.open != null && x.t >= S.open && prev) {
+        var n = transfersBetween(prev.slots, x.slots);
+        if (used + n > S.transfers) return;
+        used += n;
+      }
+      if (x.region) prev = x;   // (saves from before the two decks have no region: rebuilding from one is free)
+      out.push(x);
+    });
+    return { list: out, used: used, last: prev, lock: lk, cap: cap };
+  }
+  // Decks kept from a finished stage (site_settings 'stage_decks_<stage id>', written by the backend once the stage is over):
+  // { at, decks: { <manager id>: [{ from, t, slots, igl, name }] } }, from = the first game that deck counted for (0 = all),
+  // slots null = nothing counted from there on. The stage is scored with these, so a player who changes team, role or price
+  // later can't make a deck stop counting. The points themselves still come from the games, so corrected stats go in. A manager who has deleted their account is taken out of the copy by the backend.
+  var KEPT = {};
+  function applyKept(rows) {
+    (rows || []).forEach(function (r) { try { var v = JSON.parse(r.value); if (v && v.decks) KEPT[String(r.key).replace(/^stage_decks_/, '')] = v; } catch (e) {} });
+  }
+  // A stage's copy, while it's good: made after the stage ended (a stage opened again counts from the saves again).
+  function keptFor(S) { var c = KEPT[S.id], e = stageEnd(S); return c && e != null && Date.now() >= e && c.at >= e ? c : null; }
+  // The copy to keep for a stage, from everyone's saves: { <manager id>: [...] } as above.
+  function stageDecks(S) {
+    var out = {}, times = (window.PCMT_RESULTS || []).filter(function (r) { return stageOf(r) === S; }).map(function (r) { return Date.parse(r.start); }).sort(function (a, b) { return a - b; });
+    Object.keys(MANAGERS).forEach(function (uid) {
+      var x = stageFor(S, MANAGERS[uid].subs.filter(function (y) { return !y.region || y.region === 'NA'; }), JOINED[uid], null), list = [], last = null;
+      (S.atLock ? [0] : times).forEach(function (t) {
+        var d = x.at(t);
+        if (d === last) return;
+        last = d; list.push(d ? { from: t, t: d.t, slots: d.slots, igl: d.igl, name: d.name } : { from: t, slots: null });
+      });
+      if (list.length) out[uid] = list;
+    });
     return out;
+  }
+  // A manager's stage: at(t) = the deck a game starting at t scores for, and games = { <player id>: [{ t, r, pts, x }] }.
+  function stageFor(S, subs, joined, uid) {
+    var copy = uid && keptFor(S), kept = copy && (copy.decks[uid] || []), saves = kept ? null : stageSaves(S, subs, joined), games = {}, byGame = [];
+    function at(t) {
+      if (kept) { for (var k = kept.length - 1; k >= 0; k--) if (kept[k].from <= t) return kept[k].slots ? kept[k] : null; return null; }
+      var by = S.atLock ? saves.cap : Math.min(t, saves.cap), d = null;
+      for (var i = saves.list.length - 1; i >= 0 && !d; i--) if (saves.list[i].t < by) d = saves.list[i];
+      return d && fitsBudget(d.slots, S.atLock ? saves.lock : Math.min(t, saves.lock)) ? d : null;   // over budget: it scores nothing
+    }
+    (window.PCMT_RESULTS || []).forEach(function (r) {
+      if (stageOf(r) !== S) return;
+      var t = Date.parse(r.start), d = at(t);
+      if (!d) return;
+      var sp = seriesPointsOnce(r), ids = deckIds(d.slots);
+      byGame.push({ t: t, r: r, ids: ids });
+      ids.forEach(function (id) { if (sp[id] != null) (games[id] || (games[id] = [])).push({ t: t, r: r, pts: sp[id], x: id === d.igl ? 1.5 : 1 }); });
+    });
+    return { S: S, at: at, games: games, byGame: byGame };
   }
 
   // For each manager: which deck counted each gameweek, and the points it scored. The deck that counts is the last valid
   // one saved before the week's lock (else the one from the week before). Entry: { week, deck, pts (IGL x1.5), byTeam,
   // cards: { <player id>: points } }.
   // Two decks (Nov 17 2026): with a region, only that region's saves (and older saves with no region, which count for
-  // both) and that region's series are scored, and only NA has the Stage 1 rules. Without one, every save and series.
-  // Same as vp_compute in setup/two-decks.sql.
+  // both) and that region's series are scored, and only NA has stages. Without one, every save and series.
+  // Stage games: each gameweek a player adds what their stage total grew by, so the weeks add up to the stage total.
   function resultRegion(r) { return r.region === 'EMEA' ? 'EMEA' : 'NA'; }
   function scoreManager(subs, weeks, region, uid) {
     subs = subs.filter(function (x) { return !region || !x.region || x.region === region; }).sort(function (a, b) { return a.t - b.t; });
-    var prev = null, out = [], stage = null;
-    if (NA_STAGE && region !== 'EMEA') {
-      var sLock = stageLockFor(uid);   // the stage lock, or a new user's own (5 days after sign-up)
-      for (var j = subs.length - 1; j >= 0; j--) if (subs[j].t < sLock && validDeck(subs[j].slots, subs[j].t)) { stage = subs[j]; break; }
-      if (stage && !fitsBudget(stage.slots, sLock)) stage = null;
-    }
-    var stageIds = stage ? deckIds(stage.slots) : [];   // only NA stage series count, so EMEA players add nothing
+    var prev = null, out = [], joined = uid && JOINED[uid], stages = region === 'EMEA' ? [] : STAGES.map(function (S) { return stageFor(S, subs, joined, uid); });
     weeks.forEach(function (w) {
       if (!w.locked) return;
       var use = null;
@@ -451,14 +552,19 @@
       // From Nov 13 2026: a deck over the budget at the prices when the gameweek locks scores nothing that week (the red
       // "please relock your deck" window; the server does the same in vp_compute). Earlier gameweeks are unchanged.
       var regular = !!use && !(w.lockAt >= OVER_BUDGET_FROM && !fitsBudget(use.slots, w.lockAt));
-      var inStage = stageIds.length && w.e > NA_STAGE.start && (NA_STAGE.end == null || w.b < NA_STAGE.end);
-      if (!regular && !inStage) return;
-      var pts = 0, byTeam = {}, cards = {}, champWin = false, missedWin = false;
+      // The stages this gameweek touches: by date, or with a game of theirs in it (a late group game).
+      var here = stages.filter(function (x) {
+        var e = stageEnd(x.S);
+        return (w.e > x.S.start && (e == null || w.b < e) && x.at(w.e)) || x.byGame.some(function (g) { return g.t >= w.b && g.t < w.e; });
+      });
+      if (!regular && !here.length) return;
+      var pts = 0, byTeam = {}, cards = {}, earned = {}, byStage = {}, champWin = false, missedWin = false;
       function add(id, base, igl) {
         var p = BY_ID[id];
         pts += base * (id === igl ? 1.5 : 1);
         if (p) byTeam[p.team] = (byTeam[p.team] || 0) + base;
         cards[id] = (cards[id] || 0) + base;
+        earned[id] = (earned[id] || 0) + base * (id === igl ? 1.5 : 1);
       }
       function flags(r, ids) {
         ids.forEach(function (id) {
@@ -476,16 +582,25 @@
           flags(r, ids);
         });
       }
-      if (inStage) {
-        var d = stageDelta(w);
-        stageIds.forEach(function (id) { add(id, d[id] || 0, stage.igl); });
-        w.results.forEach(function (r) { if (inNaStage(r)) flags(r, stageIds); });
-      }
-      // The deck shown for the week (leaderboard name and IGL): the Stage 1 deck while the stage counts, since that's the
+      here.forEach(function (x) {
+        var n = STAGE_N[x.S.scoring], upTo = function (list, t) { return stageBestOf(list.filter(function (g) { return g.t < t; }), n); };
+        Object.keys(x.games).forEach(function (id) {
+          var a = upTo(x.games[id], w.b), z = upTo(x.games[id], w.e), p = BY_ID[id], d = z.base - a.base;
+          pts += z.pts - a.pts;
+          if (p && d) byTeam[p.team] = (byTeam[p.team] || 0) + d;
+          cards[id] = (cards[id] || 0) + d;
+          earned[id] = (earned[id] || 0) + z.pts - a.pts;
+          byStage[x.S.id] = (byStage[x.S.id] || 0) + z.pts - a.pts;
+        });
+        x.byGame.forEach(function (g) { if (g.t >= w.b && g.t < w.e) flags(g.r, g.ids); });
+      });
+      // The deck shown for the week (leaderboard name and IGL): the latest stage's deck while one counts, since that's the
       // NA deck being scored (Nov 18 2026: it showed the deck locked in before that week's lock, often an older one).
-      out.push({ week: w, deck: (inStage && stage) ? stage : (use || stage), stageDeck: inStage ? stage : null,
-                 pts: Math.round(pts), byTeam: byTeam, cards: cards, champWin: champWin, missedWin: missedWin });
+      var top = here[here.length - 1], stage = top ? top.at(w.e) : null;
+      out.push({ week: w, deck: stage || use, stageDeck: stage,
+                 pts: Math.round(pts), byTeam: byTeam, cards: cards, earned: earned, byStage: byStage, champWin: champWin, missedWin: missedWin });
     });
+    out.stages = stages;
     return out;
   }
 
@@ -596,7 +711,99 @@
   }
 
   // ---------- the league API used by the pages ----------
-  var me = null, mySubs = [], myScored = [], lastSubmittedBy = {}, submitting = false, pendingBy = {}, retryBy = {}, pendingTimer = null, sendAgain = false;
+  var me = null, mySubs = [], myScored = [], myStages = null, lastSubmittedBy = {}, submitting = false, pendingBy = {}, retryBy = {}, pendingTimer = null, sendAgain = false;
+  // ---------- saved leaderboards and other managers' decks (Dec 27 2026) ----------
+  // Filled by load() on the pages that read every deck: { subs, name, avatar, scored: { NA, EMEA } } by manager.
+  var MANAGERS = {}, WEEKS = [];
+  // The backend changes stages without reloading the page: score everyone's NA deck again.
+  function rescoreNA() { Object.keys(MANAGERS).forEach(function (uid) { MANAGERS[uid].scored.NA = scoreManager(MANAGERS[uid].subs, WEEKS, 'NA', uid); }); }
+  function managerRow(uid) { var m = MANAGERS[uid]; return { id: uid, manager: m.name, avatar: m.avatar, me: !!me && uid === me.id }; }
+  // The last gameweek key before the NA leaderboard started over (its first stage).
+  function firstStageKey() { return weekKey(weekStart(STAGES[0].start)); }
+  // Leaderboards that are over: each NA stage once it ends (its own points only) and the board from before stages, when
+  // one deck scored in both regions. Worked out from the same saves and games as the live leaderboard, so nothing has to
+  // be copied. { id, name, sub, from, to, left: games still to come, rows: [{ id, manager, avatar, squad, igl, total }] }
+  function savedBoards(now) {
+    var out = [], ids = Object.keys(MANAGERS);
+    function finish(b) {
+      b.rows = b.rows.filter(function (r) { return r.total > 0; }).sort(function (a, z) { return z.total - a.total || a.manager.localeCompare(z.manager); });
+      var rank = 0, last = null;
+      b.rows.forEach(function (r, i) { if (r.total !== last) { rank = i + 1; last = r.total; } r.rank = rank; });
+      if (b.rows.length) out.push(b);
+    }
+    function row(uid, deck, total) {
+      var p = deck && BY_ID[deck.igl];
+      return Object.assign(managerRow(uid), { squad: deck && deck.name ? pcmtCensorName(deck.name).text : '—', igl: p ? p.name : '—', total: total });
+    }
+    STAGES.forEach(function (S) {
+      var e = stageEnd(S);
+      if (e == null || now < e) return;
+      finish({ id: S.id, name: S.name, sub: 'NA decks', from: S.start, to: e, rule: stageRule(S), region: 'NA',
+        left: (window.PCMT_MATCHES || []).filter(function (m) { return stageOf(Object.assign({}, m, { region: m.region || 'NA' })) === S && Date.parse(m.start) > now; }),
+        rows: ids.map(function (uid) {
+          var sc = MANAGERS[uid].scored.NA, x = (sc.stages || []).filter(function (y) { return y.S === S; })[0], total = 0;
+          sc.forEach(function (w) { total += Math.round(w.byStage[S.id] || 0); });
+          return row(uid, x && x.at(e), total);
+        }) });
+    });
+    out.reverse();
+    var key = firstStageKey(), old = WEEKS.filter(function (w) { return w.key < key && w.results.length; });
+    if (old.length) finish({ id: 'first', name: 'Before Season 4', sub: 'One deck for NA and EMEA', from: Date.parse(old[0].results.map(function (r) { return r.start; }).sort()[0]), to: old[old.length - 1].e, rule: 'Every game counts', region: null, left: [],
+      rows: ids.map(function (uid) {
+        var sc = MANAGERS[uid].first || (MANAGERS[uid].first = scoreManager(MANAGERS[uid].subs.filter(function (x) { return !x.region; }), old, null, uid)), total = 0;
+        sc.forEach(function (w) { total += w.pts; });
+        return row(uid, sc.length ? sc[sc.length - 1].deck : null, total);
+      }) });
+    return out;
+  }
+  // A manager's deck for the window on the leaderboard and in History: the deck that's scoring, so swaps someone locks in
+  // while decks are open stay out of it until they count. board: a saved board's id, or null for the live leaderboard.
+  // { manager, avatar, squad, note, total, players: [{ slot, id, name, team, logo, color, role, igl, pts }], gone: [...] }
+  function managerDeck(uid, region, board, now) {
+    var m = MANAGERS[uid]; if (!m) return null;
+    var deck = null, earned = {}, total = 0, note = '';
+    function add(sc, ok) { sc.forEach(function (w) { if (!ok(w)) return; total += w.pts; Object.keys(w.earned).forEach(function (id) { earned[id] = (earned[id] || 0) + w.earned[id]; }); }); }
+    function fromStage(x) {
+      Object.keys(x.games).forEach(function (id) { earned[id] = stageBestOf(x.games[id], STAGE_N[x.S.scoring]).pts; });
+      m.scored.NA.forEach(function (w) { total += Math.round(w.byStage[x.S.id] || 0); });
+    }
+    if (board === 'first') {
+      var f = m.first || []; add(f, function () { return true; }); deck = f.length ? f[f.length - 1].deck : null;
+    } else if (board) {
+      var x = (m.scored.NA.stages || []).filter(function (y) { return y.S.id === board; })[0]; if (!x) return null;
+      deck = x.at(stageEnd(x.S) || now);
+      fromStage(x);
+    } else {
+      var sc = m.scored[region];
+      if (region === 'NA') {
+        var S = boardStage(now), st = sc.stages.filter(function (y) { return y.S === S; })[0], t = S.start;
+        (window.PCMT_MATCHES || []).concat(window.PCMT_RESULTS || []).forEach(function (r) { var a = Date.parse(r.start); if (a <= now && a > t && stageOf(Object.assign({}, r, { region: r.region || 'NA' })) === S) t = a; });
+        deck = st.at(S.atLock ? now : t);
+        fromStage(st);
+      } else { add(sc, function () { return true; }); deck = sc.length ? sc[sc.length - 1].deck : null; }
+      if (deck && m.subs.some(function (y) { return y.t > deck.t && (!y.region || y.region === region); })) note = 'They’ve changed their deck since. The new one shows here once it starts scoring.';
+    }
+    if (!deck) return Object.assign(managerRow(uid), { squad: '', players: [], gone: [], total: total, note: 'No deck has scored yet. It shows here once their deck is locked in and a game starts.' });
+    function player(id, slot) {
+      var p = BY_ID[id] || { name: id, team: '' }, t = teamCard(p);
+      return { slot: slot, id: id, name: p.name, team: p.team, logo: t.logo || '', color: t.color || '', role: String(p.role || '').split('/')[0], igl: id === deck.igl, pts: earned[id] || 0 };
+    }
+    var inDeck = {}, players = DECK_SLOTS.filter(function (k) { return deck.slots[k]; }).map(function (k) { inDeck[deck.slots[k]] = true; return player(deck.slots[k], k.split('-')[0]); });
+    return Object.assign(managerRow(uid), { squad: deck.name ? pcmtCensorName(deck.name).text : '', total: total, note: note, players: players,
+      gone: Object.keys(earned).filter(function (id) { return !inDeck[id] && Math.abs(earned[id]) > .01; }).map(function (id) { return player(id, ''); }).sort(function (a, b) { return b.pts - a.pts; }) });
+  }
+  var DECK_SLOTS = ['duelist-1', 'duelist-2', 'controller-1', 'controller-2', 'initiator-1', 'initiator-2', 'sentinel-1', 'sentinel-2', 'wild-1', 'wild-2', 'wild-3'];
+  var teamCards = null;
+  function teamCard(p) {
+    if (!teamCards) {
+      teamCards = {};
+      (window.PCMT_SITE_TEAMS || []).forEach(function (t) { var k = t.code; if (!teamCards[k] || !t.retired) teamCards[k] = { logo: t.logo, color: t.color, name: t.name }; });
+      (window.PCMT_DECK_TEAMS || []).forEach(function (t) { var x = teamCards[t.code] || (teamCards[t.code] = {}); if (t.logo) x.logo = t.logo; if (t.color) x.color = t.color; });
+      (window.PCMT_SEASON_TEAMS || []).forEach(function (s) { (s.teams || []).forEach(function (t) { var x = teamCards[t.label] || (teamCards[t.label] = {}); if (!x.logo && t.logo) x.logo = t.logo; }); });
+    }
+    return teamCards[p.team] || {};
+  }
+
   var L = window.PCMT_LEAGUE = {
     get signedIn() { return !!me; },
     get myId() { return me ? me.id : null; },
@@ -608,10 +815,12 @@
     seriesBreakdown: function (r, id) { return seriesBreakdown(r, id); },
     get events() { return BD_EVENTS; },
     inNaStage: function (r) { return inNaStage(r); },
-    stageBest: function (upTo) { return stageBest(upTo); },
     player: function (id) { return BY_ID[id] || null; },
     get players() { return PLAYERS; },
+    applyStages: function (row) { applySeason(row); rescoreNA(); },   // backend.html, Seasons tab
+    applyKept: function (rows) { applyKept(rows); rescoreNA(); },
     // backend.html, Decks tab: a deck's price at time t, and why it breaks a rule ('' = it scores).
+    priceAt: function (id, t) { return priceAt(id, t); },
     deckCost: function (slots, t) { var c = 0; deckIds(slots).forEach(function (id) { if (BY_ID[id]) c += priceAt(id, t); }); return c; },
     deckProblem: function (slots, t) {
       var keys = Object.keys(slots || {}), seen = {}, teams = {}, cost = 0;
@@ -683,21 +892,44 @@
       var scored = myScored.filter(function (x) { return x.week.locked; });
       return scored.length ? scored[scored.length - 1].deck : null;
     },
-    transfersUsed: function (slots) { var base = L.lastLockedDeck(); return base ? transfersBetween(base.slots, slots) : 0; },
+    // Transfers for an NA deck while a stage's window limits them: { limit, used, cost, left }, or null (unlimited, EMEA, locked).
+    // cost: what locking in these slots would use; left: what's left after that (below 0 = too many).
+    transfers: function (slots, region) {
+      var st = me && region !== 'EMEA' && stageState(Date.now(), me.joined), S = st && !st.locked && st.stage;
+      if (!S || S.transfers == null) return null;
+      var sv = stageSaves(S, mySubs.filter(function (x) { return !x.region || x.region === 'NA'; }), me.joined);
+      var cost = sv.last && sv.last.t < sv.cap && Date.now() >= (S.open || 0) ? transfersBetween(sv.last.slots, slots) : 0;
+      return { limit: S.transfers, used: sv.used, cost: cost, left: S.transfers - sv.used - cost };
+    },
+    // Your NA deck's games in a stage, by player: { <player id>: [{ t, r, pts, x }] } (null when you're not logged in).
+    myStageGames: function (S) {
+      var x = me && (myStages || []).filter(function (y) { return y.S === S; })[0];
+      return x ? x.games : null;
+    },
+    get joined() { return me ? me.joined : null; },
+    stageDecks: function (S) { return stageDecks(S); },   // backend.html, Seasons tab
+    kept: function (S) { return keptFor(S); },
+    stageGames: function (uid, id) { var m = MANAGERS[uid], x = m && (m.scored.NA.stages || []).filter(function (y) { return y.S.id === id; })[0]; return x ? x.games : {}; },
+    managers: function () { return Object.keys(MANAGERS); },
+    savedBoards: function () { return savedBoards(Date.now()); },
+    managerDeck: function (uid, region, board) { return managerDeck(uid, region, board || null, Date.now()); },
     canLockIn: function (s) {
       if (!me) { toast('Log in with Discord to enter your deck in the league. Your deck is kept on this device until then.'); return true; }
+      var t = L.transfers(s.slots || {}, s.deckRegion);
+      if (t && t.left < 0) { toast('That deck needs ' + t.cost + ' transfer' + (t.cost === 1 ? '' : 's') + ' and you have ' + (t.left + t.cost) + ' left. Put some players back to lock it in.'); return false; }
       return true;
     },
-    statusNote: function (slots, text, locked) {
+    statusNote: function (slots, text, locked, region) {
       overBudgetWarn(!!me && !locked && deckOverBudget(slots));
       mixedWarn(!!me && deckMixed(slots));
       if (!me || locked) return text;
       if (deckMixed(slots)) return deckProblem(slots);
       // A full deck that can't be entered (usually over budget after a price rise): say so instead of "locked in".
       if (deckIds(slots).length === ROLES.length * 2 + 3) { var why = deckProblem(slots); if (why) return why; }
-      var base = L.lastLockedDeck();
-      if (!base) return text;
-      return text;   // transfers are unlimited, so there's no count to show
+      var t = L.transfers(slots, region);
+      if (!t || !deckIds(slots).length) return text;
+      if (t.left < 0) return 'Too many transfers: this deck needs ' + t.cost + ' and you have ' + (t.left + t.cost) + ' left. Put some players back to lock it in.';
+      return text + ' ' + (t.cost ? 'This deck uses ' + t.cost + ' transfer' + (t.cost === 1 ? '' : 's') + ', leaving ' + t.left + ' of ' + t.limit + '.' : t.left + ' of ' + t.limit + ' transfers left.');
     },
     // Called whenever The Deck saves; sends a locked-in deck to the league.
     // Waits until edits (like typing the deck name) settle, then always sends the latest version.
@@ -761,12 +993,14 @@
     delete pendingBy[rg];
     var more = function () { if (pendingBy.NA || pendingBy.EMEA) sendDeck(leaving); };
     if (json === lastSubmittedBy[rg]) { more(); return; }
+    var tr = L.transfers(d.slots, rg);
+    if (tr && tr.left < 0) { if (!leaving) toast('That deck uses more transfers than you have left, so it wasn\'t saved.'); more(); return; }
     if (!canEnter(d.slots)) { if (!leaving) toast(deckProblem(d.slots) || 'Your deck couldn\'t be saved. Check it follows every rule.'); more(); return; }   // never fail silently
     var prev = lastSubmittedBy[rg] ? JSON.parse(lastSubmittedBy[rg]) : null;
     var nameOnly = prev && JSON.stringify(prev.slots) === JSON.stringify(d.slots) && prev.igl === d.igl;
     submitting = true;
     api('/rest/v1/deck_history', { method: 'POST', keepalive: !!leaving, headers: { Prefer: 'return=minimal' }, body: { user_id: me.id, slots: d.slots, igl: d.igl, name: d.name, region: rg } })
-      .then(function () { lastSubmittedBy[rg] = json; if (!leaving) toast(nameOnly ? rg + ' deck name saved.' : rg + ' deck entered in the league.'); return true; })
+      .then(function () { lastSubmittedBy[rg] = json; mySubs.push({ slots: d.slots, igl: d.igl, name: d.name, region: rg, t: Date.now() }); if (!leaving) toast(nameOnly ? rg + ' deck name saved.' : rg + ' deck entered in the league.'); return true; })
       .catch(function (e) { if (!pendingBy[rg]) retryBy[rg] = d; toast('Couldn\'t save your ' + rg + ' deck: ' + e.message); return false; })
       .then(function (ok) {
         submitting = false;
@@ -942,7 +1176,7 @@
       // Every saved deck, names and 4Ks/5Ks are only needed where decks are scored (The Deck, the Leaderboard,
       // Customization's unlocks). Other pages skip them so they load fast and use less data.
       var tree = (document.getElementById('dc-tree') || {}).textContent || '';
-      var needDecks = /"data-pcmt-root":"(Main|Leaderboard|Customization)"/.test(tree);
+      var needDecks = /"data-pcmt-root":"(Main|Leaderboard|Customization)"/.test(tree) || /(^|\/)(history|backend)(\.html)?$/.test(location.pathname);
       var decks = !needDecks ? Promise.resolve([]) : apiAll('/rest/v1/deck_history?select=user_id,name,slots,igl,region,created_at&order=created_at.asc,id.asc').catch(function () { return apiAll('/rest/v1/deck_history?select=user_id,name,slots,igl,created_at&order=created_at.asc,id.asc'); }).catch(function () { return []; });
       // Pick'ems needs the profiles too, for the pictures in its standings (Nov 26 2026).
       var onPickemsPage = /"data-pcmt-root":"Pickems"/.test(tree);
@@ -984,20 +1218,25 @@
       // Teams and players edited or added on the backend (empty until setup/deck-edits-setup.sql has been run)
       var dTeams = apiAll('/rest/v1/deck_teams?select=code,name,color,region,season,logo,retired&order=code').catch(function () { return []; });
       var dPlayers = apiAll('/rest/v1/deck_players?select=id,name,team,region,role,price,champ&order=id').catch(function () { return apiAll('/rest/v1/deck_players?select=id,name,team,region,role,price&order=id'); }).catch(function () { return []; });
-      // Backend overhaul: Season settings (NA stage dates) and games added on the backend's Schedule tab.
-      var season = api('/rest/v1/site_settings?select=value&key=eq.na_stage').catch(function () { return []; });
+      // Backend overhaul: Season settings (NA deck stages) and games added on the backend's Schedule tab.
+      // the stages, and on the pages that score decks the copies kept from finished ones
+      var season = api('/rest/v1/site_settings?select=key,value&or=(key.eq.na_stages' + (needDecks ? ',key.like.stage_decks_*' : '') + ')').catch(function () { return []; });
       var extraGames = apiAll('/rest/v1/schedule_games?select=id,region,start,a,b,bo,round,pickem,removed&order=start').catch(function () { return []; });
-      // New users' own NA locks (setup/new-users.sql; empty until it's run)
+      // New users' own NA locks (setup/na-stages.sql)
       var late = !needDecks ? Promise.resolve([]) : api('/rest/v1/rpc/pcmt_late_locks', { method: 'POST', body: {} }).catch(function () { return []; });
       return Promise.all([decks, profiles, unlocks, null, multi, admin, null, null, null, prices, null, staff,   // (3, 6-8, 10: Credits and cards, removed Nov 23 2026)
         picks, pkEvents, pkBoard, removed, subs, note, niche, dTeams, dPlayers, myProfile, season, extraGames, late, ladder, clutch]);
     }).then(function (res) {
       applyDeckEdits(res[19], res[20]);
       useUsername((res[21] || [])[0]);
-      applySeason((res[22] || [])[0]);
-      (res[24] || []).forEach(function (x) { var t = Date.parse(x.lock_at); if (x.user_id && !isNaN(t)) LATE_LOCKS[x.user_id] = Math.max(LATE_LOCKS[x.user_id] || 0, t); });
-      var myLate = me && lateLockFrom(me.created);   // after the Season tab's dates are in
-      if (myLate) { LATE_LOCKS[me.id] = Math.max(LATE_LOCKS[me.id] || 0, myLate); window.PCMT_MY_STAGE_LOCK = LATE_LOCKS[me.id]; }
+      applySeason((res[22] || []).filter(function (x) { return x.key === 'na_stages'; })[0]); applyKept((res[22] || []).filter(function (x) { return x.key !== 'na_stages'; }));
+      (res[24] || []).forEach(function (x) { var t = Date.parse(x.lock_at); if (x.user_id && !isNaN(t)) JOINED[x.user_id] = t - NEW_USER_DAYS * 86400000; });   // lock_at = 5 days after they joined
+      if (me) {
+        me.joined = Date.parse(me.created) || null;
+        if (me.joined) JOINED[me.id] = me.joined;
+        var mySt = stageState(now, me.joined);   // after the Seasons tab's dates are in
+        if (mySt && !mySt.locked && mySt.lockAt !== mySt.stage.lock) window.PCMT_MY_STAGE_LOCK = mySt.lockAt;   // a new user's own lock
+      }
       applyExtraGames(res[23]);
       window.PCMT_SUBS = res[16] || [];
       window.PCMT_PATCH_NOTE = res[17] || null;
@@ -1034,6 +1273,7 @@
       // Profile pictures (update): the uploaded picture (Account window), else the Discord avatar, next to the name
       var pics = {};
       profiles.forEach(function (p) { pics[p.id] = pictureUrl(p.id, p.picture_at) || p.avatar_url || ''; });
+      window.PCMT_PICS = pics;   // History's Pick'ems boards
       var subsBy = {};
       decks.forEach(function (d) { (subsBy[d.user_id] = subsBy[d.user_id] || []).push({ slots: d.slots, igl: d.igl, name: d.name, region: d.region || null, t: Date.parse(d.created_at) }); });
       var weeks = buildWeeks(now), curB = weekStart(now), curKey = weekKey(curB);
@@ -1043,19 +1283,21 @@
         return subs.some(function (x) { return x.region ? x.region === rg : deckIds(x.slots).some(function (id) { return BY_ID[id] && playerRegion(BY_ID[id]) === rg; }); });
       }
       function totalUpTo(row, key) { var s = 0; Object.keys(row.weeks).forEach(function (k) { if (k <= key) s += row.weeks[k]; }); return s; }
+      WEEKS = weeks; MANAGERS = {};
       var REGIONS = ['NA', 'EMEA'], scoredBy = { NA: {}, EMEA: {} }, rowsBy = { NA: [], EMEA: [] }, all = {};
       Object.keys(subsBy).forEach(function (uid) {
+        MANAGERS[uid] = { name: names[uid] || 'Manager', avatar: pics[uid] || '', subs: subsBy[uid], scored: {} };
         REGIONS.forEach(function (rg) {
-          var sc = scoredBy[rg][uid] = scoreManager(subsBy[uid], weeks, rg, uid);
+          var sc = scoredBy[rg][uid] = MANAGERS[uid].scored[rg] = scoreManager(subsBy[uid], weeks, rg, uid);
           var w = {};
           sc.forEach(function (x) { w[x.week.key] = x.pts; });
           var own = subsBy[uid].filter(function (x) { return !x.region || x.region === rg; });
           var latest = sc.length ? sc[sc.length - 1].deck : own[own.length - 1];
           var iglP = latest && BY_ID[latest.igl];
-          // The NA leaderboard starts over with Season 4 (Nov 17 2026): only gameweeks from Stage 1's first week count on
-          // it. Points, Credits and everything else keep the earlier weeks.
+          // The NA leaderboard holds one stage at a time and starts at 0 with each (finished ones are in History). Unlocks,
+          // weekly winners and the Champion's Aura keep every week.
           var board = w;
-          if (rg === 'NA' && NA_STAGE) { var from = weekKey(weekStart(NA_STAGE.start)); board = {}; Object.keys(w).forEach(function (k) { if (k >= from) board[k] = w[k]; }); }
+          if (rg === 'NA') { var onS = boardStage(now).id; board = {}; sc.forEach(function (x) { if (x.byStage[onS] != null) board[x.week.key] = Math.round(x.byStage[onS]); }); }
           if (hasRegion(subsBy[uid], rg)) rowsBy[rg].push({ id: uid, manager: names[uid] || 'Manager', avatar: pics[uid] || '', squad: (latest && latest.name) ? pcmtCensorName(latest.name).text : '—', igl: iglP ? iglP.name : '—', weeks: board, me: !!me && uid === me.id });
           var a = all[uid] || (all[uid] = { id: uid, weeks: {} });
           Object.keys(w).forEach(function (k) { a.weeks[k] = (a.weeks[k] || 0) + w[k]; });
@@ -1081,6 +1323,7 @@
       });
       if (me) {
         mySubs = subsBy[me.id] || [];
+        myStages = (scoredBy.NA[me.id] || {}).stages || null;
         myScored = mergeScored(REGIONS.map(function (rg) { return scoredBy[rg][me.id]; }));
         // The Deck's total and rank: for the deck on show (NA or EMEA), on that region's leaderboard.
         window.PCMT_LEAGUE_VALS_BY_REGION = {};
@@ -1088,7 +1331,7 @@
           var ranked = rowsBy[rg].map(function (r) { return { id: r.id, total: totalUpTo(r, curKey) }; }).sort(function (a, b) { return b.total - a.total; });
           var mine = ranked.findIndex(function (x) { return x.id === me.id; });
           var myTotal = mine >= 0 ? ranked[mine].total : 0;
-          var rank = mine >= 0 ? 1 + ranked.filter(function (x) { return x.total > myTotal; }).length : null;
+          var rank = mine >= 0 && myTotal ? 1 + ranked.filter(function (x) { return x.total > myTotal; }).length : null;
           window.PCMT_LEAGUE_VALS_BY_REGION[rg] = { total: String(Math.round(myTotal)), rank: rank ? '#' + rank : '—', rankLabel: rank ? rg + ' rank #' + rank + ' of ' + ranked.length : rg + ' rank —' };
         });
         window.PCMT_LEAGUE_VALS = window.PCMT_LEAGUE_VALS_BY_REGION.NA;
@@ -1972,4 +2215,94 @@ try { localStorage.removeItem('pcmt-glass'); } catch (e) {}
     show();
   }, true);
   window.PCMT_LEADERBOARD_WINDOW = { open: show, close: close };
+})();
+/* A manager's deck as a window (Dec 27 2026): opened from a row on the leaderboard and from a saved board on History.
+   Which deck it shows, and why it isn't always their newest save: managerDeck() above. */
+(function () {
+  if (!document.createElement) return;
+  var ICON = { duelist: 'assets/3911a104cbddaf481d7a7bf070a2e696.png', initiator: 'assets/8f7fb7ffa93c48ba09a00fcd223c7f7c.png',
+    sentinel: 'assets/006daf34642009c6f6749139f80a613e.png', controller: 'assets/783fdcc50fe04d2622938ee185d4ed32.png' };
+  var GROUPS = [['duelist', 'Duelists'], ['controller', 'Controllers'], ['initiator', 'Initiators'], ['sentinel', 'Sentinels'], ['wild', 'Wildcards']];
+  var css = document.createElement('style');
+  css.textContent = '.pcmt-dk-back{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,10,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s}' +
+    '.pcmt-dk-back.on{opacity:1}' +
+    '.pcmt-dk{position:relative;width:100%;max-width:980px;max-height:100%;overflow:auto;box-sizing:border-box;padding:24px;border-radius:16px;border:1px solid #3a4f53;background:#111a1c;color:#eaf4f4;font:400 15px/1.45 "National Park",system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.55)}' +
+    '.pcmt-dk-head{display:flex;align-items:center;gap:14px;padding-right:12px}' +
+    '.pcmt-dk-pic{width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover;background:#13292b;display:grid;place-items:center;font-weight:700;font-size:20px;color:#a5dcdd}' +
+    '.pcmt-dk-who{flex:1 1 auto;min-width:0}.pcmt-dk h2{margin:0;font:700 34px/1.05 "Cabin Sketch",cursive;overflow-wrap:anywhere}.pcmt-dk-who p{margin:4px 0 0;color:#93a9aa;font-size:14px;overflow-wrap:anywhere}' +
+    '.pcmt-dk-total{flex:none;text-align:right}.pcmt-dk-total b{display:block;font:700 40px/1 "Cabin Sketch",cursive;color:#a5dcdd}.pcmt-dk-total span{font-size:13px;color:#93a9aa}' +
+    '.pcmt-dk-note{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:#172124;color:#c4d4d4;font-size:14px}' +
+    '.pcmt-dk-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px;margin-top:18px}.pcmt-dk-g.wild{grid-column:1/-1}' +
+    '.pcmt-dk-g h3,.pcmt-dk-gone h3{margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #2a3a3e;font-size:13px;font-weight:600;color:#c4d4d4}' +
+    '.pcmt-dk-cards{display:grid;gap:10px}.pcmt-dk-g.wild .pcmt-dk-cards{grid-template-columns:repeat(3,minmax(0,1fr))}' +
+    '.pcmt-dk-card{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:13px 12px;border-radius:10px;border:1px solid #2a3a3e;background:#172124}' +
+    '.pcmt-dk-card.igl{border-color:#f5d76e;box-shadow:0 0 16px rgba(245,215,110,.2)}' +
+    '.pcmt-dk-card>img,.pcmt-dk-card>i{width:34px;height:34px;object-fit:contain}.pcmt-dk-card b{display:block;color:var(--c);font:700 21px/1.1 "Cabin Sketch",cursive;overflow-wrap:anywhere}' +
+    '.pcmt-dk-card small{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;color:#93a9aa}.pcmt-dk-card small img{width:13px;height:13px}.pcmt-dk-card strong{font:700 22px/1 "Cabin Sketch",cursive;color:#a5dcdd}' +
+    '.pcmt-dk-igl{padding:1px 7px;border-radius:999px;background:#f5d76e;color:#000;font-weight:700;font-size:11px}' +
+    '.pcmt-dk-gone{margin-top:20px}.pcmt-dk-gone ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}.pcmt-dk-gone li{display:flex;gap:8px;padding:6px 12px;border-radius:8px;background:#172124;font-size:14px}.pcmt-dk-gone li b{color:#a5dcdd}' +
+    '.pcmt-dk-x{position:sticky;float:right;top:0;margin:-8px -8px 0 0;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #3a4f53;background:#172124;color:#eaf4f4;font-size:22px;line-height:1;cursor:pointer}' +
+    '.pcmt-dk-x:hover,.pcmt-dk-x:focus-visible{background:#13292b;border-color:#a5dcdd;outline:none}' +
+    '.pcmt-dk-open{min-height:32px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(165,220,221,.45);text-underline-offset:4px}' +
+    '.pcmt-dk-open:hover{color:#a5dcdd;text-decoration-color:currentColor}.pcmt-dk-open:focus-visible{outline:2px solid #a5dcdd;outline-offset:3px;border-radius:4px}' +
+    '[data-pcmt-manager]{cursor:pointer}[data-pcmt-manager]:hover>td,[data-pcmt-manager]:hover>th{background-color:rgba(165,220,221,.07)}' +
+    '@media (max-width:760px){.pcmt-dk-back{padding:0}.pcmt-dk{height:100%;border:0;border-radius:0;padding:18px 16px}.pcmt-dk-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.pcmt-dk-head{gap:10px;padding-right:4px}.pcmt-dk-pic{width:40px;height:40px;font-size:17px}.pcmt-dk h2{font-size:24px}.pcmt-dk-total b{font-size:28px}.pcmt-dk-g.wild .pcmt-dk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.pcmt-dk-card{grid-template-columns:26px minmax(0,1fr);padding:10px}.pcmt-dk-card>img,.pcmt-dk-card>i{width:26px;height:26px}.pcmt-dk-card b{font-size:18px}.pcmt-dk-card strong{grid-column:2}}' +
+    '@media (prefers-reduced-motion:reduce){.pcmt-dk-back{transition:none}}';
+  (document.head || document.documentElement).appendChild(css);
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { n = Math.round((+n || 0) * 10) / 10; return n % 1 ? n.toFixed(1) : String(n); }
+  var open = null, back = null, was = '';
+  // A team's colour for its players' names, mixed with white until it reads on the card (4.5:1), so dark teams stay legible.
+  function readable(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')); if (!m) return '#eaf4f4';
+    var c = [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); });
+    function lum(x) { var v = x.map(function (n) { n /= 255; return n <= .03928 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+    var bg = lum([23, 33, 36]);
+    for (var i = 0; i < 20 && (lum(c) + .05) / (bg + .05) < 4.5; i++) c = c.map(function (n) { return Math.round(n + (255 - n) * .08); });
+    return 'rgb(' + c.join(',') + ')';
+  }
+  function card(p) {
+    var col = readable(p.color);
+    return '<div class="pcmt-dk-card' + (p.igl ? ' igl' : '') + '" style="--c:' + col + '">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : '<i></i>') +
+      '<div><b>' + esc(p.name) + '</b><small>' + (ICON[p.role] ? '<img src="' + ICON[p.role] + '" alt="">' : '') + esc(p.team) + (p.igl ? '<span class="pcmt-dk-igl">IGL 1.5x</span>' : '') + '</small></div><strong>' + num(p.pts) + '</strong></div>';
+  }
+  function onKey(e) {
+    if (!open) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+    else if (e.key === 'Tab') { e.preventDefault(); open.querySelector('.pcmt-dk-x').focus(); }   // the close button is the only control
+  }
+  // where: the board's name, e.g. "NA leaderboard" or "Group stage"
+  function show(uid, region, board, where) {
+    var d = window.PCMT_LEAGUE && window.PCMT_LEAGUE.managerDeck && window.PCMT_LEAGUE.managerDeck(uid, region, board);
+    if (!d || open) return;
+    back = document.activeElement;
+    var wrap = document.createElement('div'); wrap.className = 'pcmt-dk-back';
+    wrap.innerHTML = '<div class="pcmt-dk" role="dialog" aria-modal="true" aria-labelledby="pcmt-dk-t"><button type="button" class="pcmt-dk-x" aria-label="Close this deck">&times;</button>' +
+      '<div class="pcmt-dk-head">' + (d.avatar ? '<img class="pcmt-dk-pic" src="' + esc(d.avatar) + '" alt="">' : '<span class="pcmt-dk-pic" aria-hidden="true">' + esc(d.manager.charAt(0).toUpperCase()) + '</span>') +
+      '<div class="pcmt-dk-who"><h2 id="pcmt-dk-t">' + esc(d.manager) + '</h2><p>' + esc([d.squad, where].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<div class="pcmt-dk-total"><b>' + num(d.total) + '</b><span>points</span></div></div>' + (d.note ? '<p class="pcmt-dk-note">' + esc(d.note) + '</p>' : '') +
+      (d.players.length ? '<div class="pcmt-dk-groups">' + GROUPS.map(function (g) {
+        var l = d.players.filter(function (p) { return p.slot === g[0]; });
+        return l.length ? '<section class="pcmt-dk-g ' + g[0] + '"><h3>' + g[1] + '</h3><div class="pcmt-dk-cards">' + l.map(card).join('') + '</div></section>' : '';
+      }).join('') + '</div>' : '') +
+      (d.gone.length ? '<section class="pcmt-dk-gone"><h3>Earlier players who scored for this deck</h3><ul>' + d.gone.map(function (p) { return '<li>' + esc(p.name) + ' <b>' + num(p.pts) + '</b></li>'; }).join('') + '</ul></section>' : '') + '</div>';
+    wrap.addEventListener('click', function (e) { if (e.target === wrap || e.target.closest('.pcmt-dk-x')) close(); });
+    document.body.appendChild(wrap); open = wrap;
+    was = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(function () { wrap.classList.add('on'); wrap.querySelector('.pcmt-dk-x').focus(); });
+  }
+  function close() {
+    if (!open) return;
+    var el = open; open = null; el.classList.remove('on'); setTimeout(function () { el.remove(); }, 180);
+    document.documentElement.style.overflow = was; window.removeEventListener('keydown', onKey, true);
+    if (back && back.focus && document.contains(back)) back.focus();
+  }
+  // Any row with data-pcmt-manager (region|board|where in its other data attributes) opens that manager's deck.
+  document.addEventListener('click', function (e) {
+    var r = e.target && e.target.closest ? e.target.closest('[data-pcmt-manager]') : null;
+    if (!r || !r.getAttribute('data-pcmt-manager')) return;
+    show(r.getAttribute('data-pcmt-manager'), r.getAttribute('data-pcmt-region') || 'NA', r.getAttribute('data-pcmt-board') || null, r.getAttribute('data-pcmt-where') || '');
+  });
+  window.PCMT_DECK_WINDOW = { open: show, close: close };
 })();
