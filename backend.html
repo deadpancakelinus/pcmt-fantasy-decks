@@ -1192,7 +1192,7 @@
     var q = $('p-search').value.trim().toLowerCase(), reg = $('p-region').value, only = $('p-changed').checked, onlyOut = $('p-removed').checked;
     var rows = sortBy(priceRows().filter(function (r) {
       return (!q || (r.name + ' ' + r.team).toLowerCase().indexOf(q) >= 0) && (!reg || r.region === reg) && (!only || r.changed || r.edited) && (!onlyOut || r.removed);
-    }), pSort.key, pSort.dir);
+    }), pSort.key, pSort.dir).sort(function (a, b) { return a.removed - b.removed; });   // removed players last, whichever column it's sorted by
     $('p-rows').innerHTML = rows.length ? rows.map(function (r) {
       return '<tr data-id="' + esc(r.id) + '"' + (r.edited ? ' class="edited"' : r.removed ? ' class="retired"' : '') + '>' +
         '<td class="strong"><input class="cell' + (r.inf.name !== undefined ? ' moved' : '') + '" type="text" maxlength="40" data-f="name" value="' + esc(r.name) + '" aria-label="' + esc(r.name) + '\'s name">' + (r.removed ? '<span class="tag">Removed</span>' : '') + '</td>' +

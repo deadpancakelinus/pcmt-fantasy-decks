@@ -69,6 +69,8 @@ a{color:#a5dcdd}a:hover{color:#d4f0f0}
 .hl-rb .hl-mid{stroke:var(--c);stroke-opacity:1;stroke-width:2.2px}
 .hl-rb .hl-core{stroke:#ffffff;stroke-opacity:.95}
 .pcmt-bg-trophy{background:linear-gradient(115deg,transparent 25%,rgba(255,246,214,.13) 42%,transparent 58%),radial-gradient(circle at 50% 50%,#172124 0 26%,rgba(11,16,17,0) 52%),repeating-linear-gradient(45deg,rgba(247,220,132,.32) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(247,220,132,.32) 0 1px,transparent 1px 11px),radial-gradient(circle at 50% 50%,#1a1d17 0%,#0a0b08 100%) !important}
+.pcmt-ring-photo{border-color:transparent !important;background:transparent !important;box-shadow:none !important}
+.pcmt-ring-photo>img{display:none !important}
 .pcmt-ring-trophy{position:relative;isolation:isolate;overflow:visible !important;padding:0 !important;background:radial-gradient(circle at 50% 45%,#2a2614 0%,#0a0b08 70%) !important}
 .pcmt-ring-trophy img{position:absolute;inset:0;z-index:2;width:100% !important;height:100% !important;transform:rotate(14deg) scale(1.3);border-radius:0 !important;object-fit:contain !important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(247,220,132,.35))}
 /* Missed aura: mist that seeps out from behind the centre ring and drifts around the card back */
@@ -253,6 +255,11 @@ function pcmtRgba(hex, a) {
   return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
 }
 
+// Card backs that are one whole picture (Dec 28 2026): no ring, logo, frame or lattice, just the picture. Free for everyone.
+// Same table in the Main board.
+var PCMT_PHOTO_DECKS = {
+  SWISS4: { name: 'Welcome to Swiss Stage', color: '#17b9ad', bg: 'url(assets/93f108b49c4262b139c75dbc8c1deb5a.jpg) center / cover no-repeat, #10181a' }
+};
 // Unlock codes: each code (upper case, no spaces) lists what it unlocks, bypassing the normal rules.
 // Keys: 'GOLD' (PCMT Gold), 'TROPHY' (PCMT Champion), 'ETHAN' (Ethan Arnold), 'HALO' (Midlife Crisis), 'MISSED' (Missed),
 // a team code like 'T1' (that team's deck), or 'ALL' (everything). Example: { 'GOLDRUSH': ['GOLD'] }
@@ -273,12 +280,16 @@ function pcmtUnlockName(k) {
 }
 
 // The look of any deck by code (same rules as the equipped-deck preview).
+function pcmtPhotoLook(cur) {
+    var ph = PCMT_PHOTO_DECKS[cur.code];
+    return ph ? Object.assign(cur, { color: ph.color, edge: pcmtRgba(ph.color, 0.45), ringClass: 'pcmt-ring-photo', bgClass: '', frame: 'transparent', frameSoft: 'transparent', glow: 'transparent', lattice: 'transparent', bg: ph.bg, plainBg: ph.bg }) : cur;
+}
 function pcmtLook(eq) {
     var team = PCMT_ALL_DECK_TEAMS.find(function (t) { return t.code === eq; });
-    var curColor = team ? team.color : (eq === 'BLUE' ? '#a5dcdd' : eq === 'RETRO' ? '#9869d7' : eq === 'COTTON' ? '#f5a9b8' : eq === 'GALACTIC' ? '#b37ff2' : eq === 'MINT' ? '#8be4b7' : eq === 'PRIMARY' ? '#ffd900' : eq === 'RAINBOW' ? '#ff9800' : eq === 'SHERBET' ? '#ffac63' : eq === 'SUNSET' ? '#ef5aa7' : eq === 'TWILIGHT' ? '#c47fc6' : eq === 'TROPHY' ? '#f7dc84' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].color : '#d4af37');
+    var curColor = team ? team.color : (eq === 'BLUE' ? '#a5dcdd' : eq === 'RETRO' ? '#9869d7' : eq === 'COTTON' ? '#f5a9b8' : eq === 'GALACTIC' ? '#b37ff2' : eq === 'MINT' ? '#8be4b7' : eq === 'PRIMARY' ? '#ffd900' : eq === 'RAINBOW' ? '#ff9800' : eq === 'SHERBET' ? '#ffac63' : eq === 'SUNSET' ? '#ef5aa7' : eq === 'TWILIGHT' ? '#c47fc6' : eq === 'TROPHY' ? '#f7dc84' : eq === 'CLASSIC' ? '#8ecac3' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].color : '#d4af37');
     var cur = {
       color: curColor,
-      edge: team ? pcmtRgba(curColor, 0.35) : (eq === 'BLUE' ? '#1f3a3b' : eq === 'RETRO' ? '#2e2240' : eq === 'COTTON' ? '#5bcefa' : eq === 'GALACTIC' ? '#fcef42' : eq === 'MINT' ? '#5253d5' : eq === 'PRIMARY' ? '#1bb3ff' : eq === 'RAINBOW' ? '#740b87' : eq === 'SHERBET' ? '#a71567' : eq === 'SUNSET' ? '#1045c2' : eq === 'TWILIGHT' ? '#abacac' : eq === 'TROPHY' ? '#5a4a1e' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].edge : '#3a3220'),
+      edge: team ? pcmtRgba(curColor, 0.35) : (eq === 'BLUE' ? '#1f3a3b' : eq === 'RETRO' ? '#2e2240' : eq === 'COTTON' ? '#5bcefa' : eq === 'GALACTIC' ? '#fcef42' : eq === 'MINT' ? '#5253d5' : eq === 'PRIMARY' ? '#1bb3ff' : eq === 'RAINBOW' ? '#740b87' : eq === 'SHERBET' ? '#a71567' : eq === 'SUNSET' ? '#1045c2' : eq === 'TWILIGHT' ? '#abacac' : eq === 'TROPHY' ? '#5a4a1e' : eq === 'CLASSIC' ? '#24474a' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].edge : '#3a3220'),
       ringClass: eq === 'TROPHY' ? 'pcmt-ring-trophy' : '',
       bgClass: eq === 'COTTON' ? 'pcmt-bg-cotton' : eq === 'GALACTIC' ? 'pcmt-bg-galactic' : eq === 'MINT' ? 'pcmt-bg-mint' : eq === 'PRIMARY' ? 'pcmt-bg-primary' : eq === 'RAINBOW' ? 'pcmt-bg-rainbow' : eq === 'SHERBET' ? 'pcmt-bg-sherbet' : eq === 'SUNSET' ? 'pcmt-bg-sunset' : eq === 'TWILIGHT' ? 'pcmt-bg-twilight' : eq === 'TROPHY' ? 'pcmt-bg-trophy' : '',
       frame: pcmtRgba(curColor, team ? 0.8 : 0.75),
@@ -286,13 +297,13 @@ function pcmtLook(eq) {
       glow: pcmtRgba(curColor, 0.3),
       lattice: pcmtRgba(curColor, team ? 0.24 : 0.22),
       code: eq, noLogo: !!team && !team.logo,
-      logo: team ? (team.logo || '') : eq === 'TROPHY' ? 'assets/a8390c53c5aa10a347b6af0841aa6835.png' : (eq === 'RETRO' ? 'assets/87cba7684f074c59095952d5b1038f45.png' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].logo : 'assets/3bf9d529cabff94109b561693539029f.png'),
+      logo: team ? (team.logo || '') : eq === 'TROPHY' ? 'assets/a8390c53c5aa10a347b6af0841aa6835.png' : (eq === 'RETRO' ? 'assets/87cba7684f074c59095952d5b1038f45.png' : eq === 'CLASSIC' ? 'assets/1303a04517aacc1685aec6a7134a4145.png' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].logo : 'assets/3bf9d529cabff94109b561693539029f.png'),
       ringSize: team ? '62%' : '70%', ringPad: team ? '0' : '5px',
       imgSize: team ? (team.logo ? (PCMT_SMALL_LOGOS[eq] ? '54%' : '70%') : '0') : eq === 'EMEA' ? '66%' : '100%', imgRadius: (team || eq === 'TROPHY' || PCMT_REGION_DECKS[eq]) ? '0' : '50%',
       plainBg: PCMT_DECK_BG[eq] || 'radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)',
       bg: PCMT_DECK_BG[eq] || 'radial-gradient(circle at 50% 50%, #172124 0 28%, rgba(11,16,17,0) 50%), repeating-linear-gradient(45deg, ' + pcmtRgba(curColor, team ? 0.24 : 0.22) + ' 0 1px, transparent 1px 11px), repeating-linear-gradient(-45deg, ' + pcmtRgba(curColor, team ? 0.24 : 0.22) + ' 0 1px, transparent 1px 11px), radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)'
     };
-    return cur;
+    return pcmtPhotoLook(cur);
 }
 
 // Players for card pack faces: [id, name, team, role, price]. Same list as The Deck.
@@ -386,8 +397,9 @@ function pcmtPackEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { re
 // Card back: the user's equipped deck (no aura).
 function pcmtPackBack(b) {
   var e = pcmtPackEsc;
-  var dia = function (pos) { return '<div style="position:absolute;' + pos + ';width:9px;height:9px;transform:rotate(45deg);background:' + e(b.color) + '"></div>'; };
-  var cor = function (pos) { return '<div style="position:absolute;' + pos + ';width:7px;height:7px;transform:rotate(45deg);border:1px solid ' + e(b.frame) + '"></div>'; };
+  var photo = !!PCMT_PHOTO_DECKS[b.code];   // a picture back has no trim
+  var dia = function (pos) { return photo ? '' : '<div style="position:absolute;' + pos + ';width:9px;height:9px;transform:rotate(45deg);background:' + e(b.color) + '"></div>'; };
+  var cor = function (pos) { return photo ? '' : '<div style="position:absolute;' + pos + ';width:7px;height:7px;transform:rotate(45deg);border:1px solid ' + e(b.frame) + '"></div>'; };
   var inner = b.noLogo
     ? '<span style="font:700 34px/1 \'Cabin Sketch\',cursive;color:' + e(b.color) + '">' + e(b.code) + '</span>'
     : '<img src="' + e(b.logo) + '" alt="" style="width:' + e(b.imgSize) + ';height:' + e(b.imgSize) + ';object-fit:contain;display:block;border-radius:' + e(b.imgRadius) + '">';
@@ -1017,14 +1029,17 @@ class Component extends DCLogic {
       { code: 'GOLD', name: 'PCMT Gold', color: '#d4af37', edge: '#3a3220' },
       { code: 'TROPHY', name: 'PCMT Champion', color: '#f7dc84', edge: '#5a4a1e', logo: 'assets/a8390c53c5aa10a347b6af0841aa6835.png', bgClass: 'pcmt-bg-trophy', ringClass: 'pcmt-ring-trophy' },
       { code: 'NA', name: 'PCMT NA', color: PCMT_REGION_DECKS.NA.color, edge: PCMT_REGION_DECKS.NA.edge, logo: PCMT_REGION_DECKS.NA.logo },
-      { code: 'EMEA', name: 'PCMT EMEA', color: PCMT_REGION_DECKS.EMEA.color, edge: PCMT_REGION_DECKS.EMEA.edge, logo: PCMT_REGION_DECKS.EMEA.logo }
-    ].map(function (t) {
+      { code: 'EMEA', name: 'PCMT EMEA', color: PCMT_REGION_DECKS.EMEA.color, edge: PCMT_REGION_DECKS.EMEA.edge, logo: PCMT_REGION_DECKS.EMEA.logo },
+      { code: 'CLASSIC', name: 'PCMT Classic', color: '#8ecac3', edge: '#24474a', logo: 'assets/1303a04517aacc1685aec6a7134a4145.png' }
+    ].concat(Object.keys(PCMT_PHOTO_DECKS).map(function (c) {
+      return { code: c, name: PCMT_PHOTO_DECKS[c].name, color: PCMT_PHOTO_DECKS[c].color, edge: pcmtRgba(PCMT_PHOTO_DECKS[c].color, 0.45), photo: PCMT_PHOTO_DECKS[c].bg };
+    })).map(function (t) {
       var on = eq === t.code;
       var locked = (t.code === 'GOLD' && goldLocked) || (t.code === 'TROPHY' && champLocked);
       var why = t.code === 'TROPHY' ? 'Have a PCMT champion in your deck when they win a match.' : 'Play one full gameweek with an active deck to unlock.';
       return {
         locked: locked,
-        bgClass: t.bgClass || '', ringClass: t.ringClass || '',
+        bgClass: t.bgClass || '', ringClass: t.photo ? 'pcmt-ring-photo' : t.ringClass || '',
         size: t.code === 'EMEA' ? '66%' : '100%',
         fit: (t.code === 'TROPHY' || PCMT_REGION_DECKS[t.code]) ? 'contain' : 'cover', radius: (t.code === 'TROPHY' || PCMT_REGION_DECKS[t.code]) ? '0' : '50%',
         logo: t.logo || 'assets/3bf9d529cabff94109b561693539029f.png',
@@ -1034,19 +1049,19 @@ class Component extends DCLogic {
         label: t.name + ' deck' + (locked ? ', locked. ' + why : ''),
         title: locked ? 'Locked: ' + why : t.name,
         code: t.code, name: t.name, color: t.color, on: on, edge: t.edge,
-        frame: pcmtRgba(t.color, 0.75),
-        frameSoft: pcmtRgba(t.color, 0.4),
+        frame: t.photo ? 'transparent' : pcmtRgba(t.color, 0.75),
+        frameSoft: t.photo ? 'transparent' : pcmtRgba(t.color, 0.4),
         glow: pcmtRgba(t.color, 0.25),
-        bg: PCMT_DECK_BG[t.code] || 'radial-gradient(circle at 50% 50%, #172124 0 28%, rgba(11,16,17,0) 50%), repeating-linear-gradient(45deg, ' + pcmtRgba(t.color, 0.22) + ' 0 1px, transparent 1px 11px), repeating-linear-gradient(-45deg, ' + pcmtRgba(t.color, 0.22) + ' 0 1px, transparent 1px 11px), radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)',
+        bg: t.photo || PCMT_DECK_BG[t.code] || 'radial-gradient(circle at 50% 50%, #172124 0 28%, rgba(11,16,17,0) 50%), repeating-linear-gradient(45deg, ' + pcmtRgba(t.color, 0.22) + ' 0 1px, transparent 1px 11px), repeating-linear-gradient(-45deg, ' + pcmtRgba(t.color, 0.22) + ' 0 1px, transparent 1px 11px), radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)',
         ring: on ? '0 0 0 2px ' + t.color + ', 0 8px 20px rgba(0,0,0,.5)' : '0 6px 14px rgba(0,0,0,.45)',
         equip: function () { if (!locked) self.equip(t.code); }
       };
     });
     var team = PCMT_ALL_DECK_TEAMS.find(function (t) { return t.code === eq; });
-    var curColor = team ? team.color : (eq === 'BLUE' ? '#a5dcdd' : eq === 'RETRO' ? '#9869d7' : eq === 'COTTON' ? '#f5a9b8' : eq === 'GALACTIC' ? '#b37ff2' : eq === 'MINT' ? '#8be4b7' : eq === 'PRIMARY' ? '#ffd900' : eq === 'RAINBOW' ? '#ff9800' : eq === 'SHERBET' ? '#ffac63' : eq === 'SUNSET' ? '#ef5aa7' : eq === 'TWILIGHT' ? '#c47fc6' : eq === 'TROPHY' ? '#f7dc84' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].color : '#d4af37');
+    var curColor = team ? team.color : (eq === 'BLUE' ? '#a5dcdd' : eq === 'RETRO' ? '#9869d7' : eq === 'COTTON' ? '#f5a9b8' : eq === 'GALACTIC' ? '#b37ff2' : eq === 'MINT' ? '#8be4b7' : eq === 'PRIMARY' ? '#ffd900' : eq === 'RAINBOW' ? '#ff9800' : eq === 'SHERBET' ? '#ffac63' : eq === 'SUNSET' ? '#ef5aa7' : eq === 'TWILIGHT' ? '#c47fc6' : eq === 'TROPHY' ? '#f7dc84' : eq === 'CLASSIC' ? '#8ecac3' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].color : '#d4af37');
     var cur = {
       color: curColor,
-      edge: team ? pcmtRgba(curColor, 0.35) : (eq === 'BLUE' ? '#1f3a3b' : eq === 'RETRO' ? '#2e2240' : eq === 'COTTON' ? '#5bcefa' : eq === 'GALACTIC' ? '#fcef42' : eq === 'MINT' ? '#5253d5' : eq === 'PRIMARY' ? '#1bb3ff' : eq === 'RAINBOW' ? '#740b87' : eq === 'SHERBET' ? '#a71567' : eq === 'SUNSET' ? '#1045c2' : eq === 'TWILIGHT' ? '#abacac' : eq === 'TROPHY' ? '#5a4a1e' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].edge : '#3a3220'),
+      edge: team ? pcmtRgba(curColor, 0.35) : (eq === 'BLUE' ? '#1f3a3b' : eq === 'RETRO' ? '#2e2240' : eq === 'COTTON' ? '#5bcefa' : eq === 'GALACTIC' ? '#fcef42' : eq === 'MINT' ? '#5253d5' : eq === 'PRIMARY' ? '#1bb3ff' : eq === 'RAINBOW' ? '#740b87' : eq === 'SHERBET' ? '#a71567' : eq === 'SUNSET' ? '#1045c2' : eq === 'TWILIGHT' ? '#abacac' : eq === 'TROPHY' ? '#5a4a1e' : eq === 'CLASSIC' ? '#24474a' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].edge : '#3a3220'),
       ringClass: eq === 'TROPHY' ? 'pcmt-ring-trophy' : '',
       bgClass: eq === 'COTTON' ? 'pcmt-bg-cotton' : eq === 'GALACTIC' ? 'pcmt-bg-galactic' : eq === 'MINT' ? 'pcmt-bg-mint' : eq === 'PRIMARY' ? 'pcmt-bg-primary' : eq === 'RAINBOW' ? 'pcmt-bg-rainbow' : eq === 'SHERBET' ? 'pcmt-bg-sherbet' : eq === 'SUNSET' ? 'pcmt-bg-sunset' : eq === 'TWILIGHT' ? 'pcmt-bg-twilight' : eq === 'TROPHY' ? 'pcmt-bg-trophy' : '',
       frame: pcmtRgba(curColor, team ? 0.8 : 0.75),
@@ -1054,12 +1069,13 @@ class Component extends DCLogic {
       glow: pcmtRgba(curColor, 0.3),
       lattice: pcmtRgba(curColor, team ? 0.24 : 0.22),
       code: eq, noLogo: !!team && !team.logo,
-      logo: team ? (team.logo || '') : eq === 'TROPHY' ? 'assets/a8390c53c5aa10a347b6af0841aa6835.png' : (eq === 'RETRO' ? 'assets/87cba7684f074c59095952d5b1038f45.png' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].logo : 'assets/3bf9d529cabff94109b561693539029f.png'),
+      logo: team ? (team.logo || '') : eq === 'TROPHY' ? 'assets/a8390c53c5aa10a347b6af0841aa6835.png' : (eq === 'RETRO' ? 'assets/87cba7684f074c59095952d5b1038f45.png' : eq === 'CLASSIC' ? 'assets/1303a04517aacc1685aec6a7134a4145.png' : PCMT_REGION_DECKS[eq] ? PCMT_REGION_DECKS[eq].logo : 'assets/3bf9d529cabff94109b561693539029f.png'),
       ringSize: team ? '62%' : '70%', ringPad: team ? '0' : '5px',
       imgSize: team ? (team.logo ? (PCMT_SMALL_LOGOS[eq] ? '54%' : '70%') : '0') : eq === 'EMEA' ? '66%' : '100%', imgRadius: (team || eq === 'TROPHY' || PCMT_REGION_DECKS[eq]) ? '0' : '50%',
       plainBg: PCMT_DECK_BG[eq] || 'radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)',
       bg: PCMT_DECK_BG[eq] || 'radial-gradient(circle at 50% 50%, #172124 0 28%, rgba(11,16,17,0) 50%), repeating-linear-gradient(45deg, ' + pcmtRgba(curColor, team ? 0.24 : 0.22) + ' 0 1px, transparent 1px 11px), repeating-linear-gradient(-45deg, ' + pcmtRgba(curColor, team ? 0.24 : 0.22) + ' 0 1px, transparent 1px 11px), radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)'
     };
+    pcmtPhotoLook(cur);
     var ethan = {
       locked: !unlocked, on: auraOn,
       cursor: unlocked ? 'pointer' : 'not-allowed',

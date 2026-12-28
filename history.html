@@ -33,17 +33,22 @@
   .bd-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin-bottom: 22px; }
   h1 { margin: 0; font: 700 clamp(40px, 6vw, 60px)/1 'Cabin Sketch', cursive; }
   .bd-sub { margin: 10px 0 0; max-width: 640px; color: var(--soft); }
-  .hi { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
-  .hi-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .hi-list button { width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; cursor: pointer; }
-  .hi-list button:hover { border-color: rgba(165, 220, 221, .55); }
-  .hi-list button[aria-pressed="true"] { border-color: var(--accent); background: #13292b; }
+  .hi-pick { position: relative; min-width: 0; }
+  .hi h2 { margin: 0; font: 700 34px/1.1 'Cabin Sketch', cursive; }
+  .hi-open { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; margin-left: -12px; padding: 4px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .hi-open:hover, .hi-open[aria-expanded="true"] { background: var(--panel2); }
+  .hi-open svg { flex: none; color: var(--accent); transition: transform .15s; }
+  .hi-open[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .hi-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: -12px; width: 340px; max-width: calc(100vw - 48px); max-height: 60vh; overflow: auto; margin: 0; padding: 6px; list-style: none; border: 1px solid #3a4f53; border-radius: 12px; background: var(--panel); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+  .hi-list button { width: 100%; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+  .hi-list button:hover { background: var(--panel2); }
+  .hi-list button[aria-current="true"] { background: #13292b; }
   .hi-list b { display: block; font: 700 21px/1.15 'Cabin Sketch', cursive; }
   .hi-list small { font-size: 13px; color: var(--dim); }
+  .hi-list .next { padding: 10px 12px; font-size: 13px; color: var(--dim); }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .hi-next { margin: 14px 0 0; font-size: 13px; color: var(--dim); }
-  .hi-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 14px; }
-  .hi h2 { margin: 0; font: 700 34px/1.1 'Cabin Sketch', cursive; }
+  @media (prefers-reduced-motion: reduce) { .hi-open svg { transition: none; } }
+  .hi-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin-bottom: 14px; }
   .hi-title p { margin: 0; font-size: 14px; color: var(--dim); }
   .hi-left { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--panel2); font-size: 14px; color: var(--soft); }
   .hi-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
@@ -62,7 +67,6 @@
   .hi-table tr.p2 .r { color: #c9d1d6; } .hi-table tr.p3 .r { color: #d08a4f; }
   .hi-table tr.me .hi-who { color: var(--accent); }
   .hi-empty { padding: 40px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--soft); text-align: center; }
-  @media (max-width: 860px) { .hi { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
   @media (max-width: 560px) { .hi-table .x { display: none; } .hi-table th, .hi-table td { padding: 12px 10px; } .hi-table .r { width: 44px; } }
 </style>
 </head>
@@ -94,8 +98,14 @@
   </div></div>
   <p id="hi-loading" style="color: var(--dim)">Loading old leaderboards…</p>
   <div class="hi" id="hi" hidden>
-    <nav aria-label="Saved leaderboards"><ul class="hi-list" id="hi-list"></ul><p class="hi-next" id="hi-next"></p></nav>
-    <section id="hi-board" aria-live="polite" aria-labelledby="hi-h"></section>
+    <div class="hi-title">
+      <div class="hi-pick" id="hi-pick">
+        <h2 id="hi-h"><button type="button" class="hi-open" id="hi-open" aria-expanded="false" aria-controls="hi-list" title="See the other leaderboards"><span id="hi-name"></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button></h2>
+        <ul class="hi-list" id="hi-list" aria-label="Old leaderboards" hidden></ul>
+      </div>
+      <p id="hi-info"></p>
+    </div>
+    <section id="hi-board" aria-labelledby="hi-h"></section>
   </div>
 </main>
 <footer style="border-top: 1px solid #2a3a3e">

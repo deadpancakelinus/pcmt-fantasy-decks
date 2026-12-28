@@ -124,6 +124,8 @@ button:disabled{cursor:not-allowed}
 .hl-rb .hl-mid{stroke:var(--c);stroke-opacity:1;stroke-width:2.2px}
 .hl-rb .hl-core{stroke:#ffffff;stroke-opacity:.95}
 .pcmt-bg-trophy{background:linear-gradient(115deg,transparent 25%,rgba(255,246,214,.13) 42%,transparent 58%),radial-gradient(circle at 50% 50%,#172124 0 26%,rgba(11,16,17,0) 52%),repeating-linear-gradient(45deg,rgba(247,220,132,.32) 0 1px,transparent 1px 11px),repeating-linear-gradient(-45deg,rgba(247,220,132,.32) 0 1px,transparent 1px 11px),radial-gradient(circle at 50% 50%,#1a1d17 0%,#0a0b08 100%) !important}
+.pcmt-ring-photo{border-color:transparent !important;background:transparent !important;box-shadow:none !important}
+.pcmt-ring-photo>img{display:none !important}
 .pcmt-ring-trophy{position:relative;isolation:isolate;overflow:visible !important;padding:0 !important;background:radial-gradient(circle at 50% 45%,#2a2614 0%,#0a0b08 70%) !important}
 .pcmt-ring-trophy img{position:absolute;inset:0;z-index:2;width:100% !important;height:100% !important;transform:rotate(14deg) scale(1.3);border-radius:0 !important;object-fit:contain !important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(247,220,132,.35))}
 /* Missed aura: mist that seeps out from behind the centre ring and drifts around the card back */
@@ -1005,6 +1007,11 @@ function pcmtRgba(hex, a) {
   var h = hex.replace('#', '');
   return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
 }
+// Card backs that are one whole picture (Dec 28 2026): no ring, logo, frame or lattice, just the picture. Free for everyone.
+// Same table in the Customization board.
+var PCMT_PHOTO_DECKS = {
+  SWISS4: { name: 'Welcome to Swiss Stage', color: '#17b9ad', bg: 'url(/_blob/93f108b49c4262b139c75dbc8c1deb5a) center / cover no-repeat, #10181a' }
+};
 // Card-back backgrounds for the special decks (applied inline so they always win over the default lattice).
 var PCMT_DECK_BG = {
   "COTTON": "linear-gradient(90deg,transparent 0 33%,#61cefa 33% 40%,#f5a9b8 40% 47%,#f8f8f8 47% 53%,#f5a9b8 53% 60%,#61cefa 60% 67%,transparent 67% 100%),radial-gradient(circle at 50% 50%,#1d4049 0%,#0f262b 100%)",
@@ -1060,6 +1067,9 @@ function pcmtDeckTeam(code) {
   return l ? (l.label || String(code).replace(/^S[0-9]+-/, '')) : code;
 }
 function pcmtDeckTheme(code) {
+  var photo = PCMT_PHOTO_DECKS[code];
+  if (photo) return { color: photo.color, edge: pcmtRgba(photo.color, 0.45), ringClass: 'pcmt-ring-photo', bgClass: '', frame: 'transparent', frameSoft: 'transparent', glow: 'transparent', lattice: 'transparent',
+    bg: photo.bg, plainBg: photo.bg, code: code, noLogo: false, logo: '/_blob/3bf9d529cabff94109b561693539029f', imgSize: '100%', imgRadius: '50%' };
   var team = !!(code && (PCMT_TEAMS[code] || PCMT_S3_DECK_LOOK[code] || PCMT_S4_DECK_LOOK[code])), s3 = PCMT_S3_DECK_LOOK[code] || PCMT_S4_DECK_LOOK[code] || null;
   var blue = code === 'BLUE';
   var retro = code === 'RETRO';
@@ -1072,11 +1082,11 @@ function pcmtDeckTheme(code) {
   var sherbet = code === 'SHERBET';
   var sunset = code === 'SUNSET';
   var twilight = code === 'TWILIGHT';
-  var regionDeck = PCMT_REGION_DECKS[code] || null;
-  var color = s3 ? s3.color : team ? PCMT_TEAMS[code] : (blue ? '#a5dcdd' : retro ? '#9869d7' : cotton ? '#f5a9b8' : galactic ? '#b37ff2' : mint ? '#8be4b7' : primary ? '#ffd900' : rainbow ? '#ff9800' : sherbet ? '#ffac63' : sunset ? '#ef5aa7' : twilight ? '#c47fc6' : trophy ? '#f7dc84' : regionDeck ? regionDeck.color : '#d4af37');
+  var regionDeck = PCMT_REGION_DECKS[code] || null, classic = code === 'CLASSIC';   // PCMT Classic: the trophy logo in the ring (Dec 28 2026)
+  var color = s3 ? s3.color : team ? PCMT_TEAMS[code] : (blue ? '#a5dcdd' : retro ? '#9869d7' : cotton ? '#f5a9b8' : galactic ? '#b37ff2' : mint ? '#8be4b7' : primary ? '#ffd900' : rainbow ? '#ff9800' : sherbet ? '#ffac63' : sunset ? '#ef5aa7' : twilight ? '#c47fc6' : trophy ? '#f7dc84' : classic ? '#8ecac3' : regionDeck ? regionDeck.color : '#d4af37');
   return {
     color: color,
-    edge: team ? pcmtRgba(color, 0.35) : (blue ? '#1f3a3b' : retro ? '#2e2240' : cotton ? '#5bcefa' : galactic ? '#fcef42' : mint ? '#5253d5' : primary ? '#1bb3ff' : rainbow ? '#740b87' : sherbet ? '#a71567' : sunset ? '#1045c2' : twilight ? '#abacac' : trophy ? '#5a4a1e' : regionDeck ? regionDeck.edge : '#3a3220'),
+    edge: team ? pcmtRgba(color, 0.35) : (blue ? '#1f3a3b' : retro ? '#2e2240' : cotton ? '#5bcefa' : galactic ? '#fcef42' : mint ? '#5253d5' : primary ? '#1bb3ff' : rainbow ? '#740b87' : sherbet ? '#a71567' : sunset ? '#1045c2' : twilight ? '#abacac' : trophy ? '#5a4a1e' : classic ? '#24474a' : regionDeck ? regionDeck.edge : '#3a3220'),
     ringClass: trophy ? 'pcmt-ring-trophy' : '',
     bgClass: cotton ? 'pcmt-bg-cotton' : galactic ? 'pcmt-bg-galactic' : mint ? 'pcmt-bg-mint' : primary ? 'pcmt-bg-primary' : rainbow ? 'pcmt-bg-rainbow' : sherbet ? 'pcmt-bg-sherbet' : sunset ? 'pcmt-bg-sunset' : twilight ? 'pcmt-bg-twilight' : trophy ? 'pcmt-bg-trophy' : '',
     frame: pcmtRgba(color, team ? 0.8 : 0.75),
@@ -1086,7 +1096,7 @@ function pcmtDeckTheme(code) {
     lattice: pcmtRgba(color, team ? 0.24 : 0.22),
     plainBg: PCMT_DECK_BG[code] || 'radial-gradient(circle at 50% 50%, #12191a 0%, #080b0c 100%)',
     code: s3 && s3.label ? s3.label : code, noLogo: team && !(s3 ? s3.logo : PCMT_LOGOS[code]),
-    logo: s3 ? s3.logo : team ? (PCMT_LOGOS[code] || '') : trophy ? '/_blob/a8390c53c5aa10a347b6af0841aa6835' : (retro ? '/_blob/87cba7684f074c59095952d5b1038f45' : regionDeck ? regionDeck.logo : '/_blob/3bf9d529cabff94109b561693539029f'),
+    logo: s3 ? s3.logo : team ? (PCMT_LOGOS[code] || '') : trophy ? '/_blob/a8390c53c5aa10a347b6af0841aa6835' : (retro ? '/_blob/87cba7684f074c59095952d5b1038f45' : classic ? '/_blob/1303a04517aacc1685aec6a7134a4145' : regionDeck ? regionDeck.logo : '/_blob/3bf9d529cabff94109b561693539029f'),
     imgSize: team ? ((s3 ? s3.logo : PCMT_LOGOS[code]) ? (PCMT_SMALL_LOGOS[code] ? '54%' : '70%') : '0') : code === 'EMEA' ? '66%' : '100%',
     imgRadius: (team || trophy || regionDeck) ? '0' : '50%'
   };

@@ -605,9 +605,14 @@ Also in update-3: the dashboard's site health list lost its Credits run line; a 
 
 
 ## History page and deck windows (Dec 27 2026)
-- history.html + history.js (hand-written, like deck-breakdown.html): old leaderboards. Nothing is copied: `PCMT_LEAGUE.savedBoards()` in tools/league.js works them out from the same saves and games as the live board. An NA stage joins once it ends, with its own points only; "Before Season 4" is the board from when one deck scored in both regions; a Pick'ems bracket joins once every series has a score. A late group game still adds to its stage's board, which says so.
+- history.html + history.js (hand-written, like deck-breakdown.html): old leaderboards. Nothing is copied: `PCMT_LEAGUE.savedBoards()` in tools/league.js works them out from the same saves and games as the live board. An NA stage joins once it ends, with its own points only; "BETA" is the board from before Season 4, when one deck scored in both regions; a Pick'ems bracket joins once every series has a score. A late group game still adds to its stage's board, which says so.
 - Clicking a manager on the leaderboard or in History opens their deck (`PCMT_DECK_WINDOW` at the end of tools/league.js, `managerDeck()`): each player's points for that manager, the IGL, and earlier players who scored for them. It shows the deck that's scoring, so swaps locked in while decks are open don't show until they count.
 - setup/pickems-old-numbers.sql: one-off fix for Season 4 picks left under reused game numbers (11, 12, 14). Old rows are kept in `pickem_picks_old`.
 
 - The NA leaderboard holds one stage at a time (`PCMT_STAGES.board`): everyone is at 0 when a stage starts, with no rank until they score, and the finished stage is in History. Unlocks, weekly winners and the Champion's Aura keep every week. With no stage after it, the last stage's board stays up.
 - Stage decks: backend, Seasons tab, under the stage form, with a CSV (one row per manager and player, game by game). Saves in `deck_history` are never overwritten. When a stage is over, the next staff member to open the backend keeps a fixed copy in `site_settings` (`stage_decks_<stage id>`), and that stage is scored with it, so editing a player's team, role or price can't make a deck stop counting. Points still come from the games.
+
+
+## Picture card backs (Dec 28 2026)
+- Two new backs in the PCMT Decks panel, free for everyone. PCMT Classic (`CLASSIC`) is a normal back with the trophy logo in the ring. Welcome to Swiss Stage (`SWISS4`) is one whole picture, with no ring, logo, frame or lattice: `PCMT_PHOTO_DECKS`, the same table in the Main and Customization boards (MVP VS gets both through deck-looks.js). Its picture is 600x840 (5:7) in assets.
+- Pick'ems: NA is the first tab and the one that opens.

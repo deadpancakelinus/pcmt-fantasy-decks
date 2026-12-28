@@ -718,8 +718,8 @@
   // The backend changes stages without reloading the page: score everyone's NA deck again.
   function rescoreNA() { Object.keys(MANAGERS).forEach(function (uid) { MANAGERS[uid].scored.NA = scoreManager(MANAGERS[uid].subs, WEEKS, 'NA', uid); }); }
   function managerRow(uid) { var m = MANAGERS[uid]; return { id: uid, manager: m.name, avatar: m.avatar, me: !!me && uid === me.id }; }
-  // The last gameweek key before the NA leaderboard started over (its first stage).
-  function firstStageKey() { return weekKey(weekStart(STAGES[0].start)); }
+  // The gameweek Season 4 started in. Fixed, so editing the stages can't move where the BETA board stops.
+  var SEASON4_KEY = weekKey(weekStart(Date.parse('2026-11-18T03:00:00Z')));
   // Leaderboards that are over: each NA stage once it ends (its own points only) and the board from before stages, when
   // one deck scored in both regions. Worked out from the same saves and games as the live leaderboard, so nothing has to
   // be copied. { id, name, sub, from, to, left: games still to come, rows: [{ id, manager, avatar, squad, igl, total }] }
@@ -747,8 +747,8 @@
         }) });
     });
     out.reverse();
-    var key = firstStageKey(), old = WEEKS.filter(function (w) { return w.key < key && w.results.length; });
-    if (old.length) finish({ id: 'first', name: 'Before Season 4', sub: 'One deck for NA and EMEA', from: Date.parse(old[0].results.map(function (r) { return r.start; }).sort()[0]), to: old[old.length - 1].e, rule: 'Every game counts', region: null, left: [],
+    var key = SEASON4_KEY, old = WEEKS.filter(function (w) { return w.key < key && w.results.length; });
+    if (old.length) finish({ id: 'first', name: 'BETA', sub: 'One deck for NA and EMEA', from: Date.parse(old[0].results.map(function (r) { return r.start; }).sort()[0]), to: old[old.length - 1].e, rule: 'Every game counts', region: null, left: [],
       rows: ids.map(function (uid) {
         var sc = MANAGERS[uid].first || (MANAGERS[uid].first = scoreManager(MANAGERS[uid].subs.filter(function (x) { return !x.region; }), old, null, uid)), total = 0;
         sc.forEach(function (w) { total += w.pts; });

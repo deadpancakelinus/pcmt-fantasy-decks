@@ -174,7 +174,7 @@ for board, outname in PAGES.items():
         teams = cut('var PCMT_TEAM_LIST = [', '\n})();')            # the list, then the backend's team edits (tools/wire.py)
         looks = cut('var PCMT_TEAM_NAMES = {};', 'function pcmtDeckTheme(code) {')
         theme = cut('function pcmtDeckTheme(code) {', '\n}\n')
-        ring = '\n'.join(l for l in fix_refs(helmet).split('\n') if l.startswith('.pcmt-ring-trophy'))
+        ring = '\n'.join(l for l in fix_refs(helmet).split('\n') if l.startswith('.pcmt-ring-'))
         open(os.path.join(OUT, 'deck-looks.js'), 'w', encoding='utf-8').write(
             '// The Deck\'s card-back looks, made from The Deck by tools/build.py: do not edit by hand. Needs season-teams.js first.\n'
             '(function () {\n  if (window.PCMT_DECK_LOOKS) return;\n  var PCMT_TEAMS = {};\n' + teams + '\n' + looks[:-len('function pcmtDeckTheme(code) {')] + theme +

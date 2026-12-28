@@ -803,7 +803,8 @@ var PCMT_PICKEMS_DATA = window.PCMT_PICKEMS || [{
 // NA Season 3 playoffs retired (Nov 11 2026): not shown even though pickems.js still has it.
 // NA Season 4 (mode "games"): no bracket, a panel of single games that the hourly sync adds as PCMT.gg schedules them.
 var PCMT_RETIRED_BRACKETS = ['na-s3'];
-PCMT_PICKEMS_DATA = PCMT_PICKEMS_DATA.filter(function (b) { return PCMT_RETIRED_BRACKETS.indexOf(b.id) < 0; });
+PCMT_PICKEMS_DATA = PCMT_PICKEMS_DATA.filter(function (b) { return PCMT_RETIRED_BRACKETS.indexOf(b.id) < 0; })
+  .sort(function (a, b) { return (a.region === 'NA' ? 0 : 1) - (b.region === 'NA' ? 0 : 1); });   // NA first, and it's the one that opens
 var PCMT_PICKEM_VIEWS = {
   'na-s4': { tab: 'NA', label: 'NA · Season 4', season: 'NA Season 4', logo: '/_blob/c265e976f8968e60e4a2bdd32542b499', layout: [], lines: [] },
   'emea-s2': {
