@@ -28,6 +28,7 @@ button:disabled{cursor:not-allowed}
 @media (max-width: 760px){.pcmt-store-btn{width:72px !important}.pcmt-store-price{min-width:36px !important;font-size:14px !important}.pcmt-store-logo{width:36px !important}.pcmt-store-logo img{max-width:36px !important;max-height:30px !important}.pcmt-store-row{gap:8px !important;padding-left:14px !important;padding-right:14px !important}}
 @media (max-width: 760px){.pcmt-store-tab{flex:1 1 100%}.pcmt-store-v{writing-mode:horizontal-tb;transform:none}}
 .pcmt-sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px}
+@container (max-width:140px){.pcmt-igl-t{display:none}}
 .pcmt-g1{grid-column:span 1}.pcmt-g2{grid-column:span 2}.pcmt-g3{grid-column:span 3}
 .pcmt-in2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pcmt-in3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -300,8 +301,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <sc-if value="{{slot.zapOn}}" hint-placeholder-val="{{ false }}">
 <div class="pcmt-sparks" aria-hidden="true"><span class="pcmt-sk s1"></span><span class="pcmt-sk s2"></span><span class="pcmt-sk s3"></span><span class="pcmt-sk s4"></span><span class="pcmt-sk s5"></span><span class="pcmt-sk s6"></span><span class="pcmt-sk s7"></span><span class="pcmt-sk s8"></span><span class="pcmt-sk s9"></span><span class="pcmt-sk s10"></span><span class="pcmt-sk s11"></span><span class="pcmt-sk s12"></span></div>
 </sc-if>
-<div class="{{slot.innerClass}}" style="position: relative; flex: 1; display: flex; transform-style: preserve-3d; transform: {{slot.tiltTransform}}; transition: {{slot.tiltTransition}}; animation-delay: {{slot.delay}}ms">
-<div class="{{slot.frontClass}}" style="position: relative; flex: 1; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #172124; border: 1px solid #2a3a3e; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: {{slot.glow}}">
+<div class="{{slot.innerClass}}" style="position: relative; flex: 1; min-width: 0; display: flex; transform-style: preserve-3d; transform: {{slot.tiltTransform}}; transition: {{slot.tiltTransition}}; animation-delay: {{slot.delay}}ms">
+<div class="{{slot.frontClass}}" style="position: relative; flex: 1; min-width: 0; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #172124; border: 1px solid #2a3a3e; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: {{slot.glow}}">
 <span aria-hidden="true" class="{{slot.sparkClass}}" style="animation-delay: {{slot.sparkDelay}}ms"></span>
 <span aria-hidden="true" class="{{slot.zapClass}}"></span>
 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none; display: grid; place-items: center"><img src="{{slot.regionLogo}}" alt="" style="width: 78%; max-width: 170px; aspect-ratio: 1; object-fit: contain; display: block; opacity: 0.12; transform: translateY(10px)"></div>
@@ -310,7 +311,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 </sc-if>
 <div style="height: 5px; background: {{slot.teamColor}}"></div>
 <div style="position: relative; z-index: 1; padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1">
-<div style="display: flex; justify-content: space-between; align-items: center; height: 30px; flex: none">
+<div style="container-type: inline-size; display: flex; justify-content: space-between; align-items: center; gap: 4px; height: 30px; flex: none">
 <span style="display: inline-flex; align-items: center; gap: 8px; min-width: 0">
 <sc-if value="{{slot.hasLogo}}" hint-placeholder-val="{{ false }}">
 <img src="{{slot.logo}}" alt="{{slot.teamFull}}" title="{{slot.teamFull}}" style="height: {{slot.logoH}}px; width: auto; max-width: 70px; object-fit: contain; display: block">
@@ -321,11 +322,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#a5dcdd !impor
 <sc-if value="{{slot.isIgl}}" hint-placeholder-val="{{ false }}">
 <span title="IGL" style="display: inline-flex; align-items: center; gap: 4px; min-height: 28px; box-sizing: border-box; padding: 4px 9px; border-radius: 999px; background: #f5d76e; color: #000; font-family: 'National Park', system-ui, sans-serif; font-size: 11px; font-weight: 600">
 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 18h18L19 7l-4.5 4L12 5l-2.5 6L5 7z"></path></svg>
-IGL
+<span class="pcmt-igl-t">IGL</span>
 </span>
 </sc-if>
 </span>
-<span title="{{slot.pointsTitle}}" data-pcmt-pts="{{slot.ptsKey}}" style="flex: none; cursor: {{slot.ptsCursor}}; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: 30px; line-height: 1; color: {{slot.teamColor}}; font-variant-numeric: tabular-nums">{{slot.points}}</span>
+<span title="{{slot.pointsTitle}}" data-pcmt-pts="{{slot.ptsKey}}" style="flex: none; cursor: {{slot.ptsCursor}}; font-family: 'Cabin Sketch', cursive; font-weight: 700; font-size: {{slot.ptsFont}}; line-height: 1; color: {{slot.teamColor}}; font-variant-numeric: tabular-nums">{{slot.points}}</span>
 </div>
 <div style="container-type: inline-size; font-family: 'Cabin Sketch', cursive; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; height: 38px; flex: none; display: flex; align-items: center; gap: 6px">
 <span style="overflow: hidden; text-overflow: clip; min-width: 0; font-size: {{slot.nameFont}}">{{slot.name}}</span>
@@ -2724,6 +2725,8 @@ class Component extends DCLogic {
         id: p.id,
         isIgl: s.igl === p.id, notIgl: s.igl !== p.id,
         points: pcmtNum(self.cardPoints(p.id)),
+        // A long number shares the top row with the logo and the IGL badge, so it's sized to the card (208.5 pushed the card wider).
+        ptsFont: (function (n, igl) { return n > 4 ? (igl ? 'min(30px, 13.5cqw)' : 'min(30px, 19cqw)') : n > 3 && igl ? 'min(30px, 17cqw)' : '30px'; })(String(pcmtNum(self.cardPoints(p.id))).length, s.igl === p.id),
         pointsTitle: self.stageCards() ? '' : pcmtNum(self.cardPoints(p.id)) + ' points this gameweek',
         ptsKey: self.stageCards() ? p.id : '', ptsCursor: self.stageCards() ? 'help' : 'inherit',
         makeIgl: function () { self.setIgl(p.id); },
