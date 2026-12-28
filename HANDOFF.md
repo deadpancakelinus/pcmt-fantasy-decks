@@ -622,3 +622,9 @@ Also in update-3: the dashboard's site health list lost its Credits run line; a 
 - Backend, Patch notes tab, version form: an optional image, shown on the right of the "Patch Notes" window (on top on phones). It is shrunk in the browser, uploaded to the public `site-images` bucket when the version is saved, and kept as `image` in `version_note`. version.js only shows images from that bucket. SQL: setup/patch-images.sql.
 
 - Pick'ems: with `"swiss": true`, finished group games no longer show in RESULTS (they came off to keep the page clear for Swiss). Display only: picks, points, standings and the Swiss board's first win or loss still use them. RESULTS comes back with the first Swiss result; a group game still to play stays in UPCOMING.
+
+## Deck scores in the database (Dec 28 2026)
+- The database works out every deck's score in the background: `score_decks()` in setup/deck-scores.sql (cron `pcmt-deck-scores`, every 2 minutes, only when something changed) sends the data to the function `score-decks`, which runs the scoring part of tools/league.js itself, and saves `deck_scores` (totals per board) and `series_results` (points per player per series). Staff can read them; the pages don't use them yet.
+- After changing scoring in tools/league.js: `node tools/scores/build.js <folder>` and deploy `score-decks` again. The build stops with an error if the sections it copies have moved.
+- Backend, Dashboard, Site health: "Deck scores in the database" compares them with the site's own.
+- It also keeps the fixed copy of a finished stage's decks, so nobody has to open the backend for that.

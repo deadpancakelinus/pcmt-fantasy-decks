@@ -2816,6 +2816,23 @@
     return L.api('/rest/v1/rpc/fb_dashboard', { method: 'POST', body: {} }).then(function (d) { DASH = d; dashErr = ''; })
       .catch(function (e) { DASH = null; dashErr = /fb_dashboard|404|PGRST202/.test(e.message) ? NEED_SQL : 'Couldn\'t load the numbers: ' + e.message; });
   }
+  // The database works out every deck's score in the background too (setup/deck-scores.sql). This compares its totals with
+  // the ones this page worked out: both leaderboards and every board in History.
+  var DBS = null;
+  function loadScores() {
+    return Promise.all([L.api('/rest/v1/score_state?select=ok_at,note'), L.apiAll('/rest/v1/deck_scores?select=region,board,user_id,total&order=region,board,user_id')])
+      .then(function (r) { DBS = r[0] && r[0][0] ? { state: r[0][0], rows: r[1] || [] } : null; drawDash(); }).catch(function () { DBS = null; });
+  }
+  function scoreCheck() {
+    var by = {}, n = 0, off = [], live = window.PCMT_STAGES.board(Date.now()).id;
+    DBS.rows.forEach(function (x) { by[x.region + '|' + x.board + '|' + x.user_id] = +x.total; });
+    function check(k, total, who) { n++; if (by[k] == null || Math.abs(by[k] - total) > .001) off.push(who); }
+    ['NA', 'EMEA'].forEach(function (rg) { ((window.PCMT_STANDINGS_BY_REGION || {})[rg] || []).forEach(function (r) {
+      var t = 0; Object.keys(r.weeks).forEach(function (w) { t += r.weeks[w]; }); check(rg + '|' + (rg === 'NA' ? live : 'season') + '|' + r.id, t, r.manager + ' (' + rg + ')');
+    }); });
+    L.savedBoards().forEach(function (b) { b.rows.forEach(function (r) { check((b.id === 'first' ? 'ALL' : 'NA') + '|' + b.id + '|' + r.id, r.total, r.manager + ' (' + b.name + ')'); }); });
+    return { n: n, off: off };
+  }
   function drawDash() {
     var d = DASH || {};
     $('db-msg').className = 'msg' + (dashErr ? ' err' : ''); $('db-msg').textContent = dashErr;
@@ -2834,6 +2851,11 @@
     if (d.pickems_synced) h.push('<li><span>Pick\'ems synced</span><b>' + esc(ago(d.pickems_synced)) + '</b></li>');
     var lastRes = (window.PCMT_RESULTS || []).map(function (r) { return Date.parse(r.start); }).sort(function (a, b) { return b - a; })[0];
     if (lastRes) h.push('<li><span>Newest result</span><b>' + esc(etWhen(lastRes)) + '</b></li>');
+    if (DBS) {
+      var sc = scoreCheck(), good = !sc.off.length && !/^failed/.test(DBS.state.note);
+      h.push('<li><span>Deck scores in the database <span class="who">' + (/^failed/.test(DBS.state.note) ? 'The last run ' + esc(DBS.state.note) : sc.off.length ? 'Different from the site: ' + esc(sc.off.slice(0, 5).join(', ')) + (sc.off.length > 5 ? ' and ' + (sc.off.length - 5) + ' more' : '') + '. If something just changed, check again in a few minutes.' :
+        'Worked out ' + (DBS.state.ok_at ? esc(ago(DBS.state.ok_at)) : 'never') + '. The site doesn\'t use them yet.') + '</span></span><b' + (good ? '' : ' style="color:var(--bad)"') + '>' + (sc.n - sc.off.length) + ' of ' + sc.n + ' match</b></li>');
+    }
     $('db-health').innerHTML = h.join('') || '<li><span class="who">' + (DASH ? '' : '—') + '</span></li>';
     // Pick'ems: who picked what, per game, for open events, each team's share in its team colour
     // (NA Season 4 from season-teams.js, so S4 FNC isn't S3's; other events from the team list; no colour = the old look)
@@ -2866,7 +2888,7 @@
       return '<p class="db-ev">' + esc(e.event) + ' · ' + nfmt(e.pickers) + ' players · ' + nfmt(e.worth) + ' per right pick' + (e.open ? '' : ' · closed') + '</p>' + (rows ? '<div class="db-split">' + rows + '</div>' : '<p class="who">No picks yet.</p>');
     }).join('') || '<p class="who">' + (DASH ? 'No Pick\'ems events open.' : '') + '</p>';
   }
-  $('db-refresh').addEventListener('click', function () { var b = this; b.disabled = true; Promise.all([loadDash(), loadTracker()]).then(function () { drawDash(); drawTracker(); }).then(syncStatus).then(function () { b.disabled = false; }); });
+  $('db-refresh').addEventListener('click', function () { var b = this; b.disabled = true; Promise.all([loadDash(), loadTracker()]).then(function () { drawDash(); drawTracker(); loadScores(); }).then(syncStatus).then(function () { b.disabled = false; }); });
 
   // ---------- PCMT.gg sync button (setup/sync-button.sql; a GitHub token in Supabase Vault) ----------
   var SYNC_SQL = 'Needs setup/sync-button.sql in Supabase.', syncPoll = null;
@@ -3570,7 +3592,7 @@
         openTab(TABS.indexOf(h) >= 0 ? h : 'dash');
         if (h === 'schedule' || h === 'season') { loadEvents(); drawActiveSeasons(); }
         if (h === 'users') loadUsers();
-        drawDash(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); keepStageDecks(); drawPickemEvents(); pxEvents(); drawPickEdits(); drawStaff();
+        drawDash(); loadScores(); drawGraphic(); syncStatus(); scReset(); drawSchedule(); drawSeason(); keepStageDecks(); drawPickemEvents(); pxEvents(); drawPickEdits(); drawStaff();
         drawPages(); drawPrices(); setupTeams(); drawSubs(); drawSwaps(); setupRiot(); setupDb(); setupTracker(); drawNotes(); drawComplaints();
       });
     }).catch(function (e) { show('st-staff'); $('p-msg').textContent = 'Something went wrong loading the backend: ' + e.message; $('p-msg').className = 'msg err'; });
