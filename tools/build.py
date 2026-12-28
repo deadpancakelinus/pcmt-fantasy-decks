@@ -194,12 +194,12 @@ for board, outname in PAGES.items():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta name="description" content="Call me a carpenter the way I'm building my deck...">
 <meta property="og:title" content="fantasy.pcmt.gg">
-<meta property="og:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta property="og:description" content="Call me a carpenter the way I'm building my deck...">
 <meta property="og:type" content="website">
 <meta name="twitter:title" content="fantasy.pcmt.gg">
-<meta name="twitter:description" content="Pickems, Fantasy League and more. Built by PCMT Team">
+<meta name="twitter:description" content="Call me a carpenter the way I'm building my deck...">
 <link rel="icon" href="assets/{os.path.basename(blob_map['3bf9d529cabff94109b561693539029f'])}">
 {fix_refs(helmet).strip()}
 </head>

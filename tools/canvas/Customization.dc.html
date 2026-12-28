@@ -1704,17 +1704,17 @@ class Component extends DCLogic {
     var decks = PCMT_DECK_TEAMS.map(teamDeckView).sort(byCodeAZ);
     var s3Decks = PCMT_DECK_TEAMS_S3.map(function (t, i) { return teamDeckView(t, i); }).sort(byCodeAZ);
     var euDecks = PCMT_EMEA_DECK_TEAMS.map(function (t, i) { return teamDeckView(t, i + PCMT_DECK_TEAMS.length); }).sort(byCodeAZ);
-    var defaults = [
+    var defaults = Object.keys(PCMT_PHOTO_DECKS).map(function (c) {   // Welcome to Swiss Stage first, then PCMT Classic
+      return { code: c, name: PCMT_PHOTO_DECKS[c].name, color: PCMT_PHOTO_DECKS[c].color, edge: pcmtRgba(PCMT_PHOTO_DECKS[c].color, 0.45), photo: PCMT_PHOTO_DECKS[c].bg };
+    }).concat([
+      { code: 'CLASSIC', name: 'PCMT Classic', color: '#8ecac3', edge: '#24474a', logo: '/_blob/1303a04517aacc1685aec6a7134a4145' },
       { code: 'BLUE', name: 'PCMT Blue', color: '#a5dcdd', edge: '#1f3a3b' },
       { code: 'RETRO', name: 'PCMT Retro', color: '#9869d7', edge: '#2e2240', logo: '/_blob/87cba7684f074c59095952d5b1038f45' },
       { code: 'GOLD', name: 'PCMT Gold', color: '#d4af37', edge: '#3a3220' },
       { code: 'TROPHY', name: 'PCMT Champion', color: '#f7dc84', edge: '#5a4a1e', logo: '/_blob/a8390c53c5aa10a347b6af0841aa6835', bgClass: 'pcmt-bg-trophy', ringClass: 'pcmt-ring-trophy' },
       { code: 'NA', name: 'PCMT NA', color: PCMT_REGION_DECKS.NA.color, edge: PCMT_REGION_DECKS.NA.edge, logo: PCMT_REGION_DECKS.NA.logo },
-      { code: 'EMEA', name: 'PCMT EMEA', color: PCMT_REGION_DECKS.EMEA.color, edge: PCMT_REGION_DECKS.EMEA.edge, logo: PCMT_REGION_DECKS.EMEA.logo },
-      { code: 'CLASSIC', name: 'PCMT Classic', color: '#8ecac3', edge: '#24474a', logo: '/_blob/1303a04517aacc1685aec6a7134a4145' }
-    ].concat(Object.keys(PCMT_PHOTO_DECKS).map(function (c) {
-      return { code: c, name: PCMT_PHOTO_DECKS[c].name, color: PCMT_PHOTO_DECKS[c].color, edge: pcmtRgba(PCMT_PHOTO_DECKS[c].color, 0.45), photo: PCMT_PHOTO_DECKS[c].bg };
-    })).map(function (t) {
+      { code: 'EMEA', name: 'PCMT EMEA', color: PCMT_REGION_DECKS.EMEA.color, edge: PCMT_REGION_DECKS.EMEA.edge, logo: PCMT_REGION_DECKS.EMEA.logo }
+    ]).map(function (t) {
       var on = eq === t.code;
       var locked = (t.code === 'GOLD' && goldLocked) || (t.code === 'TROPHY' && champLocked);
       var why = t.code === 'TROPHY' ? 'Have a PCMT champion in your deck when they win a match.' : 'Play one full gameweek with an active deck to unlock.';
