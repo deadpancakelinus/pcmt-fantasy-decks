@@ -6,15 +6,6 @@
 
 var PCMT_MATCHES = [
   {
-    "region": "EMEA",
-    "start": "2026-12-16T19:00:00Z",
-    "a": "NIP",
-    "b": "HOT",
-    "bo": 5,
-    "hours": 5,
-    "url": "https://pcmt.gg/events/s2-emea/nip-vs-hot-s2-playoffs-2026-12-16"
-  },
-  {
     "region": "NA",
     "start": "2026-12-20T02:30:00Z",
     "a": "DEI",
