@@ -53,15 +53,6 @@ var PCMT_MATCHES = [
   },
   {
     "region": "NA",
-    "start": "2026-12-30T03:00:00Z",
-    "a": "BLG",
-    "b": "CR",
-    "bo": 3,
-    "hours": 3,
-    "url": "https://pcmt.gg/events/s4-na/blg-vs-cr-s4-swiss-stage-2026-12-30"
-  },
-  {
-    "region": "NA",
     "start": "2026-12-31T03:00:00Z",
     "a": "BLG",
     "b": "CR",

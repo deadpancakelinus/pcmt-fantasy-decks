@@ -51,5 +51,10 @@ const x = staff(8, 'FNC', 'WBG', '2026-12-22T01:00:00Z'); run([row, x]); check(n
 run([row, Object.assign({}, x, { removed: true })]); check(!n('FNC', 'WBG'), 'removed on the backend');
 run([row, staff(9, 'LOUD', 'DRX', '2026-12-22T03:00:00Z')]); check(n('LOUD', 'DRX') === 6, 'its number is not reused either');
 run([row, staff(9, 'LOUD', 'DRX', '2026-12-22T03:00:00Z'), staff(10, 'FNC', 'WBG', '2027-02-20T01:00:00Z')]); check(n('FNC', 'WBG') === 7, 'the same teams two months later is a new game');
+// A game that moves to another day: PCMT.gg gives it a new address, and the old listing goes.
+const listed = (a, b) => read('data.js', 'PCMT_MATCHES').filter(m => m.a === a && m.b === b).map(m => m.start.slice(0, 10)).join();
+api([game('BLG', 'NRG', '2026-12-05T03:00:00Z')]); run(); check(listed('BLG', 'NRG') === '2026-12-05', 'a new game is listed');
+api([game('BLG', 'NRG', '2026-12-06T03:00:00Z')]); run(); check(listed('BLG', 'NRG') === '2026-12-06', 'moved a day: listed once, on the new day');
+api([game('BLG', 'NRG', '2026-12-06T03:00:00Z'), game('BLG', 'NRG', '2026-12-09T03:00:00Z')]); run(); check(listed('BLG', 'NRG') === '2026-12-06,2026-12-09', 'two real games between the same teams both stay');
 fs.rmSync(T, { recursive: true, force: true });
 console.log(bad ? bad + ' failed' : 'all ok'); process.exit(bad ? 1 : 0);

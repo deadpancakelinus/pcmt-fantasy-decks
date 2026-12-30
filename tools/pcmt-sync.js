@@ -110,6 +110,18 @@ events.forEach(ev => byEvent[ev.id].forEach(M => {
   const strangers = Object.keys(res.stats).filter(k => k[0] === '~');
   log.push('Add result: ' + res.a + ' vs ' + res.b + ', ' + res.winner + ' won' + (strangers.length ? ' (not in the store: ' + strangers.join(', ') + ')' : ''));
 }));
+// A game PCMT.gg moves to another day gets a new address there, so it would be on the schedule twice: the old listing goes
+// once its address is gone from the event and the same two teams have a newer one (Dec 30 2026).
+events.forEach(ev => {
+  const now = new Set(byEvent[ev.id].map(M => A.pageUrl(ev.id, M.id))), here = u => String(u || '').indexOf('/events/' + ev.id + '/') >= 0;
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const old = matches[i], t = Date.parse(old.start);
+    if (!here(old.url) || now.has(old.url) || t < since || results.some(r => r.url === old.url)) continue;
+    const to = matches.find(m => m !== old && now.has(m.url) && [m.a, m.b].sort().join() === [old.a, old.b].sort().join() && Math.abs(Date.parse(m.start) - t) < 14 * 864e5);
+    if (!to) continue;
+    matches.splice(i, 1); log.push('Update match: ' + old.a + ' vs ' + old.b + ' ' + old.start + ' -> ' + to.start);
+  }
+});
 // Players the sync didn't know when their game was saved ("~name", e.g. PCMT.gg's name differs from the site's): once
 // they match a player on that team (a backend name or NAME_ALIASES), their games from the last 14 days (the sync's
 // window) move over to that player. Older games stay as they are, so weeks already paid out don't change.
