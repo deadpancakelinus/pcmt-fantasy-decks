@@ -628,3 +628,7 @@ Also in update-3: the dashboard's site health list lost its Credits run line; a 
 - After changing scoring in tools/league.js: `node tools/scores/build.js <folder>` and deploy `score-decks` again. The build stops with an error if the sections it copies have moved.
 - Backend, Dashboard, Site health: "Deck scores in the database" compares them with the site's own.
 - It also keeps the fixed copy of a finished stage's decks, so nobody has to open the backend for that.
+
+## panda swapped for paul in the Group stage (Dec 30 2026)
+- panda never played, so in the kept Group stage decks (`stage_decks_group`) paul took his spot in all eight decks that had him, for the same 70 points. Four of them already had paul, so he's in those twice, and two have three SRG players: allowed for these decks only. The saves in `deck_history` are unchanged, so the copy from before can be worked out again from them.
+- A player who is in a kept deck twice scores once per card (stageFor in tools/league.js).

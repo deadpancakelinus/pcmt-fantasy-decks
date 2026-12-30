@@ -528,7 +528,9 @@
       if (!d) return;
       var sp = seriesPointsOnce(r), ids = deckIds(d.slots);
       byGame.push({ t: t, r: r, ids: ids });
-      ids.forEach(function (id) { if (sp[id] != null) (games[id] || (games[id] = [])).push({ t: t, r: r, pts: sp[id], x: id === d.igl ? 1.5 : 1 }); });
+      // A player can be in a kept deck twice (paul for panda, Dec 30 2026): each game then counts double, once per card.
+      var times = {}; ids.forEach(function (id) { times[id] = (times[id] || 0) + 1; });
+      Object.keys(times).forEach(function (id) { var c = times[id]; if (sp[id] != null) (games[id] || (games[id] = [])).push({ t: t, r: r, pts: sp[id] * c, x: id === d.igl ? (c + .5) / c : 1 }); });
     });
     return { S: S, at: at, games: games, byGame: byGame };
   }
@@ -794,7 +796,8 @@
       var p = BY_ID[id] || { name: id, team: '' }, t = teamCard(p);
       return { slot: slot, id: id, name: p.name, team: p.team, logo: t.logo || '', color: t.color || '', role: String(p.role || '').split('/')[0], igl: id === deck.igl, pts: earned[id] || 0 };
     }
-    var inDeck = {}, players = DECK_SLOTS.filter(function (k) { return deck.slots[k]; }).map(function (k) { inDeck[deck.slots[k]] = true; return player(deck.slots[k], k.split('-')[0]); });
+    var copies = {}; deckIds(deck.slots).forEach(function (id) { copies[id] = (copies[id] || 0) + 1; });
+    var inDeck = {}, players = DECK_SLOTS.filter(function (k) { return deck.slots[k]; }).map(function (k) { inDeck[deck.slots[k]] = true; var c = player(deck.slots[k], k.split('-')[0]); c.pts /= copies[c.id]; return c; });
     return Object.assign(managerRow(uid), { squad: deck.name ? pcmtCensorName(deck.name).text : '', total: total, note: note, players: players,
       gone: Object.keys(earned).filter(function (id) { return !inDeck[id] && Math.abs(earned[id]) > .01; }).map(function (id) { return player(id, ''); }).sort(function (a, b) { return b.pts - a.pts; }) });
   }
