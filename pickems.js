@@ -680,7 +680,10 @@ var PCMT_PICKEMS = [
         "b": "CR",
         "bo": 3,
         "start": "2026-12-31T03:00:00Z",
-        "score": null,
+        "score": [
+          0,
+          2
+        ],
         "url": "https://pcmt.gg/events/s4-na/blg-vs-cr-s4-swiss-stage-2026-12-31"
       },
       {

@@ -8511,5 +8511,267 @@ var PCMT_RESULTS = [
         }
       }
     ]
+  },
+  {
+    "region": "NA",
+    "start": "2026-12-31T03:00:00Z",
+    "a": "BLG",
+    "b": "CR",
+    "winner": "CR",
+    "url": "https://pcmt.gg/events/s4-na/blg-vs-cr-s4-swiss-stage-2026-12-31",
+    "stats": {
+      "stingray-s4": [
+        33,
+        37,
+        9,
+        5,
+        231,
+        76,
+        162.1,
+        1.036
+      ],
+      "phuzzy-s4": [
+        24,
+        31,
+        10,
+        8,
+        185,
+        56,
+        117.6,
+        0.813
+      ],
+      "asher-s4": [
+        24,
+        33,
+        13,
+        2,
+        167,
+        56,
+        119,
+        0.812
+      ],
+      "caesparz-s4": [
+        19,
+        33,
+        10,
+        2,
+        148,
+        61,
+        98.2,
+        0.692
+      ],
+      "amara-s4": [
+        21,
+        33,
+        9,
+        2,
+        146,
+        61,
+        87.8,
+        0.687
+      ],
+      "jooah-s4": [
+        39,
+        23,
+        25,
+        3,
+        271,
+        85,
+        182.2,
+        1.434
+      ],
+      "apple-s4": [
+        40,
+        22,
+        14,
+        5,
+        261,
+        83,
+        171.2,
+        1.362
+      ],
+      "~linus": [
+        28,
+        21,
+        23,
+        2,
+        187,
+        85,
+        118.9,
+        1.139
+      ],
+      "nolan-s4": [
+        31,
+        28,
+        16,
+        6,
+        229,
+        76,
+        153.3,
+        1.122
+      ],
+      "nut-s4": [
+        29,
+        27,
+        10,
+        6,
+        192,
+        83,
+        142.1,
+        1.067
+      ]
+    },
+    "maps": [
+      {
+        "map": "Haven",
+        "a": 4,
+        "b": 13,
+        "k": {
+          "stingray-s4": 14,
+          "phuzzy-s4": 10,
+          "asher-s4": 9,
+          "amara-s4": 8,
+          "caesparz-s4": 4,
+          "jooah-s4": 20,
+          "apple-s4": 18,
+          "nut-s4": 16,
+          "~linus": 11,
+          "nolan-s4": 10
+        },
+        "s": {
+          "stingray-s4": [
+            1,
+            1
+          ],
+          "phuzzy-s4": [
+            5,
+            5
+          ],
+          "asher-s4": [
+            5,
+            0
+          ],
+          "amara-s4": [
+            9,
+            1
+          ],
+          "caesparz-s4": [
+            7,
+            0
+          ],
+          "jooah-s4": [
+            11,
+            1
+          ],
+          "apple-s4": [
+            3,
+            1
+          ],
+          "nut-s4": [
+            4,
+            4
+          ],
+          "~linus": [
+            12,
+            1
+          ],
+          "nolan-s4": [
+            13,
+            3
+          ]
+        },
+        "t": {
+          "BLG": [
+            "stingray-s4",
+            "phuzzy-s4",
+            "asher-s4",
+            "amara-s4",
+            "caesparz-s4"
+          ],
+          "CR": [
+            "jooah-s4",
+            "apple-s4",
+            "nut-s4",
+            "~linus",
+            "nolan-s4"
+          ]
+        }
+      },
+      {
+        "map": "Lotus",
+        "a": 11,
+        "b": 13,
+        "k": {
+          "stingray-s4": 19,
+          "asher-s4": 15,
+          "caesparz-s4": 15,
+          "phuzzy-s4": 14,
+          "amara-s4": 13,
+          "apple-s4": 22,
+          "jooah-s4": 19,
+          "nolan-s4": 21,
+          "~linus": 17,
+          "nut-s4": 13
+        },
+        "s": {
+          "stingray-s4": [
+            8,
+            4
+          ],
+          "asher-s4": [
+            8,
+            2
+          ],
+          "caesparz-s4": [
+            3,
+            2
+          ],
+          "phuzzy-s4": [
+            5,
+            3
+          ],
+          "amara-s4": [
+            0,
+            1
+          ],
+          "apple-s4": [
+            11,
+            4
+          ],
+          "jooah-s4": [
+            14,
+            2
+          ],
+          "nolan-s4": [
+            3,
+            3
+          ],
+          "~linus": [
+            11,
+            1
+          ],
+          "nut-s4": [
+            6,
+            2
+          ]
+        },
+        "t": {
+          "BLG": [
+            "stingray-s4",
+            "asher-s4",
+            "caesparz-s4",
+            "phuzzy-s4",
+            "amara-s4"
+          ],
+          "CR": [
+            "apple-s4",
+            "jooah-s4",
+            "nolan-s4",
+            "~linus",
+            "nut-s4"
+          ]
+        }
+      }
+    ]
   }
 ];
